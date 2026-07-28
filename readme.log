@@ -1,0 +1,46 @@
+- goal: 
+    - write my own watch faces and apps for my smartwatch so that I don't have to rely on the vendor's ecosystem and go through tons of useless ones
+- tasks
+    [x] For Garmin watches figure out if I can write my own apps and watch faces and use them directly, or I need to go through their ecosystem?
+        [x] basically need to know how open it is to work for my own, and later I can figure out if I can put it on their store or not
+        - answer: YES! Can develop and sideload apps without going through Connect IQ Store
+            - platform is very open for personal development
+            - can develop offline and install directly to watch
+            - only need Store if sharing with others or want app settings functionality
+- ideas:
+    [] simple elegant watchface with hands
+        [] we'll start with this, it should be the easiest one to implement and will give us a sense of how complicated the rest of it is
+    [] counter app, that I can click one button and adds to a counter
+        - useful for counting laps or other things
+        [] next step that doesn't only display things, but also has some interaction, it might even be diffferent than a watchface entirely and need a differnet structure, I should figure this out too.
+    [] figure out if I can read the location sensors data and log it somewhere to get exact movement of my hand in the space
+        [] this is going to be useful for checking if e.g. my hand movement in swimming is correct or not
+- platform details:
+    - development platform: Connect IQ
+        - language: Monkey C (object-oriented, influenced by C, Java, JavaScript, Python, Lua, Ruby, PHP)
+        - SDK: free and available
+        - IDE: Visual Studio Code with Monkey C extension (or manual CLI tools)
+    - sideloading process (no store required):
+        1. install Connect IQ SDK and tools
+        2. develop app in Monkey C
+        3. build app (creates .prg file)
+        4. connect Garmin watch via USB (appears as external drive)
+        5. copy .prg file to /GARMIN/APPS folder
+        6. disconnect device - app is ready to use
+    - requirements:
+        - developer key: apps must be signed with RSA 4096-bit private key (generate once, keep safe)
+        - limitation: sideloaded apps won't have functional app settings (settings require Connect IQ Store)
+    - monkey C notes:
+        - missing modern features like string interpolation and functional programming
+        - limited documentation and community resources
+        - steeper learning curve than expected
+        - but accessible enough for getting started
+    - all app ideas are feasible:
+        - watchfaces fully supported
+        - counter app easy to implement
+        - location sensor data logging supported with access to GPS, accelerometer, etc.
+    - references:
+        - https://developer.garmin.com/connect-iq/sdk/
+        - https://developer.garmin.com/connect-iq/connect-iq-basics/
+        - https://www.ottorinobruni.com/getting-started-with-garmin-connect-iq-development-build-your-first-watch-face-with-monkey-c-and-vs-code/
+        - https://developer.garmin.com/connect-iq/monkey-c/
