@@ -11,30 +11,48 @@ class MetronomeView extends WatchUi.View {
         var m = getApp().metronome;
         var w = dc.getWidth();
         var h = dc.getHeight();
+        var center = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.clear();
 
-        dc.drawText(w / 2, h * 0.22, Graphics.FONT_TINY, WatchUi.loadResource(Rez.Strings.Bpm), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-        dc.drawText(w / 2, h * 0.45, Graphics.FONT_NUMBER_HOT, m.bpm.toString(), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(w / 2, Layout.bpmLabelY(h), Graphics.FONT_TINY, WatchUi.loadResource(Rez.Strings.Bpm), center);
+        dc.drawText(w / 2, Layout.bpmY(h), Graphics.FONT_NUMBER_MEDIUM, m.bpm.toString(), center);
 
-        // One dot per beat in the bar, current beat filled, accent beat in orange.
-        var n = m.numerator;
-        var r = h * 0.035;
-        var gap = r * 3.2;
-        var x0 = w / 2 - gap * (n - 1) / 2;
-        for (var i = 0; i < n; i++) {
-            var color = (m.pattern[i] == 2) ? Graphics.COLOR_ORANGE : Graphics.COLOR_WHITE;
-            dc.setColor(color, Graphics.COLOR_BLACK);
-            if (i == m.beat) {
-                dc.fillCircle(x0 + gap * i, h * 0.68, r);
+        // Time signature as a fraction, each number is its own tap target.
+        var ny = Layout.numeratorY(h);
+        var dy = Layout.denominatorY(h);
+        dc.drawText(w / 2, ny, Graphics.FONT_MEDIUM, m.numerator.toString(), center);
+        dc.drawLine(w / 2 - w * 0.06, (ny + dy) / 2, w / 2 + w * 0.06, (ny + dy) / 2);
+        dc.drawText(w / 2, dy, Graphics.FONT_MEDIUM, m.denominator.toString(), center);
+
+        // One dot per beat: hard is filled orange, soft is half filled, off is an outline.
+        var pts = Layout.dotCenters(m.numerator, w, h);
+        var r = Layout.dotRadius(w, h);
+        for (var i = 0; i < pts.size(); i++) {
+            var x = pts[i][0];
+            var y = pts[i][1];
+            var state = m.pattern[i];
+            if (state == 2) {
+                dc.setColor(Graphics.COLOR_ORANGE, Graphics.COLOR_BLACK);
+                dc.fillCircle(x, y, r);
+            } else if (state == 1) {
+                dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+                dc.drawCircle(x, y, r);
+                dc.fillCircle(x, y, r / 2);
             } else {
-                dc.drawCircle(x0 + gap * i, h * 0.68, r);
+                dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
+                dc.drawCircle(x, y, r);
+            }
+            // Ring around the beat that just played.
+            if (m.running && i == m.beat) {
+                dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+                dc.drawCircle(x, y, r + 4);
             }
         }
 
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
         var status = m.running ? Rez.Strings.Running : Rez.Strings.Stopped;
-        dc.drawText(w / 2, h * 0.82, Graphics.FONT_XTINY, WatchUi.loadResource(status), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(w / 2, Layout.statusY(h), Graphics.FONT_XTINY, WatchUi.loadResource(status), center);
     }
 }
