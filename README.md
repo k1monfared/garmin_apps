@@ -13,7 +13,7 @@ Write personal watch faces and utility apps that can be sideloaded directly onto
 | Analog Watch Face | Simple, elegant watch face with hands | Planned |
 | Lap Counter | One-button counter for laps, reps, etc. | Planned |
 | Motion Logger | Record accelerometer/GPS data for swim stroke analysis | Planned |
-| Metronome (`metronome/`) | Tempo, time signature and per beat primary/secondary/off pattern with beep, vibrate, or both | MVP, fenix 8, untested on a real watch |
+| Metronome (`metronome/`) | Tempo, beats per bar and a per beat primary/secondary/off pattern with beep, vibrate, or both | MVP, fenix 8, tested on a fenix 8 Solar 51mm. [Web page](https://k1monfared.github.io/garmin_apps/) with screenshots, guide and downloads |
 
 ## Platform Notes
 
@@ -37,6 +37,14 @@ Write personal watch faces and utility apps that can be sideloaded directly onto
 - [Connect IQ Basics](https://developer.garmin.com/connect-iq/connect-iq-basics/)
 - [Monkey C Language Reference](https://developer.garmin.com/connect-iq/monkey-c/)
 
+## Web page
+
+The metronome has a project page with screenshots, a usage guide and downloads in `docs/`. It is served with GitHub Pages from the `docs` folder of the `master` branch, at https://k1monfared.github.io/garmin_apps/ once Pages is turned on in the repository settings.
+
+## License
+
+GNU General Public License, version 3. See `LICENSE`.
+
 ## Status
 
-Research and planning phase. See `readme.log` for detailed research notes.
+The metronome is at the MVP stage. See `readme.log` for the research notes and `metronome/readme.log` for the app.
