@@ -23,6 +23,9 @@
         - Each beat count remembers its own pattern, changing the beat count keeps the beats that still exist
         - Settings are saved on the watch with Application.Storage, so they survive restarts
         - Defaults, limits and drag tuning live in resources/jsonData/config.json
+    - Web page and downloads
+        - ../docs/index.html is the project page with screenshots, usage guide and download links, ../docs/downloads/ holds one .prg per fenix 8 model
+        - License: GNU General Public License, version 3, see ../LICENSE
     - Build and test
         - Needs the Connect IQ SDK and a developer key
         - Build: monkeyc -f monkey.jungle -o bin/metronome.prg -y developer_key.der -d fenix8solar51mm

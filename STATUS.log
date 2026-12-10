@@ -2,7 +2,7 @@
     - Last Updated: 2026-12-10
     - Development Mode: Claude Code
     - Stage: Minimum Viable Product (MVP), metronome app
-    - Next Milestone: Try the metronome on a real fenix 8, check sound, vibration, drag feel, and dot tap size
+    - Next Milestone: Finish real watch checks of the metronome (tone choices, behavior of the beat while Settings is open), merge to master, turn on GitHub Pages for the docs folder
 
 - Development Stages
     - [x] Initial Setup

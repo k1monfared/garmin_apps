@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metronome for Garmin fenix 8</title>
+<meta name="description" content="A simple musical metronome for the Garmin fenix 8 family. Set the tempo by dragging, choose the beats in the bar, and pick a primary, secondary or silent beat for every dot.">
+<link rel="icon" type="image/png" href="images/icon.png">
+<style>
+  :root {
+    --accent: #139e80;
+    --accent-dark: #0d7a63;
+    --bg: #ffffff;
+    --fg: #1d2328;
+    --muted: #5a6670;
+    --card: #f2f6f5;
+    --line: #d6e0dd;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --accent: #3cc2a2;
+      --accent-dark: #66d6bb;
+      --bg: #101516;
+      --fg: #e6ecea;
+      --muted: #9fb0ab;
+      --card: #172022;
+      --line: #2a3a3c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  a { color: var(--accent-dark); }
+  main { max-width: 860px; margin: 0 auto; padding: 0 20px 64px; }
+  header.hero { display: flex; gap: 28px; align-items: center; padding: 48px 0 24px; flex-wrap: wrap; }
+  header.hero img { width: 128px; height: 128px; border-radius: 28px; }
+  header.hero h1 { margin: 0 0 6px; font-size: 2.2rem; line-height: 1.15; }
+  header.hero p { margin: 0; color: var(--muted); max-width: 560px; }
+  .buttons { margin-top: 18px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .button {
+    display: inline-block; padding: 10px 20px; border-radius: 8px; text-decoration: none;
+    font-weight: 600; border: 2px solid var(--accent); color: var(--accent-dark);
+  }
+  .button.primary { background: var(--accent); color: #fff; }
+  @media (prefers-color-scheme: dark) { .button.primary { color: #07211a; } }
+  h2 { margin: 48px 0 12px; font-size: 1.5rem; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+  h3 { margin: 28px 0 8px; font-size: 1.1rem; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin: 20px 0 8px; }
+  figure { margin: 0; text-align: center; }
+  figure img { width: 100%; max-width: 330px; height: auto; border-radius: 12px; }
+  figcaption { color: var(--muted); font-size: 0.92rem; margin-top: 6px; }
+  ul, ol { padding-left: 1.3rem; }
+  li { margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.97rem; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--card); }
+  .note { background: var(--card); border-left: 4px solid var(--accent); padding: 12px 16px; border-radius: 4px; margin: 16px 0; }
+  code { background: var(--card); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; }
+  pre { background: var(--card); padding: 14px 16px; border-radius: 8px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.93rem; }
+  .dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; margin-right: 4px; }
+  .dot.primary { background: #ff5a00; }
+  .dot.secondary { background: linear-gradient(90deg, #fff 50%, #1d2328 50%); border: 2px solid #888; }
+  .dot.off { border: 2px solid #888; }
+</style>
+</head>
+<body>
+<main>
+
+<header class="hero">
+  <img src="images/icon.png" alt="Metronome app icon, a white metronome on a green square">
+  <div>
+    <h1>Metronome for Garmin fenix 8</h1>
+    <p>A simple musical metronome for your wrist. Drag to set the tempo, pick how many beats are in the bar, and give every beat a primary sound, a secondary sound, or silence.</p>
+    <div class="buttons">
+      <a class="button primary" href="#download">Download</a>
+      <a class="button" href="#usage">Usage guide</a>
+      <a class="button" href="https://github.com/k1monfared/garmin_apps">Source code</a>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="shots">
+    <figure>
+      <img src="images/screen-dots.png" alt="The metronome screen with eight beats: a primary dot, secondary dots and one silent dot">
+      <figcaption>Eight beats in a bar. Each dot is its own beat.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/screen-running.png" alt="The metronome running, with a ring around the beat that just played">
+      <figcaption>Running. The ring follows the beat.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/screen-two-rows.png" alt="Fourteen beats shown in two even rows">
+      <figcaption>More than eight beats wrap into two even rows.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<h2 id="features">What it does</h2>
+<ul>
+  <li><strong>Tempo from 2 to 500 BPM.</strong> Drag a finger up or down the screen and let go. A flick keeps coasting and slows to a stop, like a weighted dial. Dragging down raises the tempo and dragging up lowers it.</li>
+  <li><strong>1 to 16 beats in a bar.</strong> Tap the left or right side of the beat count to take one away or add one. Dots stay in even groups with a small gap in the middle of each row, so 6 reads as 3 + 3 and 8 as 4 + 4.</li>
+  <li><strong>Every beat is its own dot.</strong> Tap a dot to cycle it: <span class="dot primary"></span>primary, <span class="dot secondary"></span>secondary, <span class="dot off"></span>silent. A silent beat still counts, so the bar keeps its shape.</li>
+  <li><strong>Beep, vibration, or both.</strong> Choose the beep for the primary and the secondary beat from the watch's built in tones, and set how strong the vibration is.</li>
+  <li><strong>Remembers everything.</strong> Tempo, beat count, each bar's pattern, and all settings are saved on the watch.</li>
+  <li><strong>Large tap targets.</strong> Layout and hit areas are tuned so a fingertip can pick the right dot, even with 16 beats.</li>
+</ul>
+
+<h2 id="download">Download</h2>
+<p>Pick the file for your watch. Each one is a <code>.prg</code> app file you copy to the watch over USB. The app is not on the Connect IQ Store.</p>
+<table>
+  <thead><tr><th>Watch</th><th>File</th><th>Size</th></tr></thead>
+  <tbody>
+    <tr><td>fenix 8 Solar 51mm (also tactix 8 Solar 51mm)</td><td><a href="downloads/metronome-fenix8solar51mm.prg" download>metronome-fenix8solar51mm.prg</a></td><td>115 KB</td></tr>
+    <tr><td>fenix 8 Solar 47mm</td><td><a href="downloads/metronome-fenix8solar47mm.prg" download>metronome-fenix8solar47mm.prg</a></td><td>115 KB</td></tr>
+    <tr><td>fenix 8 Pro 47mm</td><td><a href="downloads/metronome-fenix8pro47mm.prg" download>metronome-fenix8pro47mm.prg</a></td><td>123 KB</td></tr>
+    <tr><td>fenix 8 47mm</td><td><a href="downloads/metronome-fenix847mm.prg" download>metronome-fenix847mm.prg</a></td><td>123 KB</td></tr>
+    <tr><td>fenix 8 43mm</td><td><a href="downloads/metronome-fenix843mm.prg" download>metronome-fenix843mm.prg</a></td><td>120 KB</td></tr>
+  </tbody>
+</table>
+<div class="note">
+  <strong>Tested on:</strong> the fenix 8 Solar 51mm, on a real watch. The other four builds compile for their watches and were checked in the Garmin simulator only. An app file only works on the watch it was built for, so choose carefully. These builds are signed with a personal developer key, which is fine for installing on your own watch.
+</div>
+
+<h2 id="install">Install</h2>
+<ol>
+  <li>Download the file for your watch from the table above.</li>
+  <li>Connect the watch to your computer with its USB cable. It shows up as a device or drive. On Linux it is an MTP device, so open it in your file manager.</li>
+  <li>Open the watch's <code>GARMIN</code> folder, then <code>Apps</code>.</li>
+  <li>Copy the <code>.prg</code> file into <code>Apps</code>.</li>
+  <li>Eject the watch and unplug it. The watch installs the app, then Metronome appears in the app list.</li>
+</ol>
+<p>On Linux you can also copy from a terminal. List the watch with <code>gio mount -l</code>, then:</p>
+<pre><code>/usr/bin/gio copy metronome-fenix8solar51mm.prg \
+  "mtp://&lt;your-watch-id&gt;/Internal%20Storage/GARMIN/Apps/metronome.prg"</code></pre>
+<p>To remove the app, delete the file from <code>GARMIN/Apps</code> or uninstall it from the watch's own app list.</p>
+
+<h2 id="usage">Usage guide</h2>
+
+<h3>The screen</h3>
+<ul>
+  <li>At the top, the <strong>beat count</strong> with a small arrow on each side.</li>
+  <li>Below it, the <strong>tempo</strong> in beats per minute. One tick is played for every dot, so BPM means ticks per minute.</li>
+  <li>Then the <strong>dots</strong>, one per beat. A filled orange dot is a primary beat, a half filled dot is a secondary beat, and an empty outline is a silent beat. A ring marks the beat that just played.</li>
+  <li>On the left edge, a small <strong>three line icon</strong> opens Settings.</li>
+  <li>At the bottom, <code>Press START</code> or <code>Running</code>.</li>
+</ul>
+
+<h3>Touch controls</h3>
+<table>
+  <thead><tr><th>Do this</th><th>To get this</th></tr></thead>
+  <tbody>
+    <tr><td>Drag a finger down the screen</td><td>Raise the tempo</td></tr>
+    <tr><td>Drag a finger up the screen</td><td>Lower the tempo</td></tr>
+    <tr><td>Flick and let go</td><td>The tempo keeps coasting and slows to a stop</td></tr>
+    <tr><td>Tap the left side of the beat count</td><td>One beat fewer, down to 1</td></tr>
+    <tr><td>Tap the right side of the beat count</td><td>One beat more, up to 16</td></tr>
+    <tr><td>Tap a dot</td><td>Cycle that beat: primary, secondary, silent</td></tr>
+    <tr><td>Tap the menu icon on the left edge</td><td>Open Settings</td></tr>
+    <tr><td>Tap anywhere else</td><td>Start or stop</td></tr>
+  </tbody>
+</table>
+
+<h3>Buttons</h3>
+<table>
+  <thead><tr><th>Button</th><th>Action</th></tr></thead>
+  <tbody>
+    <tr><td>START (top right)</td><td>Start or stop</td></tr>
+    <tr><td>UP (middle left)</td><td>Raise the tempo by the step in Settings. Hold it to open Settings.</td></tr>
+    <tr><td>DOWN (lower left)</td><td>Lower the tempo by the step in Settings</td></tr>
+    <tr><td>BACK (lower right)</td><td>Leave the app. The beat stops.</td></tr>
+  </tbody>
+</table>
+
+<h3>Settings</h3>
+<p>Tap an item to step through its choices. Changes are saved straight away and the beat keeps running while Settings is open.</p>
+<table>
+  <thead><tr><th>Setting</th><th>Choices</th></tr></thead>
+  <tbody>
+    <tr><td>Feedback</td><td>Beep, Vibrate, or Both</td></tr>
+    <tr><td>Primary beep</td><td>Beep, Start, Stop, or Interval. These are tones built into the watch.</td></tr>
+    <tr><td>Secondary beep</td><td>Beep, Start, Stop, or Interval</td></tr>
+    <tr><td>Vibration strength</td><td>25, 50, 75, or 100 percent. The secondary beat vibrates at half the strength of the primary one.</td></tr>
+    <tr><td>Tempo step</td><td>1, 2, 5, 10, or 20 BPM for each press of the UP and DOWN buttons</td></tr>
+  </tbody>
+</table>
+
+<h3>Tips</h3>
+<ul>
+  <li>For a typical 4/4 feel, set 4 beats, leave the first dot primary and the others secondary, and set a tempo with the drag.</li>
+  <li>To play a pattern with rests, turn some dots to silent. The bar still has the same number of beats.</li>
+  <li>Each beat count remembers its own pattern, so going from 4 beats to 6 and back keeps your 4 beat pattern.</li>
+  <li>Sounds need the watch's own sound setting to be on. If you hear nothing, check the watch's sound and vibration settings and that Do Not Disturb is off.</li>
+</ul>
+
+<h2 id="limits">Good to know</h2>
+<ul>
+  <li>Connect IQ apps cannot keep running in the background. Leaving the app, for example with BACK, stops the beat.</li>
+  <li>The app has no volume of its own. Beep loudness follows the watch volume, and each built in tone has a fixed length.</li>
+  <li>At very high tempos, such as 500 BPM, beeps may be hard to tell apart, since the gap between beats is only 120 milliseconds. At the slowest tempo, 2 BPM, there are 30 seconds between beats.</li>
+  <li>Sound and vibration timing have been tested by ear on one watch only.</li>
+</ul>
+
+<h2 id="build">Build from source</h2>
+<p>You need the <a href="https://developer.garmin.com/connect-iq/sdk/">Connect IQ SDK</a> and a developer key. From the <code>metronome</code> folder:</p>
+<pre><code>monkeyc -f monkey.jungle -o bin/metronome.prg \
+  -y developer_key.der -d fenix8solar51mm</code></pre>
+<p>Run the unit tests in the simulator:</p>
+<pre><code>monkeyc -f monkey.jungle -o bin/test.prg -y developer_key.der -d fenix8solar51mm -t
+monkeydo bin/test.prg fenix8solar51mm -t</code></pre>
+
+<footer>
+  <p>Metronome is free software, released under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License, version 3</a>. You may use, study, share and change it under the terms of that license. The source is in the <a href="https://github.com/k1monfared/garmin_apps/tree/master/metronome">garmin_apps repository</a>.</p>
+  <p>Garmin, fenix and Connect IQ are trademarks of Garmin Ltd. This project is not affiliated with or endorsed by Garmin.</p>
+</footer>
+
+</main>
+</body>
+</html>
