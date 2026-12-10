@@ -1,0 +1,6 @@
+{
+    "bpm": { "default": 100, "min": 30, "max": 240 },
+    "beatsPerBar": { "default": 4, "options": [1, 2, 3, 4, 5, 6, 7] },
+    "step": { "default": 1, "options": [1, 5] },
+    "feedback": { "default": 2 }
+}

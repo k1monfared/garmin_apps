@@ -1,0 +1,161 @@
+- Time signature, beat dots, and drag tempo: implementation plan
+    - For agentic workers
+        - Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans, task by task
+        - Steps use [] for open and [x] for done
+    - Goal
+        - Let the user set a time signature, set each beat to hard, soft, or off, and change tempo with a weighted drag
+    - Architecture
+        - Pure logic goes in small files with unit tests: Bar.mc for time signature and pattern rules, DragDial.mc for the weighted tempo dial
+        - Metronome.mc keeps the engine and storage and uses Bar.mc
+        - MetronomeView.mc draws, MetronomeDelegate.mc turns touch and buttons into calls on the engine
+    - Tech stack
+        - Monkey C, Connect IQ SDK 9.3.1, device fenix8solar51mm (Connect IQ 6.0.3)
+        - Unit tests use Toybox.Test with (:test) functions, run with monkeyc -t and monkeydo -t
+    - Spec
+        - metronome/docs/time-signature-and-gestures-design.log
+    - Global constraints
+        - Numerator 1 to 16, denominator options 2, 4, 8, 16, default 4/4, all values read from config.json
+        - Pattern values are 0 off, 1 soft, 2 hard, cycle order hard then soft then off
+        - New pattern default: first beat hard, the rest soft
+        - Pattern saved per time signature under the storage key "pattern_<num>_<den>"
+        - BPM range 30 to 240, one timer tick per dot, BPM counts the denominator note
+        - Hard: TONE_ALERT_HI and 100 percent vibration. Soft: TONE_KEY and 60 percent vibration. Vibration length capped at half the beat interval
+        - Drag up lowers tempo, drag down raises it. UP and DOWN buttons keep using the step setting
+        - Tuning numbers (pixels per BPM, friction, minimum speed, tick period) live in config.json
+        - No hardcoded display content, no emojis, writing rules from the global instructions apply to docs
+        - Run the unit tests and a clean build before every commit
+    - Review focus
+        - Changing the numerator keeps the beats that still exist and fills new ones as soft, tested in Task 1
+        - A stored pattern with the wrong length or bad values falls back to the default, tested in Task 1
+        - Coasting stops at 30 and at 240 and never goes past them, tested in Task 3
+        - A drag that ends must not also fire a tap on a dot, tested in Task 4
+        - 16 dots must each stay tappable and not overlap, checked in the simulator in Task 3
+        - An off beat still advances the bar and stays silent, tested in Task 2
+        - Opening the menu or closing the app while coasting must stop the coast timer, checked in Task 4
+    - File structure
+        - Create source/Bar.mc, pure functions and (:test) tests
+        - Create source/DragDial.mc, pure dial class and (:test) tests
+        - Modify source/Metronome.mc, source/MetronomeView.mc, source/MetronomeDelegate.mc
+        - Modify resources/jsonData/config.json, resources/strings/strings.xml, manifest.xml
+        - Modify readme.log and the root STATUS.log
+
+    - Task 1: Bar rules
+        - Files
+            - Create source/Bar.mc
+        - Produces
+            - Bar.defaultPattern(count as Number) as Array<Number>
+            - Bar.resize(pattern as Array<Number>, count as Number) as Array<Number>
+            - Bar.nextState(state as Number) as Number
+            - Bar.isValid(pattern as Object?, count as Number) as Boolean
+            - Bar.storageKey(num as Number, den as Number) as String
+            - Bar.intervalMs(bpm as Number) as Number
+        - [] Step 1: write tests in source/Bar.mc
+            - testDefaultPattern: defaultPattern(7) equals [2,1,1,1,1,1,1]
+            - testNextState: nextState(2) is 1, nextState(1) is 0, nextState(0) is 2
+            - testResizeKeeps: resize([2,0,1],5) equals [2,0,1,1,1], resize([2,0,1],2) equals [2,0]
+            - testIsValid: false for null, wrong length, a value of 3, true for [2,1,0] with count 3
+            - testStorageKey: storageKey(7,8) equals "pattern_7_8"
+            - testIntervalMs: intervalMs(120) is 500, intervalMs(100) is 600
+        - [] Step 2: build with -t and run, expect the tests to fail to compile or fail
+            - monkeyc -f monkey.jungle -o bin/test.prg -y ~/.Garmin/keys/developer_key.der -d fenix8solar51mm -t
+            - monkeydo bin/test.prg fenix8solar51mm -t
+        - [] Step 3: implement the functions in Bar.mc as a module of plain functions
+        - [] Step 4: rerun, expect all six to pass
+        - [] Step 5: commit with message "feat: bar pattern rules with tests"
+
+    - Task 2: Engine uses numerator, denominator, and pattern
+        - Files
+            - Modify source/Metronome.mc, resources/jsonData/config.json
+        - Consumes
+            - Everything produced by Task 1
+        - Produces
+            - Metronome.numerator, Metronome.denominator, Metronome.pattern as Array<Number>
+            - Metronome.cycleNumerator(), Metronome.cycleDenominator(), Metronome.cycleDot(index as Number)
+            - Metronome.beat is the index of the beat that just played, -1 when stopped
+        - [] Step 1: config.json gets "numerator" with min 1, max 16, default 4, and "denominator" with default 4 and options [2,4,8,16]
+            - Remove the old "beatsPerBar" section and every use of it
+        - [] Step 2: write a test that builds a Metronome with numerator 3 and pattern [2,0,1]
+            - testOffBeatAdvances: three ticks produce beat 0, 1, 2, and the tick for the off beat plays no tone and no vibration
+            - To keep it testable, split the sound decision into Metronome.playFor(state as Number) as Void and have the test count calls through an overridable sink variable
+        - [] Step 3: run the test, expect fail
+        - [] Step 4: implement the engine changes
+            - On load read the stored pattern, use it only if Bar.isValid, otherwise Bar.defaultPattern
+            - cycleNumerator wraps 16 to 1, resizes the pattern, saves, and keeps the running timer
+            - cycleDenominator steps through the options, loads the pattern saved for the new signature
+            - cycleDot advances one state with Bar.nextState and saves
+            - onTick moves to the next beat, plays by state, requests an update
+            - Sound mapping from the global constraints, feedback mode still decides beep, vibrate, or both
+        - [] Step 5: run all tests, expect pass, and rebuild for the device with no errors
+        - [] Step 6: commit with message "feat: engine supports time signature and per beat pattern"
+
+    - Task 3: Screen and dot layout
+        - Files
+            - Modify source/MetronomeView.mc, resources/strings/strings.xml
+        - Consumes
+            - Metronome fields from Task 2
+        - Produces
+            - MetronomeView.hitTest(x as Number, y as Number) as Dictionary, with :target set to :numerator, :denominator, :dot, or :none, and :index set for a dot
+        - [] Step 1: write a test for the layout math in a pure function dotCenters(count, width, height) as Array
+            - testDotCenters7: seven points, all inside the screen, spacing greater than twice the dot radius
+            - testDotCenters16: sixteen points on two rows, none overlapping, every one at least 40 pixels from a neighbour
+        - [] Step 2: run, expect fail
+        - [] Step 3: implement the screen
+            - BPM in the middle, the fraction numerator over denominator below it, dot row below that, two rows when count is above 8
+            - Hard dot filled, soft dot half filled, off dot an empty outline, the beat that just played gets a ring
+            - Status text "Press START" or "Running" stays at the bottom
+            - hitTest uses the same geometry as drawing so tapping and drawing cannot drift apart
+        - [] Step 4: run tests, then check the screen in the simulator for 4/4, 7/8, 12/8, and 16/16 with a screenshot of each
+        - [] Step 5: commit with message "feat: draw fraction and beat dots"
+
+    - Task 4: Input, taps and weighted drag
+        - Files
+            - Create source/DragDial.mc
+            - Modify source/MetronomeDelegate.mc
+        - Consumes
+            - MetronomeView.hitTest from Task 3, Metronome methods from Task 2
+        - Produces
+            - class DragDial with move(deltaPixels as Float) as Number, release(velocityPixelsPerSecond as Float) as Void, tick(dtMs as Number) as Number, isCoasting() as Boolean, stop() as Void
+            - each of move and tick returns the whole BPM steps to apply, positive raises tempo
+        - [] Step 1: write tests in DragDial.mc using values from config.json
+            - testDragDownRaises: move(+60) with 6 pixels per BPM returns 10
+            - testDragUpLowers: move(-30) returns -5
+            - testRemainderCarries: two moves of 4 pixels return 0 then 1
+            - testCoastDecays: after release(600), repeated tick(30) returns steps that shrink, and isCoasting becomes false
+            - testStopCancels: stop() ends coasting immediately
+        - [] Step 2: run, expect fail
+        - [] Step 3: implement DragDial, with friction and minimum speed from config.json
+        - [] Step 4: in the delegate add onDrag, onTap, and the coast timer
+            - onDrag uses DRAG_TYPE_START, CONTINUE, STOP, vertical coordinates only, velocity from the last few positions
+            - Metronome.changeBpm applies the steps and clamps to 30 and 240, and the coast stops when a clamp is hit
+            - onTap runs hitTest, a tap on the numerator or denominator cycles it, a tap on a dot cycles it, any other tap toggles start and stop
+            - A drag that moved more than a small slop distance suppresses the tap that follows it
+            - Menu open, back, and app stop all call DragDial.stop and stop the coast timer
+            - Remove the beats per bar item from the menu, keep feedback and step
+        - [] Step 5: run tests, rebuild, then try in the simulator
+            - Verify drag up lowers, drag down raises, a flick coasts, a tap on a dot does not change tempo
+        - [] Step 6: commit with message "feat: tap targets and weighted tempo drag"
+
+    - Task 5: Manifest, docs, final check
+        - Files
+            - Modify manifest.xml, readme.log, root STATUS.log
+        - [] Step 1: trim the manifest to the installed fenix 8 devices, fenix843mm, fenix847mm, fenix8pro47mm, fenix8solar47mm, fenix8solar51mm
+            - Raise minApiLevel only if the compiler requires it for onDrag
+        - [] Step 2: update readme.log with the new controls and the time signature behaviour
+        - [] Step 3: update STATUS.log with stage MVP, development mode Claude Code, and the date, then run /home/k1/public/update_project_status.sh
+        - [] Step 4: full verification
+            - All unit tests pass
+            - Clean build with no errors for fenix8solar51mm
+            - Simulator screenshots match the design for 4/4 and 7/8
+            - Sound and vibration noted as untested until the user tries the watch
+        - [] Step 5: commit with message "docs: update readme and status for time signature and drag"
+
+    - Self review
+        - Spec coverage
+            - Separate numerator and denominator, Task 2 and Task 4
+            - One dot per beat with three states, Tasks 1, 2, and 3
+            - Per signature saved patterns, Tasks 1 and 2
+            - Weighted drag with direction, Task 4
+            - Menu keeps feedback and step, Task 4
+            - Manifest trim, Task 5
+        - Left to the builder, as in the design
+            - Exact geometry for more than 8 dots, exact drag feel, hit area sizes, compile fixes

@@ -1,0 +1,12 @@
+<strings>
+    <string id="AppName">Metronome</string>
+    <string id="Bpm">BPM</string>
+    <string id="Running">Running</string>
+    <string id="Stopped">Press START</string>
+    <string id="MenuRhythm">Beats per bar</string>
+    <string id="MenuFeedback">Feedback</string>
+    <string id="MenuStep">Tempo step</string>
+    <string id="FeedbackBeep">Beep</string>
+    <string id="FeedbackVibrate">Vibrate</string>
+    <string id="FeedbackBoth">Both</string>
+</strings>
