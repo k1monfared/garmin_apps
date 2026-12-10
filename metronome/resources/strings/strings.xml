@@ -8,6 +8,9 @@
     <string id="MenuFeedback">Feedback</string>
     <string id="MenuStep">Tempo step</string>
     <string id="MenuPitch">Beep pitch</string>
+    <string id="MenuSoftPitch">Soft beep</string>
+    <string id="SoftLower">Lower</string>
+    <string id="SoftHigher">Higher</string>
     <string id="MenuVibration">Vibration strength</string>
     <string id="FeedbackBeep">Beep</string>
     <string id="FeedbackVibrate">Vibrate</string>
