@@ -81,16 +81,17 @@ class Metronome {
         beat = -1;
     }
 
-    function changeBpm(delta) {
-        bpm += delta;
-        if (bpm < section("bpm")["min"]) { bpm = section("bpm")["min"]; }
-        if (bpm > section("bpm")["max"]) { bpm = section("bpm")["max"]; }
+    // Returns false when the limit stopped the full change, so a coast can end there.
+    function changeBpm(delta) as Boolean {
+        var target = bpm + delta;
+        bpm = Bar.clampBpm(target, section("bpm")["min"], section("bpm")["max"]);
         save();
         if (running) {
             _timer.stop();
             _timer.start(method(:onTick), intervalMs(), true);
         }
         WatchUi.requestUpdate();
+        return bpm == target;
     }
 
     // Move to the next value in a config option list, wrapping around.

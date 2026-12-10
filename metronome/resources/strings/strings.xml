@@ -3,7 +3,6 @@
     <string id="Bpm">BPM</string>
     <string id="Running">Running</string>
     <string id="Stopped">Press START</string>
-    <string id="MenuRhythm">Beats per bar</string>
     <string id="MenuFeedback">Feedback</string>
     <string id="MenuStep">Tempo step</string>
     <string id="FeedbackBeep">Beep</string>

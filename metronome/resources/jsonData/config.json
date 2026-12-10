@@ -3,5 +3,13 @@
     "numerator": { "default": 4, "min": 1, "max": 16 },
     "denominator": { "default": 4, "options": [2, 4, 8, 16] },
     "step": { "default": 1, "options": [1, 5] },
-    "feedback": { "default": 2 }
+    "feedback": { "default": 2 },
+    "drag": {
+        "pixelsPerBpm": 6.0,
+        "friction": 0.05,
+        "minSpeed": 40.0,
+        "tickMs": 30,
+        "tapSlopPx": 10,
+        "tapSuppressMs": 250
+    }
 }
