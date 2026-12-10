@@ -56,8 +56,12 @@ class MetronomeDelegate extends WatchUi.BehaviorDelegate {
         var xy = evt.getCoordinates();
         var ds = System.getDeviceSettings();
         var hit = Layout.hitTest(xy[0], xy[1], m.numerator, ds.screenWidth, ds.screenHeight);
-        if (hit[:target] == :count) {
-            m.cycleNumerator();
+        if (hit[:target] == :menu) {
+            return onMenu();
+        } else if (hit[:target] == :countDown) {
+            m.stepNumerator(-1);
+        } else if (hit[:target] == :countUp) {
+            m.stepNumerator(1);
         } else if (hit[:target] == :dot) {
             m.cycleDot(hit[:index]);
         } else {
@@ -150,6 +154,7 @@ class MetronomeDelegate extends WatchUi.BehaviorDelegate {
         var menu = new WatchUi.Menu2({:title => WatchUi.loadResource(Rez.Strings.Settings)});
         var m = getApp().metronome;
         menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuFeedback), feedbackLabel(m.feedback), :feedback, {}));
+        menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuPitch), m.pitch.toString() + " Hz", :pitch, {}));
         menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuVibration), m.vibration.toString() + "%", :vibration, {}));
         menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuStep), m.step.toString(), :step, {}));
         WatchUi.pushView(menu, new MetronomeMenuDelegate(), WatchUi.SLIDE_UP);
@@ -173,6 +178,9 @@ class MetronomeMenuDelegate extends WatchUi.Menu2InputDelegate {
         if (id == :feedback) {
             m.cycleFeedback();
             item.setSubLabel(feedbackLabel(m.feedback));
+        } else if (id == :pitch) {
+            m.cyclePitch();
+            item.setSubLabel(m.pitch.toString() + " Hz");
         } else if (id == :vibration) {
             m.cycleVibration();
             item.setSubLabel(m.vibration.toString() + "%");

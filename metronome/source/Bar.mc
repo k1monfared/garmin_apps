@@ -48,12 +48,24 @@ module Bar {
     // What a beat sounds like, or null for an off beat.
     function soundFor(state as Number) as Dictionary? {
         if (state == 2) {
-            return {:tone => Attention.TONE_LOUD_BEEP, :freq => 1500, :toneMs => 70, :strength => 100, :ms => 100};
+            return {:tone => Attention.TONE_LOUD_BEEP, :toneMs => 70, :strength => 100, :ms => 100};
         }
         if (state == 1) {
-            return {:tone => Attention.TONE_LOUD_BEEP, :freq => 800, :toneMs => 70, :strength => 60, :ms => 50};
+            return {:tone => Attention.TONE_LOUD_BEEP, :toneMs => 70, :strength => 50, :ms => 50};
         }
         return null;
+    }
+
+    // Move value by delta and stop at the ends instead of wrapping.
+    function stepClamped(value as Number, delta as Number, lo as Number, hi as Number) as Number {
+        var v = value + delta;
+        return v < lo ? lo : (v > hi ? hi : v);
+    }
+
+    // Pitch in Hz for a beat: the hard beat uses the chosen pitch, the soft beat
+    // sits at 55 percent of it so the two stay easy to tell apart.
+    function freqFor(state as Number, pitch as Number) as Number {
+        return state == 2 ? pitch : pitch * 55 / 100;
     }
 
     // Vibration strength after the user's level (a percent), never below 1.
@@ -126,7 +138,7 @@ function testSoundFor(logger as Logger) as Boolean {
     var hard = Bar.soundFor(2);
     var soft = Bar.soundFor(1);
     return Bar.soundFor(0) == null
-        && hard[:strength] == 100 && soft[:strength] == 60;
+        && hard[:strength] == 100 && soft[:strength] == 50;
 }
 
 (:test)
@@ -135,7 +147,7 @@ function testBeepsAreSingleTonesHardHigherThanSoft(logger as Logger) as Boolean 
     var soft = Bar.soundFor(1);
     // One pitch each, hard clearly higher, both short enough to finish inside a
     // 500 BPM beat (120 ms) and long enough to hear.
-    return hard[:freq] > soft[:freq] + 300
+    return Bar.freqFor(2, 1500) > Bar.freqFor(1, 1500) + 300
         && hard[:toneMs] >= 40 && hard[:toneMs] <= 100
         && soft[:toneMs] >= 40 && soft[:toneMs] <= 100;
 }
@@ -164,4 +176,32 @@ function testScaledStrength(logger as Logger) as Boolean {
         && Bar.scaledStrength(60, 50) == 30
         && Bar.scaledStrength(60, 25) == 15
         && Bar.scaledStrength(1, 25) == 1;
+}
+
+(:test)
+function testStepClampedStopsAtTheEnds(logger as Logger) as Boolean {
+    return Bar.stepClamped(8, -1, 1, 16) == 7 && Bar.stepClamped(8, 1, 1, 16) == 9
+        && Bar.stepClamped(1, -1, 1, 16) == 1 && Bar.stepClamped(16, 1, 1, 16) == 16;
+}
+
+(:test)
+function testSoftVibrationIsHalfOfHard(logger as Logger) as Boolean {
+    var levels = [25, 50, 75, 100];
+    for (var i = 0; i < levels.size(); i++) {
+        var h = Bar.scaledStrength(Bar.soundFor(2)[:strength], levels[i]);
+        var s = Bar.scaledStrength(Bar.soundFor(1)[:strength], levels[i]);
+        if ((h / 2 - s).abs() > 1) { return false; }
+    }
+    return true;
+}
+
+(:test)
+function testSoftPitchStaysWellBelowHardAtEveryLevel(logger as Logger) as Boolean {
+    var levels = [800, 1000, 1250, 1500, 2000, 2500];
+    for (var i = 0; i < levels.size(); i++) {
+        var hard = Bar.freqFor(2, levels[i]);
+        var soft = Bar.freqFor(1, levels[i]);
+        if (hard != levels[i] || soft * 10 > hard * 6 || soft * 10 < hard * 5) { return false; }
+    }
+    return true;
 }

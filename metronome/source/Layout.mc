@@ -57,9 +57,15 @@ module Layout {
     }
 
     // What a tap at (x, y) landed on: :dot with :index, :count (the beat count at
-    // the top), or :none. The nearest dot always wins, so there are no dead gaps
+    // the top, :countDown on its left half and :countUp on its right half), :menu (the icon on the left edge), or :none. The nearest dot always wins, so there are no dead gaps
     // between dots.
     function hitTest(x as Number, y as Number, count as Number, w as Number, h as Number) as Dictionary {
+        // The menu icon gets a thumb-sized area around it, checked before the dots.
+        var box = menuIconBox(w, h);
+        var pad = (w * 0.035).toNumber();
+        if (x >= box[0] - pad && x <= box[2] + pad && y >= box[1] - pad && y <= box[3] + pad) {
+            return {:target => :menu};
+        }
         var pts = dotCenters(count, w, h);
         var gap = gapFor(count, w);
         var sep = rowSeparation(h);
@@ -79,7 +85,7 @@ module Layout {
             return {:target => :dot, :index => best};
         }
         if ((y - countY(h)).abs() <= h * 0.08 && (x - w / 2).abs() <= w * 0.24) {
-            return {:target => :count};
+            return {:target => x < w / 2 ? :countDown : :countUp};
         }
         return {:target => :none};
     }
@@ -143,7 +149,7 @@ function testHitFractionAndNone(logger as Logger) as Boolean {
     var left = Layout.hitTest(227 - 20, y, 7, 454, 454);
     var right = Layout.hitTest(227 + 20, y, 7, 454, 454);
     var none = Layout.hitTest(10, 10, 7, 454, 454);
-    return left[:target] == :count && right[:target] == :count && none[:target] == :none;
+    return left[:target] == :countDown && right[:target] == :countUp && none[:target] == :none;
 }
 
 function dotsFit(count as Number, w as Number) as Boolean {
@@ -282,4 +288,26 @@ function testGroupGapIsSubtle(logger as Logger) as Boolean {
     var extra = stepAt(p, 3) - normal;
     // Still visible (at least 3 px) but well under a quarter of a normal step.
     return extra >= 3 && extra * 4 < normal;
+}
+
+(:test)
+function testTapOnMenuIconOpensMenu(logger as Logger) as Boolean {
+    var sizes = [260, 280, 454];
+    for (var s = 0; s < sizes.size(); s++) {
+        var w = sizes[s];
+        var box = Layout.menuIconBox(w, w);
+        var cx = (box[0] + box[2]) / 2;
+        var cy = (box[1] + box[3]) / 2;
+        // The icon centre and a thumb's width around it all count as the menu,
+        // at every beat count, and no dot centre is ever taken by the menu.
+        for (var n = 1; n <= 16; n++) {
+            if (Layout.hitTest(cx, cy, n, w, w)[:target] != :menu) { return false; }
+            if (Layout.hitTest(box[0] - 4, cy, n, w, w)[:target] != :menu) { return false; }
+            var pts = Layout.dotCenters(n, w, w);
+            for (var i = 0; i < pts.size(); i++) {
+                if (Layout.hitTest(pts[i][0], pts[i][1], n, w, w)[:target] != :dot) { return false; }
+            }
+        }
+    }
+    return true;
 }
