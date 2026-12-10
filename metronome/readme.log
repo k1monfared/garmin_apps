@@ -14,10 +14,11 @@
         - Tap anywhere else, or the START button: start and stop
         - Drag down: raise the tempo. Drag up: lower it. A flick keeps coasting and slows to a stop
         - UP and DOWN buttons: tempo by the step setting
-        - Settings (long press UP or the menu button): feedback mode (Beep, Vibrate, Both) the beep pitch (800 to 2500 Hz for the hard beat, the soft beat is at 55 percent of it, or at 140 percent of it when Soft beep is set to Higher), the vibration strength (25, 50, 75, 100 percent, the soft beat vibrates at half the strength of the hard one) and the tempo step for the UP and DOWN buttons (1, 2, 5, 10, 20), tap an item to step through its values
+        - Settings (long press UP, the menu button, or tap the menu icon): feedback mode (Beep, Vibrate, Both), the orange beep and the white beep (each one of nine tones built into the watch, default Message for orange and Stop for white), the vibration strength (25, 50, 75, 100 percent, the white beat vibrates at half the strength of the orange one) and the tempo step for the UP and DOWN buttons (1, 2, 5, 10, 20), tap an item to step through its values
     - Behavior
         - BPM is the number of ticks per minute, one tick per dot
-        - Beep sound picks custom tones (the pitch, soft beep and length settings only apply to these) or one of four pairs of tones built into the watch, the default is the built-in alert pair, because custom tones were silent on the fenix 8 Solar 51mm. Custom beeps are 150 ms long by default, set in Settings to 40, 70, 100, 150, 200 or 300 ms, and shortened to 60 percent of the beat at fast tempos. Hard beat: one high beep (1500 Hz by default) and strong vibration. Soft beat: one lower beep (825 Hz by default) and light vibration. Off beat: silent but still counted
+        - Beeps are the watch's own built in tones, one per beat. Custom pitch and length tones were silent on the fenix 8 Solar 51mm, so they were removed. The tone length is fixed by the watch
+        - Key sounds on the watch only mute the KEY tone, app tones play as long as the watch Sounds setting is on, the app cannot make sound while the watch sounds are off
         - A new beat count starts with the first beat hard and the rest soft
         - Each beat count remembers its own pattern, changing the beat count keeps the beats that still exist
         - Settings are saved on the watch with Application.Storage, so they survive restarts
@@ -37,7 +38,7 @@
         - source/MetronomeView.mc and source/MetronomeDelegate.mc: drawing and input
         - docs/: design and implementation plan
     - Status
-        - 56 unit tests pass, builds for fenix 8 43mm, 47mm, Pro 47mm, Solar 47mm, Solar 51mm
+        - 49 unit tests pass, builds for fenix 8 43mm, 47mm, Pro 47mm, Solar 47mm, Solar 51mm
         - Verified in the simulator: taps, dots, drag up and down, coasting, layouts for 4 to 13 beats
         - Not yet verified on a real watch: sound, vibration, drag feel, accuracy of tapping small dots
     - Known limits

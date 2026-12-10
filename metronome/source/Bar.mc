@@ -48,10 +48,10 @@ module Bar {
     // What a beat sounds like, or null for an off beat.
     function soundFor(state as Number) as Dictionary? {
         if (state == 2) {
-            return {:tone => Attention.TONE_LOUD_BEEP, :strength => 100, :ms => 100};
+            return {:strength => 100, :ms => 100};
         }
         if (state == 1) {
-            return {:tone => Attention.TONE_LOUD_BEEP, :strength => 50, :ms => 50};
+            return {:strength => 50, :ms => 50};
         }
         return null;
     }
@@ -62,30 +62,20 @@ module Bar {
         return v < lo ? lo : (v > hi ? hi : v);
     }
 
-    // Pitch in Hz for a beat: the hard beat uses the chosen pitch. The soft beat sits
-    // at 55 percent of it (mode 0, lower) or 140 percent of it (mode 1, higher, capped
-    // at 4000 Hz) so the two stay easy to tell apart.
-    function freqFor(state as Number, pitch as Number, mode as Number) as Number {
-        if (state == 2) { return pitch; }
-        if (mode == 1) {
-            var up = pitch * 140 / 100;
-            return up > 4000 ? 4000 : up;
-        }
-        return pitch * 55 / 100;
+    // Built-in tones the user can pick for the hard and the soft beat. No alert tones
+    // (they are double beeps) and no KEY (the watch mutes it when key sounds are off).
+    function tonePool() as Array {
+        return [Attention.TONE_LOUD_BEEP, Attention.TONE_MSG, Attention.TONE_START, Attention.TONE_STOP,
+                Attention.TONE_LAP, Attention.TONE_RESET, Attention.TONE_INTERVAL_ALERT,
+                Attention.TONE_TIME_ALERT, Attention.TONE_SUCCESS];
     }
 
-    // Built-in tone for a beat in beep sound mode 1 to 4 (mode 0 is the custom tone and
-    // has none). Each mode pairs a hard tone with a soft one.
-    function toneFor(mode as Number, state as Number) {
-        var hard = [null, Attention.TONE_ALERT_HI, Attention.TONE_LOUD_BEEP, Attention.TONE_START, Attention.TONE_MSG];
-        var soft = [null, Attention.TONE_ALERT_LO, Attention.TONE_LAP, Attention.TONE_STOP, Attention.TONE_KEY];
-        return state == 2 ? hard[mode] : soft[mode];
+    function toneCount() as Number {
+        return tonePool().size();
     }
 
-    // Beep length: the full length, or 60 percent of the beat when the beat is shorter.
-    function toneLength(baseMs as Number, intervalMs as Number) as Number {
-        var cap = intervalMs * 60 / 100;
-        return baseMs > cap ? cap : baseMs;
+    function toneAt(index as Number) {
+        return tonePool()[index];
     }
 
     // Vibration strength after the user's level (a percent), never below 1.
@@ -162,16 +152,6 @@ function testSoundFor(logger as Logger) as Boolean {
 }
 
 (:test)
-function testBeepsAreSingleTonesHardHigherThanSoft(logger as Logger) as Boolean {
-    var hard = Bar.soundFor(2);
-    var soft = Bar.soundFor(1);
-    // One pitch each, hard clearly higher, both short enough to finish inside a
-    // 500 BPM beat (120 ms) and long enough to hear.
-    return Bar.freqFor(2, 1500, 0) > Bar.freqFor(1, 1500, 0) + 300
-        && hard[:toneMs] == null && soft[:toneMs] == null;
-}
-
-(:test)
 function testClampBpm(logger as Logger) as Boolean {
     return Bar.clampBpm(245, 30, 240) == 240 && Bar.clampBpm(20, 30, 240) == 30 && Bar.clampBpm(100, 30, 240) == 100;
 }
@@ -215,40 +195,16 @@ function testSoftVibrationIsHalfOfHard(logger as Logger) as Boolean {
 }
 
 (:test)
-function testSoftPitchStaysWellBelowHardAtEveryLevel(logger as Logger) as Boolean {
-    var levels = [800, 1000, 1250, 1500, 2000, 2500];
-    for (var i = 0; i < levels.size(); i++) {
-        var hard = Bar.freqFor(2, levels[i], 0);
-        var soft = Bar.freqFor(1, levels[i], 0);
-        if (hard != levels[i] || soft * 10 > hard * 6 || soft * 10 < hard * 5) { return false; }
+function testTonePoolHasNoDoubleBeepsOrKey(logger as Logger) as Boolean {
+    var n = Bar.toneCount();
+    var seen = [];
+    for (var i = 0; i < n; i++) {
+        var t = Bar.toneAt(i);
+        // Alert tones are double beeps and KEY is muted when key sounds are off.
+        if (t == Attention.TONE_ALERT_HI || t == Attention.TONE_ALERT_LO || t == Attention.TONE_KEY) { return false; }
+        if (seen.indexOf(t) >= 0) { return false; }
+        seen.add(t);
     }
-    return true;
-}
-
-(:test)
-function testHigherSoftBeatIsAboveHardAndInRange(logger as Logger) as Boolean {
-    var levels = [800, 1000, 1250, 1500, 2000, 2500];
-    for (var i = 0; i < levels.size(); i++) {
-        var hard = Bar.freqFor(2, levels[i], 1);
-        var soft = Bar.freqFor(1, levels[i], 1);
-        if (hard != levels[i] || soft < hard + 300 || soft > 4000) { return false; }
-    }
-    return true;
-}
-
-(:test)
-function testToneLengthShrinksOnlyAtFastTempos(logger as Logger) as Boolean {
-    // 100 BPM is a 600 ms beat, the full 150 ms fits. 500 BPM is 120 ms, so 72 ms.
-    return Bar.toneLength(150, 600) == 150 && Bar.toneLength(150, 250) == 150
-        && Bar.toneLength(150, 120) == 72 && Bar.toneLength(150, 30000) == 150;
-}
-
-(:test)
-function testBuiltInToneFamiliesPairHardAndSoft(logger as Logger) as Boolean {
-    // Mode 0 is the custom tone, so it has no built-in tone to give.
-    return Bar.toneFor(0, 2) == null && Bar.toneFor(0, 1) == null
-        && Bar.toneFor(1, 2) == Attention.TONE_ALERT_HI && Bar.toneFor(1, 1) == Attention.TONE_ALERT_LO
-        && Bar.toneFor(2, 2) == Attention.TONE_LOUD_BEEP && Bar.toneFor(2, 1) == Attention.TONE_LAP
-        && Bar.toneFor(3, 2) == Attention.TONE_START && Bar.toneFor(3, 1) == Attention.TONE_STOP
-        && Bar.toneFor(4, 2) == Attention.TONE_MSG && Bar.toneFor(4, 1) == Attention.TONE_KEY;
+    return n == 9 && Bar.toneAt(0) == Attention.TONE_LOUD_BEEP && Bar.toneAt(1) == Attention.TONE_MSG
+        && Bar.toneAt(3) == Attention.TONE_STOP;
 }
