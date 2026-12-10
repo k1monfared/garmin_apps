@@ -21,6 +21,8 @@ class Metronome {
     var vibration;
     var pitch;
     var softPitch;
+    var beepMs;
+    var beepSound;
     var running = false;
     var beat = -1;
     // Test seam: when set, ticks go here instead of the speaker and motor.
@@ -37,6 +39,8 @@ class Metronome {
         vibration = load("vibration", section("vibration")["default"]);
         pitch = load("pitch", section("pitch")["default"]);
         softPitch = load("softPitch", section("softPitch")["default"]);
+        beepMs = load("beepMs", section("beepMs")["default"]);
+        beepSound = load("beepSound", section("beepSound")["default"]);
         var stored = Application.Storage.getValue(Bar.storageKey(numerator));
         pattern = Bar.isValid(stored, numerator) ? stored : Bar.defaultPattern(numerator);
         _timer = new Timer.Timer();
@@ -60,6 +64,8 @@ class Metronome {
         Application.Storage.setValue("vibration", vibration);
         Application.Storage.setValue("pitch", pitch);
         Application.Storage.setValue("softPitch", softPitch);
+        Application.Storage.setValue("beepMs", beepMs);
+        Application.Storage.setValue("beepSound", beepSound);
         Application.Storage.setValue(Bar.storageKey(numerator), pattern);
     }
 
@@ -154,6 +160,16 @@ class Metronome {
         save();
     }
 
+    function cycleBeepSound() {
+        beepSound = cycle(beepSound, section("beepSound")["options"]);
+        save();
+    }
+
+    function cycleBeepLength() {
+        beepMs = cycle(beepMs, section("beepMs")["options"]);
+        save();
+    }
+
     function cycleSoftPitch() {
         softPitch = cycle(softPitch, section("softPitch")["options"]);
         save();
@@ -189,9 +205,12 @@ class Metronome {
         var s = Bar.soundFor(state);
         if (s == null) { return; }
         if (feedback != FEEDBACK_VIBRATE && Attention has :playTone) {
-            if (Attention has :ToneProfile) {
+            if (beepSound != 0) {
+                // A tone built into the watch, chosen in Settings.
+                Attention.playTone(Bar.toneFor(beepSound, state));
+            } else if (Attention has :ToneProfile) {
                 // One clean tone at the pitch for this beat.
-                Attention.playTone({:toneProfile => [new Attention.ToneProfile(Bar.freqFor(state, pitch, softPitch), Bar.toneLength(s[:toneMs], intervalMs()))]});
+                Attention.playTone({:toneProfile => [new Attention.ToneProfile(Bar.freqFor(state, pitch, softPitch), Bar.toneLength(beepMs, intervalMs()))]});
             } else {
                 Attention.playTone(s[:tone]);
             }
@@ -281,4 +300,21 @@ function testSoftPitchModeOffersLowerAndHigher(logger as Logger) as Boolean {
     var m = new Metronome();
     var s = m.section("softPitch");
     return s["default"] == 0 && s["options"].size() == 2;
+}
+
+(:test)
+function testBeepLengthOptionsAreMeaningful(logger as Logger) as Boolean {
+    var m = new Metronome();
+    var s = m.section("beepMs");
+    var o = s["options"];
+    // From a short click to a bit over Garmin's own 250 ms example, default 150.
+    return o[0] == 40 && o[o.size() - 1] == 300 && o.size() == 6
+        && o.indexOf(s["default"]) >= 0 && s["default"] == 150;
+}
+
+(:test)
+function testBeepSoundDefaultsToTheAlertThatWasHeard(logger as Logger) as Boolean {
+    var m = new Metronome();
+    var s = m.section("beepSound");
+    return s["default"] == 1 && s["options"].size() == 5;
 }

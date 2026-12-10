@@ -48,10 +48,10 @@ module Bar {
     // What a beat sounds like, or null for an off beat.
     function soundFor(state as Number) as Dictionary? {
         if (state == 2) {
-            return {:tone => Attention.TONE_LOUD_BEEP, :toneMs => 150, :strength => 100, :ms => 100};
+            return {:tone => Attention.TONE_LOUD_BEEP, :strength => 100, :ms => 100};
         }
         if (state == 1) {
-            return {:tone => Attention.TONE_LOUD_BEEP, :toneMs => 150, :strength => 50, :ms => 50};
+            return {:tone => Attention.TONE_LOUD_BEEP, :strength => 50, :ms => 50};
         }
         return null;
     }
@@ -72,6 +72,14 @@ module Bar {
             return up > 4000 ? 4000 : up;
         }
         return pitch * 55 / 100;
+    }
+
+    // Built-in tone for a beat in beep sound mode 1 to 4 (mode 0 is the custom tone and
+    // has none). Each mode pairs a hard tone with a soft one.
+    function toneFor(mode as Number, state as Number) {
+        var hard = [null, Attention.TONE_ALERT_HI, Attention.TONE_LOUD_BEEP, Attention.TONE_START, Attention.TONE_MSG];
+        var soft = [null, Attention.TONE_ALERT_LO, Attention.TONE_LAP, Attention.TONE_STOP, Attention.TONE_KEY];
+        return state == 2 ? hard[mode] : soft[mode];
     }
 
     // Beep length: the full length, or 60 percent of the beat when the beat is shorter.
@@ -160,7 +168,7 @@ function testBeepsAreSingleTonesHardHigherThanSoft(logger as Logger) as Boolean 
     // One pitch each, hard clearly higher, both short enough to finish inside a
     // 500 BPM beat (120 ms) and long enough to hear.
     return Bar.freqFor(2, 1500, 0) > Bar.freqFor(1, 1500, 0) + 300
-        && hard[:toneMs] == 150 && soft[:toneMs] == 150;
+        && hard[:toneMs] == null && soft[:toneMs] == null;
 }
 
 (:test)
@@ -233,4 +241,14 @@ function testToneLengthShrinksOnlyAtFastTempos(logger as Logger) as Boolean {
     // 100 BPM is a 600 ms beat, the full 150 ms fits. 500 BPM is 120 ms, so 72 ms.
     return Bar.toneLength(150, 600) == 150 && Bar.toneLength(150, 250) == 150
         && Bar.toneLength(150, 120) == 72 && Bar.toneLength(150, 30000) == 150;
+}
+
+(:test)
+function testBuiltInToneFamiliesPairHardAndSoft(logger as Logger) as Boolean {
+    // Mode 0 is the custom tone, so it has no built-in tone to give.
+    return Bar.toneFor(0, 2) == null && Bar.toneFor(0, 1) == null
+        && Bar.toneFor(1, 2) == Attention.TONE_ALERT_HI && Bar.toneFor(1, 1) == Attention.TONE_ALERT_LO
+        && Bar.toneFor(2, 2) == Attention.TONE_LOUD_BEEP && Bar.toneFor(2, 1) == Attention.TONE_LAP
+        && Bar.toneFor(3, 2) == Attention.TONE_START && Bar.toneFor(3, 1) == Attention.TONE_STOP
+        && Bar.toneFor(4, 2) == Attention.TONE_MSG && Bar.toneFor(4, 1) == Attention.TONE_KEY;
 }
