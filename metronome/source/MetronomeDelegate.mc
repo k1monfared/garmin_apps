@@ -56,10 +56,8 @@ class MetronomeDelegate extends WatchUi.BehaviorDelegate {
         var xy = evt.getCoordinates();
         var ds = System.getDeviceSettings();
         var hit = Layout.hitTest(xy[0], xy[1], m.numerator, ds.screenWidth, ds.screenHeight);
-        if (hit[:target] == :numerator) {
+        if (hit[:target] == :count) {
             m.cycleNumerator();
-        } else if (hit[:target] == :denominator) {
-            m.cycleDenominator();
         } else if (hit[:target] == :dot) {
             m.cycleDot(hit[:index]);
         } else {

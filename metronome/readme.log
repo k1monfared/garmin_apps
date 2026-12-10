@@ -1,14 +1,13 @@
 - Metronome
-    - Connect IQ watch app for the fenix 8 family: set a tempo and a time signature, pick how each beat sounds, it ticks with a beep, vibration, or both
+    - Connect IQ watch app for the fenix 8 family: set a tempo and the number of beats in the bar, pick how each beat sounds, it ticks with a beep, vibration, or both
     - Screen
-        - Top: the time signature on one line like 7 / 8, then the BPM number with a small BPM label, then the dots with the rest of the screen to themselves
+        - Top: the number of beats with a small beats label, then the BPM number with a small BPM label, then the dots with the rest of the screen to themselves
         - Dots: hard is filled orange, soft is half filled, off is an empty outline
         - A ring marks the beat that just played
         - More than 8 beats wrap into two rows
         - Tempo range is 2 to 500 BPM, the dots are large with no dead gaps, the nearest dot to your finger is the one that changes
     - Controls
-        - Tap the number left of the slash: step the number of beats, 1 to 16, wraps around
-        - Tap the number right of the slash: step the note value, 2, 4, 8, 16
+        - Tap the beat count at the top: step the number of beats, 1 to 16, wraps around
         - Tap a dot: cycle hard, soft, off
         - Tap anywhere else, or the START button: start and stop
         - Drag down: raise the tempo. Drag up: lower it. A flick keeps coasting and slows to a stop
@@ -17,8 +16,8 @@
     - Behavior
         - BPM is the number of ticks per minute, one tick per dot, whatever the bottom number is
         - Hard beat: high beep and strong vibration. Soft beat: low beep and light vibration. Off beat: silent but still counted
-        - A new time signature starts with the first beat hard and the rest soft
-        - Each time signature remembers its own pattern, changing the top number keeps the beats that still exist
+        - A new beat count starts with the first beat hard and the rest soft
+        - Each beat count remembers its own pattern, changing the top number keeps the beats that still exist
         - Settings are saved on the watch with Application.Storage, so they survive restarts
         - Defaults, limits and drag tuning live in resources/jsonData/config.json
     - Build and test
@@ -41,6 +40,5 @@
         - Not yet verified on a real watch: sound, vibration, drag feel, accuracy of tapping small dots
     - Known limits
         - The fenix 8 Solar 51mm screen is 280 by 280 pixels, 16 beats in two rows is still the tightest case for a fingertip
-        - The denominator only labels the signature and keeps a separate saved pattern for it, it does not change the tick speed
         - Back exits the app and the beat stops, Connect IQ apps cannot keep ticking in the background
         - Launcher icon is 40x40, some models may warn

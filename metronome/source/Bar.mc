@@ -36,11 +36,11 @@ module Bar {
         return true;
     }
 
-    function storageKey(num as Number, den as Number) as String {
-        return "pattern_" + num + "_" + den;
+    function storageKey(count as Number) as String {
+        return "pattern_" + count;
     }
 
-    // One tick per dot, BPM counts the denominator note.
+    // One tick per dot, BPM is ticks per minute.
     function intervalMs(bpm as Number) as Number {
         return (60000.0 / bpm).toNumber();
     }
@@ -107,7 +107,7 @@ function testIsValid(logger as Logger) as Boolean {
 
 (:test)
 function testStorageKey(logger as Logger) as Boolean {
-    return Bar.storageKey(7, 8).equals("pattern_7_8");
+    return Bar.storageKey(7).equals("pattern_7");
 }
 
 (:test)
