@@ -18,6 +18,7 @@ class Metronome {
     var pattern;
     var step;
     var feedback;
+    var vibration;
     var running = false;
     var beat = -1;
     // Test seam: when set, ticks go here instead of the speaker and motor.
@@ -31,6 +32,7 @@ class Metronome {
         numerator = load("numerator", section("numerator")["default"]);
         step = load("step", section("step")["default"]);
         feedback = load("feedback", section("feedback")["default"]);
+        vibration = load("vibration", section("vibration")["default"]);
         var stored = Application.Storage.getValue(Bar.storageKey(numerator));
         pattern = Bar.isValid(stored, numerator) ? stored : Bar.defaultPattern(numerator);
         _timer = new Timer.Timer();
@@ -51,6 +53,7 @@ class Metronome {
         Application.Storage.setValue("numerator", numerator);
         Application.Storage.setValue("step", step);
         Application.Storage.setValue("feedback", feedback);
+        Application.Storage.setValue("vibration", vibration);
         Application.Storage.setValue(Bar.storageKey(numerator), pattern);
     }
 
@@ -143,6 +146,11 @@ class Metronome {
         save();
     }
 
+    function cycleVibration() {
+        vibration = cycle(vibration, section("vibration")["options"]);
+        save();
+    }
+
     function cycleFeedback() {
         feedback = (feedback + 1) % 3;
         save();
@@ -163,13 +171,18 @@ class Metronome {
         var s = Bar.soundFor(state);
         if (s == null) { return; }
         if (feedback != FEEDBACK_VIBRATE && Attention has :playTone) {
-            Attention.playTone(s[:tone]);
+            if (Attention has :ToneProfile) {
+                // One clean tone at the pitch for this beat.
+                Attention.playTone({:toneProfile => [new Attention.ToneProfile(s[:freq], s[:toneMs])]});
+            } else {
+                Attention.playTone(s[:tone]);
+            }
         }
         if (feedback != FEEDBACK_BEEP && Attention has :vibrate) {
             var ms = s[:ms];
             var max = intervalMs() / 2;
             if (ms > max) { ms = max; }
-            Attention.vibrate([new Attention.VibeProfile(s[:strength], ms)]);
+            Attention.vibrate([new Attention.VibeProfile(Bar.scaledStrength(s[:strength], vibration), ms)]);
         }
     }
 }
@@ -228,4 +241,12 @@ function testStepOptionsOfferOneFiveTen(logger as Logger) as Boolean {
 function testCycleWrapsAroundOptions(logger as Logger) as Boolean {
     var m = new Metronome();
     return m.cycle(5, [1, 5, 10]) == 10 && m.cycle(10, [1, 5, 10]) == 1 && m.cycle(7, [1, 5, 10]) == 1;
+}
+
+(:test)
+function testVibrationLevelsOfferQuarterSteps(logger as Logger) as Boolean {
+    var m = new Metronome();
+    var options = m.section("vibration")["options"];
+    return options.size() == 4 && options[0] == 25 && options[3] == 100
+        && m.section("vibration")["default"] == 100;
 }
