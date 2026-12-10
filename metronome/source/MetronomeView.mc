@@ -19,12 +19,12 @@ class MetronomeView extends WatchUi.View {
         dc.drawText(w / 2, h * 0.45, Graphics.FONT_NUMBER_HOT, m.bpm.toString(), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
         // One dot per beat in the bar, current beat filled, accent beat in orange.
-        var n = m.beatsPerBar;
+        var n = m.numerator;
         var r = h * 0.035;
         var gap = r * 3.2;
         var x0 = w / 2 - gap * (n - 1) / 2;
         for (var i = 0; i < n; i++) {
-            var color = (i == 0 && n > 1) ? Graphics.COLOR_ORANGE : Graphics.COLOR_WHITE;
+            var color = (m.pattern[i] == 2) ? Graphics.COLOR_ORANGE : Graphics.COLOR_WHITE;
             dc.setColor(color, Graphics.COLOR_BLACK);
             if (i == m.beat) {
                 dc.fillCircle(x0 + gap * i, h * 0.68, r);
