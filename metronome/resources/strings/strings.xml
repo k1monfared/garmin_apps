@@ -13,11 +13,7 @@
     <string id="Tone1">Message</string>
     <string id="Tone2">Start</string>
     <string id="Tone3">Stop</string>
-    <string id="Tone4">Lap</string>
-    <string id="Tone5">Reset</string>
-    <string id="Tone6">Interval</string>
-    <string id="Tone7">Time alert</string>
-    <string id="Tone8">Success</string>
+    <string id="Tone4">Interval</string>
     <string id="MenuVibration">Vibration strength</string>
     <string id="FeedbackBeep">Beep</string>
     <string id="FeedbackVibrate">Vibrate</string>
