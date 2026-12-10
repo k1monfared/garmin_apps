@@ -155,11 +155,16 @@ class MetronomeDelegate extends WatchUi.BehaviorDelegate {
         var m = getApp().metronome;
         menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuFeedback), feedbackLabel(m.feedback), :feedback, {}));
         menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuPitch), m.pitch.toString() + " Hz", :pitch, {}));
+        menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuSoftPitch), softPitchLabel(m.softPitch), :softPitch, {}));
         menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuVibration), m.vibration.toString() + "%", :vibration, {}));
         menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuStep), m.step.toString(), :step, {}));
         WatchUi.pushView(menu, new MetronomeMenuDelegate(), WatchUi.SLIDE_UP);
         return true;
     }
+}
+
+function softPitchLabel(mode) {
+    return WatchUi.loadResource(mode == 1 ? Rez.Strings.SoftHigher : Rez.Strings.SoftLower);
 }
 
 function feedbackLabel(mode) {
@@ -181,6 +186,9 @@ class MetronomeMenuDelegate extends WatchUi.Menu2InputDelegate {
         } else if (id == :pitch) {
             m.cyclePitch();
             item.setSubLabel(m.pitch.toString() + " Hz");
+        } else if (id == :softPitch) {
+            m.cycleSoftPitch();
+            item.setSubLabel(softPitchLabel(m.softPitch));
         } else if (id == :vibration) {
             m.cycleVibration();
             item.setSubLabel(m.vibration.toString() + "%");

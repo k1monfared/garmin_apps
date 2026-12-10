@@ -20,6 +20,7 @@ class Metronome {
     var feedback;
     var vibration;
     var pitch;
+    var softPitch;
     var running = false;
     var beat = -1;
     // Test seam: when set, ticks go here instead of the speaker and motor.
@@ -35,6 +36,7 @@ class Metronome {
         feedback = load("feedback", section("feedback")["default"]);
         vibration = load("vibration", section("vibration")["default"]);
         pitch = load("pitch", section("pitch")["default"]);
+        softPitch = load("softPitch", section("softPitch")["default"]);
         var stored = Application.Storage.getValue(Bar.storageKey(numerator));
         pattern = Bar.isValid(stored, numerator) ? stored : Bar.defaultPattern(numerator);
         _timer = new Timer.Timer();
@@ -57,6 +59,7 @@ class Metronome {
         Application.Storage.setValue("feedback", feedback);
         Application.Storage.setValue("vibration", vibration);
         Application.Storage.setValue("pitch", pitch);
+        Application.Storage.setValue("softPitch", softPitch);
         Application.Storage.setValue(Bar.storageKey(numerator), pattern);
     }
 
@@ -151,6 +154,11 @@ class Metronome {
         save();
     }
 
+    function cycleSoftPitch() {
+        softPitch = cycle(softPitch, section("softPitch")["options"]);
+        save();
+    }
+
     function cyclePitch() {
         pitch = cycle(pitch, section("pitch")["options"]);
         save();
@@ -183,7 +191,7 @@ class Metronome {
         if (feedback != FEEDBACK_VIBRATE && Attention has :playTone) {
             if (Attention has :ToneProfile) {
                 // One clean tone at the pitch for this beat.
-                Attention.playTone({:toneProfile => [new Attention.ToneProfile(Bar.freqFor(state, pitch), s[:toneMs])]});
+                Attention.playTone({:toneProfile => [new Attention.ToneProfile(Bar.freqFor(state, pitch, softPitch), s[:toneMs])]});
             } else {
                 Attention.playTone(s[:tone]);
             }
@@ -266,4 +274,11 @@ function testPitchLevelsIncludeTheOldDefault(logger as Logger) as Boolean {
     var m = new Metronome();
     var s = m.section("pitch");
     return s["options"].indexOf(s["default"]) >= 0 && s["default"] == 1500 && s["options"].size() == 6;
+}
+
+(:test)
+function testSoftPitchModeOffersLowerAndHigher(logger as Logger) as Boolean {
+    var m = new Metronome();
+    var s = m.section("softPitch");
+    return s["default"] == 0 && s["options"].size() == 2;
 }

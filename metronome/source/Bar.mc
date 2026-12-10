@@ -62,10 +62,16 @@ module Bar {
         return v < lo ? lo : (v > hi ? hi : v);
     }
 
-    // Pitch in Hz for a beat: the hard beat uses the chosen pitch, the soft beat
-    // sits at 55 percent of it so the two stay easy to tell apart.
-    function freqFor(state as Number, pitch as Number) as Number {
-        return state == 2 ? pitch : pitch * 55 / 100;
+    // Pitch in Hz for a beat: the hard beat uses the chosen pitch. The soft beat sits
+    // at 55 percent of it (mode 0, lower) or 140 percent of it (mode 1, higher, capped
+    // at 4000 Hz) so the two stay easy to tell apart.
+    function freqFor(state as Number, pitch as Number, mode as Number) as Number {
+        if (state == 2) { return pitch; }
+        if (mode == 1) {
+            var up = pitch * 140 / 100;
+            return up > 4000 ? 4000 : up;
+        }
+        return pitch * 55 / 100;
     }
 
     // Vibration strength after the user's level (a percent), never below 1.
@@ -147,7 +153,7 @@ function testBeepsAreSingleTonesHardHigherThanSoft(logger as Logger) as Boolean 
     var soft = Bar.soundFor(1);
     // One pitch each, hard clearly higher, both short enough to finish inside a
     // 500 BPM beat (120 ms) and long enough to hear.
-    return Bar.freqFor(2, 1500) > Bar.freqFor(1, 1500) + 300
+    return Bar.freqFor(2, 1500, 0) > Bar.freqFor(1, 1500, 0) + 300
         && hard[:toneMs] >= 40 && hard[:toneMs] <= 100
         && soft[:toneMs] >= 40 && soft[:toneMs] <= 100;
 }
@@ -199,9 +205,20 @@ function testSoftVibrationIsHalfOfHard(logger as Logger) as Boolean {
 function testSoftPitchStaysWellBelowHardAtEveryLevel(logger as Logger) as Boolean {
     var levels = [800, 1000, 1250, 1500, 2000, 2500];
     for (var i = 0; i < levels.size(); i++) {
-        var hard = Bar.freqFor(2, levels[i]);
-        var soft = Bar.freqFor(1, levels[i]);
+        var hard = Bar.freqFor(2, levels[i], 0);
+        var soft = Bar.freqFor(1, levels[i], 0);
         if (hard != levels[i] || soft * 10 > hard * 6 || soft * 10 < hard * 5) { return false; }
+    }
+    return true;
+}
+
+(:test)
+function testHigherSoftBeatIsAboveHardAndInRange(logger as Logger) as Boolean {
+    var levels = [800, 1000, 1250, 1500, 2000, 2500];
+    for (var i = 0; i < levels.size(); i++) {
+        var hard = Bar.freqFor(2, levels[i], 1);
+        var soft = Bar.freqFor(1, levels[i], 1);
+        if (hard != levels[i] || soft < hard + 300 || soft > 4000) { return false; }
     }
     return true;
 }
