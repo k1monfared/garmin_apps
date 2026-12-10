@@ -15,6 +15,8 @@ class MetronomeView extends WatchUi.View {
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.clear();
+        // Transparent text background so neighbouring texts never cut each other off.
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
 
         dc.drawText(w / 2, Layout.bpmLabelY(h), Graphics.FONT_TINY, WatchUi.loadResource(Rez.Strings.Bpm), center);
         dc.drawText(w / 2, Layout.bpmY(h), Graphics.FONT_NUMBER_MEDIUM, m.bpm.toString(), center);
@@ -22,9 +24,9 @@ class MetronomeView extends WatchUi.View {
         // Time signature as a fraction, each number is its own tap target.
         var ny = Layout.numeratorY(h);
         var dy = Layout.denominatorY(h);
-        dc.drawText(w / 2, ny, Graphics.FONT_MEDIUM, m.numerator.toString(), center);
+        dc.drawText(w / 2, ny, Graphics.FONT_SMALL, m.numerator.toString(), center);
         dc.drawLine(w / 2 - w * 0.06, (ny + dy) / 2, w / 2 + w * 0.06, (ny + dy) / 2);
-        dc.drawText(w / 2, dy, Graphics.FONT_MEDIUM, m.denominator.toString(), center);
+        dc.drawText(w / 2, dy, Graphics.FONT_SMALL, m.denominator.toString(), center);
 
         // One dot per beat: hard is filled orange, soft is half filled, off is an outline.
         var pts = Layout.dotCenters(m.numerator, w, h);
@@ -51,7 +53,7 @@ class MetronomeView extends WatchUi.View {
             }
         }
 
-        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
+        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
         var status = m.running ? Rez.Strings.Running : Rez.Strings.Stopped;
         dc.drawText(w / 2, Layout.statusY(h), Graphics.FONT_XTINY, WatchUi.loadResource(status), center);
     }

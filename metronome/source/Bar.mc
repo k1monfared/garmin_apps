@@ -56,6 +56,10 @@ module Bar {
         return null;
     }
 
+    function clampBpm(bpm as Number, min as Number, max as Number) as Number {
+        return bpm < min ? min : (bpm > max ? max : bpm);
+    }
+
     // Step up by one and wrap from max back to min.
     function nextInRange(value as Number, min as Number, max as Number) as Number {
         return value >= max ? min : value + 1;
@@ -112,6 +116,11 @@ function testSoundFor(logger as Logger) as Boolean {
     return Bar.soundFor(0) == null
         && hard[:strength] == 100 && hard[:tone] == Attention.TONE_ALERT_HI
         && soft[:strength] == 60 && soft[:tone] == Attention.TONE_KEY;
+}
+
+(:test)
+function testClampBpm(logger as Logger) as Boolean {
+    return Bar.clampBpm(245, 30, 240) == 240 && Bar.clampBpm(20, 30, 240) == 30 && Bar.clampBpm(100, 30, 240) == 100;
 }
 
 (:test)
