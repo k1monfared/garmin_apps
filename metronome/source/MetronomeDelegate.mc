@@ -30,7 +30,7 @@ class MetronomeDelegate extends WatchUi.BehaviorDelegate {
     function onMenu() as Boolean {
         var menu = new WatchUi.Menu2({:title => WatchUi.loadResource(Rez.Strings.AppName)});
         var m = getApp().metronome;
-        menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuRhythm), m.beatsPerBar.toString(), :rhythm, {}));
+        menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuRhythm), m.numerator.toString(), :rhythm, {}));
         menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuFeedback), feedbackLabel(m.feedback), :feedback, {}));
         menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuStep), m.step.toString(), :step, {}));
         WatchUi.pushView(menu, new MetronomeMenuDelegate(), WatchUi.SLIDE_UP);
@@ -52,8 +52,8 @@ class MetronomeMenuDelegate extends WatchUi.Menu2InputDelegate {
         var m = getApp().metronome;
         var id = item.getId();
         if (id == :rhythm) {
-            m.cycleBeatsPerBar();
-            item.setSubLabel(m.beatsPerBar.toString());
+            m.cycleNumerator();
+            item.setSubLabel(m.numerator.toString());
         } else if (id == :feedback) {
             m.cycleFeedback();
             item.setSubLabel(feedbackLabel(m.feedback));

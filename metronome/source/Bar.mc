@@ -1,3 +1,4 @@
+import Toybox.Attention;
 import Toybox.Lang;
 import Toybox.Test;
 
@@ -43,6 +44,22 @@ module Bar {
     function intervalMs(bpm as Number) as Number {
         return (60000.0 / bpm).toNumber();
     }
+
+    // What a beat sounds like, or null for an off beat.
+    function soundFor(state as Number) as Dictionary? {
+        if (state == 2) {
+            return {:tone => Attention.TONE_ALERT_HI, :strength => 100, :ms => 100};
+        }
+        if (state == 1) {
+            return {:tone => Attention.TONE_KEY, :strength => 60, :ms => 50};
+        }
+        return null;
+    }
+
+    // Step up by one and wrap from max back to min.
+    function nextInRange(value as Number, min as Number, max as Number) as Number {
+        return value >= max ? min : value + 1;
+    }
 }
 
 function arraysEqual(a as Array, b as Array) as Boolean {
@@ -86,4 +103,18 @@ function testStorageKey(logger as Logger) as Boolean {
 (:test)
 function testIntervalMs(logger as Logger) as Boolean {
     return Bar.intervalMs(120) == 500 && Bar.intervalMs(100) == 600;
+}
+
+(:test)
+function testSoundFor(logger as Logger) as Boolean {
+    var hard = Bar.soundFor(2);
+    var soft = Bar.soundFor(1);
+    return Bar.soundFor(0) == null
+        && hard[:strength] == 100 && hard[:tone] == Attention.TONE_ALERT_HI
+        && soft[:strength] == 60 && soft[:tone] == Attention.TONE_KEY;
+}
+
+(:test)
+function testNextInRange(logger as Logger) as Boolean {
+    return Bar.nextInRange(16, 1, 16) == 1 && Bar.nextInRange(3, 1, 16) == 4;
 }
