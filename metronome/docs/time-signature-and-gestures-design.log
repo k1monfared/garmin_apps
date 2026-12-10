@@ -91,3 +91,5 @@
     - BPM is ticks per minute, one tick per dot
     - Tempo range is 2 to 500 BPM
     - Dots were enlarged and the screen rearranged so the lower half belongs to the dots
+    - Dots are grouped in two even halves per row with a small spacer, rows split evenly above 8 beats, dot positions shift a little when the beat count changes, chosen by the user over fixed positions
+    - A small menu icon sits on the left edge level with the UP button, on the fenix 8 the top left button is LIGHT and is not available to apps, the menu is a long press of the middle left UP button

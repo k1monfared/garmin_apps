@@ -18,6 +18,16 @@ class MetronomeView extends WatchUi.View {
         // Transparent text background so neighbouring texts never cut each other off.
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
 
+        // Menu hint, three short lines level with the UP button (hold it for Settings).
+        var box = Layout.menuIconBox(w, h);
+        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(2);
+        dc.drawLine(box[0], box[1], box[2], box[1]);
+        dc.drawLine(box[0], (box[1] + box[3]) / 2, box[2], (box[1] + box[3]) / 2);
+        dc.drawLine(box[0], box[3], box[2], box[3]);
+        dc.setPenWidth(1);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+
         // Beat count with its small label, together centered, a tap steps it.
         var cy = Layout.countY(h);
         var countText = m.numerator.toString();
