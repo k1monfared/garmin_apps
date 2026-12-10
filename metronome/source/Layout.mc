@@ -3,10 +3,10 @@ import Toybox.Math;
 import Toybox.Test;
 
 // Screen geometry shared by drawing and tap handling, all as fractions of the screen.
-// Top to bottom: the fraction on one line, the BPM number, then the dots with the
+// Top to bottom: the beat count, the BPM number, then the dots with the
 // rest of the screen to themselves, then the status text.
 module Layout {
-    function fractionY(h as Number) as Number { return (h * 0.24).toNumber(); }
+    function countY(h as Number) as Number { return (h * 0.24).toNumber(); }
     function bpmY(h as Number) as Number { return (h * 0.41).toNumber(); }
     function statusY(h as Number) as Number { return (h * 0.93).toNumber(); }
 
@@ -44,9 +44,9 @@ module Layout {
         return pts;
     }
 
-    // What a tap at (x, y) landed on: :dot with :index, :numerator (left of the
-    // slash), :denominator (right of it), or :none. The nearest dot always wins, so
-    // there are no dead gaps between dots.
+    // What a tap at (x, y) landed on: :dot with :index, :count (the beat count at
+    // the top), or :none. The nearest dot always wins, so there are no dead gaps
+    // between dots.
     function hitTest(x as Number, y as Number, count as Number, w as Number, h as Number) as Dictionary {
         var pts = dotCenters(count, w, h);
         var gap = gapFor(count, w);
@@ -66,9 +66,8 @@ module Layout {
         if (best >= 0) {
             return {:target => :dot, :index => best};
         }
-        if ((y - fractionY(h)).abs() <= h * 0.08) {
-            if (x < w / 2 && x >= w / 2 - w * 0.24) { return {:target => :numerator}; }
-            if (x >= w / 2 && x <= w / 2 + w * 0.24) { return {:target => :denominator}; }
+        if ((y - countY(h)).abs() <= h * 0.08 && (x - w / 2).abs() <= w * 0.24) {
+            return {:target => :count};
         }
         return {:target => :none};
     }
@@ -128,11 +127,11 @@ function testHitEveryDot16(logger as Logger) as Boolean {
 
 (:test)
 function testHitFractionAndNone(logger as Logger) as Boolean {
-    var y = Layout.fractionY(454);
-    var num = Layout.hitTest(227 - 20, y, 7, 454, 454);
-    var den = Layout.hitTest(227 + 20, y, 7, 454, 454);
+    var y = Layout.countY(454);
+    var left = Layout.hitTest(227 - 20, y, 7, 454, 454);
+    var right = Layout.hitTest(227 + 20, y, 7, 454, 454);
     var none = Layout.hitTest(10, 10, 7, 454, 454);
-    return num[:target] == :numerator && den[:target] == :denominator && none[:target] == :none;
+    return left[:target] == :count && right[:target] == :count && none[:target] == :none;
 }
 
 function dotsFit(count as Number, w as Number) as Boolean {

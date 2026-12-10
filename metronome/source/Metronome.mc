@@ -15,7 +15,6 @@ class Metronome {
     var config;
     var bpm;
     var numerator;
-    var denominator;
     var pattern;
     var step;
     var feedback;
@@ -30,10 +29,9 @@ class Metronome {
         config = WatchUi.loadResource(Rez.JsonData.config) as Dictionary;
         bpm = load("bpm", section("bpm")["default"]);
         numerator = load("numerator", section("numerator")["default"]);
-        denominator = load("denominator", section("denominator")["default"]);
         step = load("step", section("step")["default"]);
         feedback = load("feedback", section("feedback")["default"]);
-        var stored = Application.Storage.getValue(Bar.storageKey(numerator, denominator));
+        var stored = Application.Storage.getValue(Bar.storageKey(numerator));
         pattern = Bar.isValid(stored, numerator) ? stored : Bar.defaultPattern(numerator);
         _timer = new Timer.Timer();
     }
@@ -51,10 +49,9 @@ class Metronome {
     private function save() {
         Application.Storage.setValue("bpm", bpm);
         Application.Storage.setValue("numerator", numerator);
-        Application.Storage.setValue("denominator", denominator);
         Application.Storage.setValue("step", step);
         Application.Storage.setValue("feedback", feedback);
-        Application.Storage.setValue(Bar.storageKey(numerator, denominator), pattern);
+        Application.Storage.setValue(Bar.storageKey(numerator), pattern);
     }
 
     function intervalMs() {
@@ -122,7 +119,7 @@ class Metronome {
     // After the signature changes, use the pattern saved for it, else carry the
     // current one over, keeping the beats that still exist.
     private function switchSignature() {
-        var stored = Application.Storage.getValue(Bar.storageKey(numerator, denominator));
+        var stored = Application.Storage.getValue(Bar.storageKey(numerator));
         pattern = Bar.isValid(stored, numerator) ? stored : Bar.resize(pattern, numerator);
         beat = -1;
         save();
@@ -132,11 +129,6 @@ class Metronome {
     function cycleNumerator() {
         var r = section("numerator");
         numerator = Bar.nextInRange(numerator, r["min"], r["max"]);
-        switchSignature();
-    }
-
-    function cycleDenominator() {
-        denominator = cycle(denominator, section("denominator")["options"]);
         switchSignature();
     }
 

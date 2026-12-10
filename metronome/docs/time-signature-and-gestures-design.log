@@ -83,3 +83,11 @@
         - Build for fenix8solar51mm with no errors
         - Check the screen in the simulator for 4/4, 7/8, 12/8 and 16/16
         - Sound and vibration can only be confirmed on the real watch
+
+- Change after approval, 2026-12-10
+    - The bottom number of the time signature was removed, it changed nothing you could hear
+    - The top of the screen shows only the beat count with a small beats label, tapping it steps the count
+    - Patterns are saved per beat count under the key pattern_<count>, old keys with a denominator are ignored
+    - BPM is ticks per minute, one tick per dot
+    - Tempo range is 2 to 500 BPM
+    - Dots were enlarged and the screen rearranged so the lower half belongs to the dots

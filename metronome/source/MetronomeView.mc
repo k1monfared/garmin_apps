@@ -18,11 +18,17 @@ class MetronomeView extends WatchUi.View {
         // Transparent text background so neighbouring texts never cut each other off.
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
 
-        // Time signature on one line, each number is its own tap target.
-        var fy = Layout.fractionY(h);
-        dc.drawText(w / 2 - 14, fy, Graphics.FONT_SMALL, m.numerator.toString(), Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
-        dc.drawText(w / 2, fy, Graphics.FONT_SMALL, "/", center);
-        dc.drawText(w / 2 + 14, fy, Graphics.FONT_SMALL, m.denominator.toString(), Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        // Beat count with its small label, together centered, a tap steps it.
+        var cy = Layout.countY(h);
+        var countText = m.numerator.toString();
+        var beats = WatchUi.loadResource(Rez.Strings.Beats);
+        var cw = dc.getTextWidthInPixels(countText, Graphics.FONT_MEDIUM);
+        var bw = dc.getTextWidthInPixels(beats, Graphics.FONT_XTINY);
+        var cx0 = (w - (cw + 8 + bw)) / 2;
+        dc.drawText(cx0, cy, Graphics.FONT_MEDIUM, countText, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(cx0 + cw + 8, cy + h * 0.015, Graphics.FONT_XTINY, beats, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
 
         // BPM number with its small unit label to the right, together centered.
         var bpmText = m.bpm.toString();
