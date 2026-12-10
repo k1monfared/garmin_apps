@@ -28,7 +28,7 @@ class MetronomeView extends WatchUi.View {
         dc.setPenWidth(1);
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
 
-        // Beat count with its small label, together centered, a tap steps it.
+        // Beat count with its small label, together centered. The left half lowers it, the right half raises it.
         var cy = Layout.countY(h);
         var countText = m.numerator.toString();
         var beats = WatchUi.loadResource(Rez.Strings.Beats);
@@ -38,6 +38,15 @@ class MetronomeView extends WatchUi.View {
         dc.drawText(cx0, cy, Graphics.FONT_MEDIUM, countText, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx0 + cw + 8, cy + h * 0.015, Graphics.FONT_XTINY, beats, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+
+        // Small arrows: left lowers the count, right raises it, dim at the limits.
+        var range = m.section("numerator");
+        var ax = (w * 0.2).toNumber();
+        var ar = (h * 0.025).toNumber();
+        dc.setColor(m.numerator > range["min"] ? Graphics.COLOR_LT_GRAY : Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon([[w / 2 - ax, cy], [w / 2 - ax + ar, cy - ar], [w / 2 - ax + ar, cy + ar]]);
+        dc.setColor(m.numerator < range["max"] ? Graphics.COLOR_LT_GRAY : Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon([[w / 2 + ax, cy], [w / 2 + ax - ar, cy - ar], [w / 2 + ax - ar, cy + ar]]);
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
 
         // BPM number with its small unit label to the right, together centered.
