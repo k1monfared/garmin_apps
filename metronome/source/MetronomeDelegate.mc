@@ -154,10 +154,8 @@ class MetronomeDelegate extends WatchUi.BehaviorDelegate {
         var menu = new WatchUi.Menu2({:title => WatchUi.loadResource(Rez.Strings.Settings)});
         var m = getApp().metronome;
         menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuFeedback), feedbackLabel(m.feedback), :feedback, {}));
-        menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuPitch), m.pitch.toString() + " Hz", :pitch, {}));
-        menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuBeepSound), beepSoundLabel(m.beepSound), :beepSound, {}));
-        menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuBeepLength), m.beepMs.toString() + " ms", :beepMs, {}));
-        menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuSoftPitch), softPitchLabel(m.softPitch), :softPitch, {}));
+        menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuPrimary), toneLabel(m.primaryTone), :primaryTone, {}));
+        menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuSecondary), toneLabel(m.secondaryTone), :secondaryTone, {}));
         menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuVibration), m.vibration.toString() + "%", :vibration, {}));
         menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuStep), m.step.toString(), :step, {}));
         WatchUi.pushView(menu, new MetronomeMenuDelegate(), WatchUi.SLIDE_UP);
@@ -165,13 +163,10 @@ class MetronomeDelegate extends WatchUi.BehaviorDelegate {
     }
 }
 
-function beepSoundLabel(mode) {
-    var ids = [Rez.Strings.SoundCustom, Rez.Strings.SoundAlert, Rez.Strings.SoundLoud, Rez.Strings.SoundStartStop, Rez.Strings.SoundMsg];
-    return WatchUi.loadResource(ids[mode]);
-}
-
-function softPitchLabel(mode) {
-    return WatchUi.loadResource(mode == 1 ? Rez.Strings.SoftHigher : Rez.Strings.SoftLower);
+function toneLabel(index) {
+    var ids = [Rez.Strings.Tone0, Rez.Strings.Tone1, Rez.Strings.Tone2, Rez.Strings.Tone3, Rez.Strings.Tone4,
+               Rez.Strings.Tone5, Rez.Strings.Tone6, Rez.Strings.Tone7, Rez.Strings.Tone8];
+    return WatchUi.loadResource(ids[index]);
 }
 
 function feedbackLabel(mode) {
@@ -190,18 +185,12 @@ class MetronomeMenuDelegate extends WatchUi.Menu2InputDelegate {
         if (id == :feedback) {
             m.cycleFeedback();
             item.setSubLabel(feedbackLabel(m.feedback));
-        } else if (id == :pitch) {
-            m.cyclePitch();
-            item.setSubLabel(m.pitch.toString() + " Hz");
-        } else if (id == :beepSound) {
-            m.cycleBeepSound();
-            item.setSubLabel(beepSoundLabel(m.beepSound));
-        } else if (id == :beepMs) {
-            m.cycleBeepLength();
-            item.setSubLabel(m.beepMs.toString() + " ms");
-        } else if (id == :softPitch) {
-            m.cycleSoftPitch();
-            item.setSubLabel(softPitchLabel(m.softPitch));
+        } else if (id == :primaryTone) {
+            m.cyclePrimaryTone();
+            item.setSubLabel(toneLabel(m.primaryTone));
+        } else if (id == :secondaryTone) {
+            m.cycleSecondaryTone();
+            item.setSubLabel(toneLabel(m.secondaryTone));
         } else if (id == :vibration) {
             m.cycleVibration();
             item.setSubLabel(m.vibration.toString() + "%");

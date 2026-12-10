@@ -19,10 +19,8 @@ class Metronome {
     var step;
     var feedback;
     var vibration;
-    var pitch;
-    var softPitch;
-    var beepMs;
-    var beepSound;
+    var primaryTone;
+    var secondaryTone;
     var running = false;
     var beat = -1;
     // Test seam: when set, ticks go here instead of the speaker and motor.
@@ -37,10 +35,8 @@ class Metronome {
         step = load("step", section("step")["default"]);
         feedback = load("feedback", section("feedback")["default"]);
         vibration = load("vibration", section("vibration")["default"]);
-        pitch = load("pitch", section("pitch")["default"]);
-        softPitch = load("softPitch", section("softPitch")["default"]);
-        beepMs = load("beepMs", section("beepMs")["default"]);
-        beepSound = load("beepSound", section("beepSound")["default"]);
+        primaryTone = load("primaryTone", section("primaryTone")["default"]);
+        secondaryTone = load("secondaryTone", section("secondaryTone")["default"]);
         var stored = Application.Storage.getValue(Bar.storageKey(numerator));
         pattern = Bar.isValid(stored, numerator) ? stored : Bar.defaultPattern(numerator);
         _timer = new Timer.Timer();
@@ -62,10 +58,8 @@ class Metronome {
         Application.Storage.setValue("step", step);
         Application.Storage.setValue("feedback", feedback);
         Application.Storage.setValue("vibration", vibration);
-        Application.Storage.setValue("pitch", pitch);
-        Application.Storage.setValue("softPitch", softPitch);
-        Application.Storage.setValue("beepMs", beepMs);
-        Application.Storage.setValue("beepSound", beepSound);
+        Application.Storage.setValue("primaryTone", primaryTone);
+        Application.Storage.setValue("secondaryTone", secondaryTone);
         Application.Storage.setValue(Bar.storageKey(numerator), pattern);
     }
 
@@ -160,23 +154,13 @@ class Metronome {
         save();
     }
 
-    function cycleBeepSound() {
-        beepSound = cycle(beepSound, section("beepSound")["options"]);
+    function cyclePrimaryTone() {
+        primaryTone = (primaryTone + 1) % Bar.toneCount();
         save();
     }
 
-    function cycleBeepLength() {
-        beepMs = cycle(beepMs, section("beepMs")["options"]);
-        save();
-    }
-
-    function cycleSoftPitch() {
-        softPitch = cycle(softPitch, section("softPitch")["options"]);
-        save();
-    }
-
-    function cyclePitch() {
-        pitch = cycle(pitch, section("pitch")["options"]);
+    function cycleSecondaryTone() {
+        secondaryTone = (secondaryTone + 1) % Bar.toneCount();
         save();
     }
 
@@ -205,15 +189,8 @@ class Metronome {
         var s = Bar.soundFor(state);
         if (s == null) { return; }
         if (feedback != FEEDBACK_VIBRATE && Attention has :playTone) {
-            if (beepSound != 0) {
-                // A tone built into the watch, chosen in Settings.
-                Attention.playTone(Bar.toneFor(beepSound, state));
-            } else if (Attention has :ToneProfile) {
-                // One clean tone at the pitch for this beat.
-                Attention.playTone({:toneProfile => [new Attention.ToneProfile(Bar.freqFor(state, pitch, softPitch), Bar.toneLength(beepMs, intervalMs()))]});
-            } else {
-                Attention.playTone(s[:tone]);
-            }
+            // A tone built into the watch, one for the hard beat and one for the soft beat.
+            Attention.playTone(Bar.toneAt(state == 2 ? primaryTone : secondaryTone));
         }
         if (feedback != FEEDBACK_BEEP && Attention has :vibrate) {
             var ms = s[:ms];
@@ -289,32 +266,7 @@ function testVibrationLevelsOfferQuarterSteps(logger as Logger) as Boolean {
 }
 
 (:test)
-function testPitchLevelsIncludeTheOldDefault(logger as Logger) as Boolean {
+function testBeepDefaultsAreMessageAndStop(logger as Logger) as Boolean {
     var m = new Metronome();
-    var s = m.section("pitch");
-    return s["options"].indexOf(s["default"]) >= 0 && s["default"] == 1500 && s["options"].size() == 6;
-}
-
-(:test)
-function testSoftPitchModeOffersLowerAndHigher(logger as Logger) as Boolean {
-    var m = new Metronome();
-    var s = m.section("softPitch");
-    return s["default"] == 0 && s["options"].size() == 2;
-}
-
-(:test)
-function testBeepLengthOptionsAreMeaningful(logger as Logger) as Boolean {
-    var m = new Metronome();
-    var s = m.section("beepMs");
-    var o = s["options"];
-    // From a short click to a bit over Garmin's own 250 ms example, default 150.
-    return o[0] == 40 && o[o.size() - 1] == 300 && o.size() == 6
-        && o.indexOf(s["default"]) >= 0 && s["default"] == 150;
-}
-
-(:test)
-function testBeepSoundDefaultsToTheAlertThatWasHeard(logger as Logger) as Boolean {
-    var m = new Metronome();
-    var s = m.section("beepSound");
-    return s["default"] == 1 && s["options"].size() == 5;
+    return m.section("primaryTone")["default"] == 1 && m.section("secondaryTone")["default"] == 3;
 }
