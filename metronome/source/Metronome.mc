@@ -216,3 +216,16 @@ function testChangeBpmWithoutPersistDoesNotWrite(logger as Logger) as Boolean {
     }
     return untouched && m.bpm == 101;
 }
+
+(:test)
+function testStepOptionsOfferOneFiveTen(logger as Logger) as Boolean {
+    var m = new Metronome();
+    var options = m.section("step")["options"];
+    return options.indexOf(1) >= 0 && options.indexOf(5) >= 0 && options.indexOf(10) >= 0;
+}
+
+(:test)
+function testCycleWrapsAroundOptions(logger as Logger) as Boolean {
+    var m = new Metronome();
+    return m.cycle(5, [1, 5, 10]) == 10 && m.cycle(10, [1, 5, 10]) == 1 && m.cycle(7, [1, 5, 10]) == 1;
+}

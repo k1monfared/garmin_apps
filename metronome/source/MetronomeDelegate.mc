@@ -147,7 +147,7 @@ class MetronomeDelegate extends WatchUi.BehaviorDelegate {
     // Long press UP or menu button: settings.
     function onMenu() as Boolean {
         stopCoast();
-        var menu = new WatchUi.Menu2({:title => WatchUi.loadResource(Rez.Strings.AppName)});
+        var menu = new WatchUi.Menu2({:title => WatchUi.loadResource(Rez.Strings.Settings)});
         var m = getApp().metronome;
         menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuFeedback), feedbackLabel(m.feedback), :feedback, {}));
         menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuStep), m.step.toString(), :step, {}));

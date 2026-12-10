@@ -12,12 +12,12 @@
         - Tap anywhere else, or the START button: start and stop
         - Drag down: raise the tempo. Drag up: lower it. A flick keeps coasting and slows to a stop
         - UP and DOWN buttons: tempo by the step setting
-        - Menu (long press UP): feedback mode (Beep, Vibrate, Both) and tempo step (1 or 5)
+        - Settings (long press UP or the menu button): feedback mode (Beep, Vibrate, Both) and the tempo step for the UP and DOWN buttons (1, 2, 5, 10, 20), tap an item to step through its values
     - Behavior
-        - BPM is the number of ticks per minute, one tick per dot, whatever the bottom number is
+        - BPM is the number of ticks per minute, one tick per dot
         - Hard beat: high beep and strong vibration. Soft beat: low beep and light vibration. Off beat: silent but still counted
         - A new beat count starts with the first beat hard and the rest soft
-        - Each beat count remembers its own pattern, changing the top number keeps the beats that still exist
+        - Each beat count remembers its own pattern, changing the beat count keeps the beats that still exist
         - Settings are saved on the watch with Application.Storage, so they survive restarts
         - Defaults, limits and drag tuning live in resources/jsonData/config.json
     - Build and test
