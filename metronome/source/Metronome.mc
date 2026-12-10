@@ -35,8 +35,8 @@ class Metronome {
         step = load("step", section("step")["default"]);
         feedback = load("feedback", section("feedback")["default"]);
         vibration = load("vibration", section("vibration")["default"]);
-        primaryTone = load("primaryTone", section("primaryTone")["default"]);
-        secondaryTone = load("secondaryTone", section("secondaryTone")["default"]);
+        primaryTone = Bar.safeToneIndex(load("primaryTone", null), section("primaryTone")["default"]);
+        secondaryTone = Bar.safeToneIndex(load("secondaryTone", null), section("secondaryTone")["default"]);
         var stored = Application.Storage.getValue(Bar.storageKey(numerator));
         pattern = Bar.isValid(stored, numerator) ? stored : Bar.defaultPattern(numerator);
         _timer = new Timer.Timer();

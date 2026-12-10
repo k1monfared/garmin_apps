@@ -66,8 +66,13 @@ module Bar {
     // (they are double beeps) and no KEY (the watch mutes it when key sounds are off).
     function tonePool() as Array {
         return [Attention.TONE_LOUD_BEEP, Attention.TONE_MSG, Attention.TONE_START, Attention.TONE_STOP,
-                Attention.TONE_LAP, Attention.TONE_RESET, Attention.TONE_INTERVAL_ALERT,
-                Attention.TONE_TIME_ALERT, Attention.TONE_SUCCESS];
+                Attention.TONE_INTERVAL_ALERT];
+    }
+
+    // A saved tone index, or the fallback when it is not a valid index of the current list.
+    function safeToneIndex(saved, fallback as Number) as Number {
+        if (saved instanceof Number && saved >= 0 && saved < toneCount()) { return saved; }
+        return fallback;
     }
 
     function toneCount() as Number {
@@ -205,6 +210,15 @@ function testTonePoolHasNoDoubleBeepsOrKey(logger as Logger) as Boolean {
         if (seen.indexOf(t) >= 0) { return false; }
         seen.add(t);
     }
-    return n == 9 && Bar.toneAt(0) == Attention.TONE_LOUD_BEEP && Bar.toneAt(1) == Attention.TONE_MSG
-        && Bar.toneAt(3) == Attention.TONE_STOP;
+    return n == 5 && Bar.toneAt(0) == Attention.TONE_LOUD_BEEP && Bar.toneAt(1) == Attention.TONE_MSG
+        && Bar.toneAt(2) == Attention.TONE_START && Bar.toneAt(3) == Attention.TONE_STOP
+        && Bar.toneAt(4) == Attention.TONE_INTERVAL_ALERT;
+}
+
+(:test)
+function testSavedToneIndexFromAnOlderListFallsBack(logger as Logger) as Boolean {
+    // A watch that saved one of the removed tones (index 5 to 8) must not crash.
+    return Bar.safeToneIndex(4, 1) == 4 && Bar.safeToneIndex(5, 1) == 1
+        && Bar.safeToneIndex(8, 3) == 3 && Bar.safeToneIndex(-1, 3) == 3
+        && Bar.safeToneIndex("x", 3) == 3 && Bar.safeToneIndex(null, 1) == 1;
 }
