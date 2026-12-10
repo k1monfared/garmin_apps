@@ -10,6 +10,12 @@ module Layout {
     function bpmY(h as Number) as Number { return (h * 0.41).toNumber(); }
     function statusY(h as Number) as Number { return (h * 0.93).toNumber(); }
 
+    // Small menu hint on the left edge, level with the physical UP button where a
+    // long press opens Settings. Returns [left, top, right, bottom].
+    function menuIconBox(w as Number, h as Number) as Array {
+        return [(w * 0.045).toNumber(), (h * 0.47).toNumber(), (w * 0.115).toNumber(), (h * 0.53).toNumber()];
+    }
+
     function dotRadius(w as Number, h as Number) as Number {
         return (h * 0.045).toNumber();
     }
@@ -23,14 +29,20 @@ module Layout {
         return (h * 0.18).toNumber();
     }
 
+    // A row of n dots split into two even groups (the left one takes the extra dot)
+    // with a small spacer between them, so 6 reads as 3 + 3 and 8 as 4 + 4.
     function addRow(pts as Array, n as Number, y as Number, gap as Number, w as Number) as Void {
-        var x0 = w / 2.0 - gap * (n - 1) / 2.0;
+        var left = (n + 1) / 2;
+        var spacer = n > 1 ? (gap * 0.4).toNumber() : 0;
+        var x0 = w / 2.0 - (gap * (n - 1) + spacer) / 2.0;
         for (var i = 0; i < n; i++) {
-            pts.add([(x0 + gap * i).toNumber(), y]);
+            var x = x0 + gap * i + (i >= left ? spacer : 0);
+            pts.add([(x + 0.5).toNumber(), y]);
         }
     }
 
-    // One row up to 8 dots, then two rows with the top row taking the extra dot.
+    // One row up to 8 dots, then two even rows with the top row taking the extra dot,
+    // each row grouped the same way.
     function dotCenters(count as Number, w as Number, h as Number) as Array {
         var pts = [];
         var gap = gapFor(count, w);
@@ -187,4 +199,78 @@ function testTapBetweenDotsPicksNearest(logger as Logger) as Boolean {
 function testDotsAreBiggerThanBefore(logger as Logger) as Boolean {
     // The old layout had a 9 px radius and a 13 px reach on the 280 px screen.
     return Layout.dotRadius(280, 280) >= 12 && Layout.gapFor(16, 280) >= 26;
+}
+
+// Horizontal distance from dot i to dot i + 1.
+function stepAt(pts as Array, i as Number) as Number {
+    return pts[i + 1][0] - pts[i][0];
+}
+
+(:test)
+function testSixIsThreeAndThree(logger as Logger) as Boolean {
+    var p = Layout.dotCenters(6, 280, 280);
+    return stepAt(p, 0) == stepAt(p, 1) && stepAt(p, 3) == stepAt(p, 4)
+        && stepAt(p, 2) > stepAt(p, 1) && p[0][1] == p[5][1];
+}
+
+(:test)
+function testEightIsFourAndFour(logger as Logger) as Boolean {
+    var p = Layout.dotCenters(8, 280, 280);
+    return stepAt(p, 3) > stepAt(p, 2) && stepAt(p, 3) > stepAt(p, 4)
+        && stepAt(p, 0) == stepAt(p, 1) && stepAt(p, 4) == stepAt(p, 5);
+}
+
+(:test)
+function testSevenIsFourAndThree(logger as Logger) as Boolean {
+    var p = Layout.dotCenters(7, 280, 280);
+    return stepAt(p, 3) > stepAt(p, 2) && stepAt(p, 3) > stepAt(p, 4);
+}
+
+(:test)
+function testTwelveIsTwoRowsOfThreeAndThree(logger as Logger) as Boolean {
+    var p = Layout.dotCenters(12, 280, 280);
+    return p[0][1] == p[5][1] && p[6][1] == p[11][1] && p[6][1] > p[0][1]
+        && stepAt(p, 2) > stepAt(p, 1) && stepAt(p, 8) > stepAt(p, 7)
+        && stepAt(p, 0) == stepAt(p, 1) && stepAt(p, 6) == stepAt(p, 7);
+}
+
+(:test)
+function testSingleDotIsCentered(logger as Logger) as Boolean {
+    var p = Layout.dotCenters(1, 280, 280);
+    return p.size() == 1 && (p[0][0] - 140).abs() <= 1;
+}
+
+(:test)
+function testRowsStayCentered(logger as Logger) as Boolean {
+    var counts = [2, 6, 7, 8];
+    for (var k = 0; k < counts.size(); k++) {
+        var p = Layout.dotCenters(counts[k], 280, 280);
+        if ((p[0][0] + p[p.size() - 1][0] - 280).abs() > 1) { return false; }
+    }
+    return true;
+}
+
+(:test)
+function testMenuIconStaysClearOfDots(logger as Logger) as Boolean {
+    var sizes = [260, 280];
+    for (var s = 0; s < sizes.size(); s++) {
+        var w = sizes[s];
+        var box = Layout.menuIconBox(w, w);
+        // The icon sits on the left edge, inside the round screen.
+        var cx = (box[0] + box[2]) / 2 - w / 2;
+        var cy = (box[1] + box[3]) / 2 - w / 2;
+        if (Math.sqrt(cx * cx + cy * cy) > w / 2 - 4) { return false; }
+        for (var n = 1; n <= 16; n++) {
+            var pts = Layout.dotCenters(n, w, w);
+            var r = Layout.dotRadius(w, w) + 4;
+            for (var i = 0; i < pts.size(); i++) {
+                var nearX = pts[i][0] < box[0] ? box[0] : (pts[i][0] > box[2] ? box[2] : pts[i][0]);
+                var nearY = pts[i][1] < box[1] ? box[1] : (pts[i][1] > box[3] ? box[3] : pts[i][1]);
+                var dx = pts[i][0] - nearX;
+                var dy = pts[i][1] - nearY;
+                if (Math.sqrt(dx * dx + dy * dy) < r) { return false; }
+            }
+        }
+    }
+    return true;
 }

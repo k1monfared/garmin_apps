@@ -4,7 +4,8 @@
         - Top: the number of beats with a small beats label, then the BPM number with a small BPM label, then the dots with the rest of the screen to themselves
         - Dots: hard is filled orange, soft is half filled, off is an empty outline
         - A ring marks the beat that just played
-        - More than 8 beats wrap into two rows
+        - More than 8 beats wrap into two even rows, and every row is split into two even groups with a small spacer, so 6 is 3 + 3, 8 is 4 + 4, 12 is 3 + 3 over 3 + 3
+        - A small three line menu icon on the left edge, level with the UP button, hold that button to open Settings
         - Tempo range is 2 to 500 BPM, the dots are large with no dead gaps, the nearest dot to your finger is the one that changes
     - Controls
         - Tap the beat count at the top: step the number of beats, 1 to 16, wraps around
@@ -35,7 +36,7 @@
         - source/MetronomeView.mc and source/MetronomeDelegate.mc: drawing and input
         - docs/: design and implementation plan
     - Status
-        - 32 unit tests pass, builds for fenix 8 43mm, 47mm, Pro 47mm, Solar 47mm, Solar 51mm
+        - 41 unit tests pass, builds for fenix 8 43mm, 47mm, Pro 47mm, Solar 47mm, Solar 51mm
         - Verified in the simulator: taps, dots, drag up and down, coasting, layouts for 4 to 13 beats
         - Not yet verified on a real watch: sound, vibration, drag feel, accuracy of tapping small dots
     - Known limits
