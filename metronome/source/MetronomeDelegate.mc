@@ -7,22 +7,19 @@ class MetronomeDelegate extends WatchUi.BehaviorDelegate {
     private var _dial;
     private var _coastTimer;
     private var _tickMs;
-    private var _slop;
     private var _suppressMs;
-    private var _lastY = 0;
-    private var _lastT = 0;
-    private var _startY = 0;
-    private var _velocity = 0.0;
-    private var _dragMoved = false;
-    private var _lastDragEnd = -10000;
+    private var _flickSpeed;
+    private var _lastCoastT = 0;
+    // True while the tempo changed during a drag or coast and is not saved yet.
+    private var _dirty = false;
 
     function initialize() {
         BehaviorDelegate.initialize();
         var d = getApp().metronome.section("drag");
-        _dial = new DragDial(d["pixelsPerBpm"], d["friction"], d["minSpeed"]);
+        _dial = new DragDial(d["pixelsPerBpm"], d["friction"], d["minSpeed"], d["tapSlopPx"]);
         _tickMs = d["tickMs"];
-        _slop = d["tapSlopPx"];
         _suppressMs = d["tapSuppressMs"];
+        _flickSpeed = d["flickSpeed"];
         _coastTimer = new Timer.Timer();
     }
 
@@ -41,23 +38,25 @@ class MetronomeDelegate extends WatchUi.BehaviorDelegate {
             m.toggle();
             return true;
         } else if (key == WatchUi.KEY_UP) {
-            m.changeBpm(m.step);
+            m.changeBpm(m.step, true);
             return true;
         } else if (key == WatchUi.KEY_DOWN) {
-            m.changeBpm(-m.step);
+            m.changeBpm(-m.step, true);
             return true;
         }
         return false;
     }
 
     // A tap changes the number or dot under the finger, anywhere else starts or stops.
+    // Taps right after a drag are ignored and must not cancel the coast it started.
     function onTap(evt as ClickEvent) as Boolean {
+        if (_dial.tapSuppressed(System.getTimer(), _suppressMs)) { return true; }
         stopCoast();
-        if (System.getTimer() - _lastDragEnd < _suppressMs) { return true; }
         var m = getApp().metronome;
         var xy = evt.getCoordinates();
         var ds = System.getDeviceSettings();
-        var hit = Layout.hitTest(xy[0], xy[1], m.numerator, ds.screenWidth, ds.screenHeight);        if (hit[:target] == :numerator) {
+        var hit = Layout.hitTest(xy[0], xy[1], m.numerator, ds.screenWidth, ds.screenHeight);
+        if (hit[:target] == :numerator) {
             m.cycleNumerator();
         } else if (hit[:target] == :denominator) {
             m.cycleDenominator();
@@ -76,56 +75,75 @@ class MetronomeDelegate extends WatchUi.BehaviorDelegate {
         var type = evt.getType();
         if (type == WatchUi.DRAG_TYPE_START) {
             stopCoast();
-            _startY = y;
-            _lastY = y;
-            _lastT = now;
-            _velocity = 0.0;
-            _dragMoved = false;
+            _dial.begin(y, now);
         } else if (type == WatchUi.DRAG_TYPE_CONTINUE) {
-            if ((y - _startY).abs() > _slop) { _dragMoved = true; }
-            var dt = now - _lastT;
-            if (dt > 0) {
-                var v = (y - _lastY) * 1000.0 / dt;
-                _velocity = 0.5 * _velocity + 0.5 * v;
-            }
-            applySteps(_dial.move((y - _lastY).toFloat()));
-            _lastY = y;
-            _lastT = now;
+            applySteps(_dial.drag(y, now));
         } else if (type == WatchUi.DRAG_TYPE_STOP) {
-            if (_dragMoved) {
-                _lastDragEnd = now;
-                // A pause before lifting means no flick.
-                var held = (now - _lastT) > 100;
-                _dial.release(held ? 0.0 : _velocity);
-                if (_dial.isCoasting()) {
-                    _coastTimer.start(method(:onCoastTick), _tickMs, true);
-                }
+            _dial.finish(now);
+            if (_dial.isCoasting()) {
+                startCoast();
+            } else {
+                flush();
             }
         }
         return true;
     }
 
-    // The drag already changed the tempo, so swipe events must not change it again.
+    // A flick too quick to produce drag events arrives only as a swipe, so it starts
+    // a coast at a fixed speed. A swipe after a real drag was already handled.
     function onSwipe(evt as SwipeEvent) as Boolean {
+        if (_dial.tapSuppressed(System.getTimer(), _suppressMs)) { return true; }
+        var dir = evt.getDirection();
+        if (dir == WatchUi.SWIPE_UP) {
+            stopCoast();
+            _dial.release(-_flickSpeed);
+            startCoast();
+        } else if (dir == WatchUi.SWIPE_DOWN) {
+            stopCoast();
+            _dial.release(_flickSpeed);
+            startCoast();
+        }
         return true;
     }
 
+    private function startCoast() as Void {
+        _lastCoastT = System.getTimer();
+        _coastTimer.start(method(:onCoastTick), _tickMs, true);
+    }
+
+    // Uses the time that really passed, the watch timer is slower and less steady
+    // than the period asked for.
     function onCoastTick() as Void {
-        applySteps(_dial.tick(_tickMs));
+        var now = System.getTimer();
+        var dt = now - _lastCoastT;
+        _lastCoastT = now;
+        applySteps(_dial.tick(dt));
         if (!_dial.isCoasting()) {
             _coastTimer.stop();
+            flush();
         }
     }
 
     private function applySteps(steps as Number) as Void {
-        if (steps != 0 && !getApp().metronome.changeBpm(steps)) {
+        if (steps == 0) { return; }
+        _dirty = true;
+        if (!getApp().metronome.changeBpm(steps, false)) {
             stopCoast();
+        }
+    }
+
+    // Save the tempo once after a drag or coast instead of at every step.
+    private function flush() as Void {
+        if (_dirty) {
+            _dirty = false;
+            getApp().metronome.persist();
         }
     }
 
     function stopCoast() as Void {
         _dial.stop();
         _coastTimer.stop();
+        flush();
     }
 
     // Long press UP or menu button: settings.

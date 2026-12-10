@@ -1,5 +1,5 @@
 {
-    "bpm": { "default": 100, "min": 30, "max": 240 },
+    "bpm": { "default": 100, "min": 2, "max": 500 },
     "numerator": { "default": 4, "min": 1, "max": 16 },
     "denominator": { "default": 4, "options": [2, 4, 8, 16] },
     "step": { "default": 1, "options": [1, 5] },
@@ -8,8 +8,9 @@
         "pixelsPerBpm": 6.0,
         "friction": 0.05,
         "minSpeed": 40.0,
-        "tickMs": 30,
+        "tickMs": 50,
         "tapSlopPx": 10,
-        "tapSuppressMs": 250
+        "tapSuppressMs": 250,
+        "flickSpeed": 600.0
     }
 }

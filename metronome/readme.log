@@ -1,13 +1,14 @@
 - Metronome
     - Connect IQ watch app for the fenix 8 family: set a tempo and a time signature, pick how each beat sounds, it ticks with a beep, vibration, or both
     - Screen
-        - BPM in the middle, the time signature as a fraction under it, one dot per beat under that
+        - Top: the time signature on one line like 7 / 8, then the BPM number with a small BPM label, then the dots with the rest of the screen to themselves
         - Dots: hard is filled orange, soft is half filled, off is an empty outline
         - A ring marks the beat that just played
         - More than 8 beats wrap into two rows
+        - Tempo range is 2 to 500 BPM, the dots are large with no dead gaps, the nearest dot to your finger is the one that changes
     - Controls
-        - Tap the top number: step the number of beats, 1 to 16, wraps around
-        - Tap the bottom number: step the note value, 2, 4, 8, 16
+        - Tap the number left of the slash: step the number of beats, 1 to 16, wraps around
+        - Tap the number right of the slash: step the note value, 2, 4, 8, 16
         - Tap a dot: cycle hard, soft, off
         - Tap anywhere else, or the START button: start and stop
         - Drag down: raise the tempo. Drag up: lower it. A flick keeps coasting and slows to a stop
@@ -35,10 +36,11 @@
         - source/MetronomeView.mc and source/MetronomeDelegate.mc: drawing and input
         - docs/: design and implementation plan
     - Status
-        - 20 unit tests pass, builds for fenix 8 43mm, 47mm, Pro 47mm, Solar 47mm, Solar 51mm
+        - 32 unit tests pass, builds for fenix 8 43mm, 47mm, Pro 47mm, Solar 47mm, Solar 51mm
         - Verified in the simulator: taps, dots, drag up and down, coasting, layouts for 4 to 13 beats
         - Not yet verified on a real watch: sound, vibration, drag feel, accuracy of tapping small dots
     - Known limits
-        - The fenix 8 Solar 51mm screen is 280 by 280 pixels, a dot is about 4 mm wide to tap, with 16 beats the dots are about 3 mm apart
+        - The fenix 8 Solar 51mm screen is 280 by 280 pixels, 16 beats in two rows is still the tightest case for a fingertip
+        - The denominator only labels the signature and keeps a separate saved pattern for it, it does not change the tick speed
         - Back exits the app and the beat stops, Connect IQ apps cannot keep ticking in the background
         - Launcher icon is 40x40, some models may warn

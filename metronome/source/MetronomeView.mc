@@ -18,15 +18,22 @@ class MetronomeView extends WatchUi.View {
         // Transparent text background so neighbouring texts never cut each other off.
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
 
-        dc.drawText(w / 2, Layout.bpmLabelY(h), Graphics.FONT_TINY, WatchUi.loadResource(Rez.Strings.Bpm), center);
-        dc.drawText(w / 2, Layout.bpmY(h), Graphics.FONT_NUMBER_MEDIUM, m.bpm.toString(), center);
+        // Time signature on one line, each number is its own tap target.
+        var fy = Layout.fractionY(h);
+        dc.drawText(w / 2 - 14, fy, Graphics.FONT_SMALL, m.numerator.toString(), Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(w / 2, fy, Graphics.FONT_SMALL, "/", center);
+        dc.drawText(w / 2 + 14, fy, Graphics.FONT_SMALL, m.denominator.toString(), Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
 
-        // Time signature as a fraction, each number is its own tap target.
-        var ny = Layout.numeratorY(h);
-        var dy = Layout.denominatorY(h);
-        dc.drawText(w / 2, ny, Graphics.FONT_SMALL, m.numerator.toString(), center);
-        dc.drawLine(w / 2 - w * 0.06, (ny + dy) / 2, w / 2 + w * 0.06, (ny + dy) / 2);
-        dc.drawText(w / 2, dy, Graphics.FONT_SMALL, m.denominator.toString(), center);
+        // BPM number with its small unit label to the right, together centered.
+        var bpmText = m.bpm.toString();
+        var unit = WatchUi.loadResource(Rez.Strings.Bpm);
+        var numW = dc.getTextWidthInPixels(bpmText, Graphics.FONT_NUMBER_MEDIUM);
+        var unitW = dc.getTextWidthInPixels(unit, Graphics.FONT_XTINY);
+        var x0 = (w - (numW + 8 + unitW)) / 2;
+        var by = Layout.bpmY(h);
+        dc.drawText(x0, by, Graphics.FONT_NUMBER_MEDIUM, bpmText, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x0 + numW + 8, by + h * 0.04, Graphics.FONT_XTINY, unit, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
 
         // One dot per beat: hard is filled orange, soft is half filled, off is an outline.
         var pts = Layout.dotCenters(m.numerator, w, h);

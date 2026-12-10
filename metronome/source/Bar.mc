@@ -56,6 +56,12 @@ module Bar {
         return null;
     }
 
+    // Delay until the next tick after the tempo changed, measured from the last tick.
+    function nextDelay(intervalMs as Number, elapsedMs as Number, minMs as Number) as Number {
+        var d = intervalMs - elapsedMs;
+        return d < minMs ? minMs : d;
+    }
+
     function clampBpm(bpm as Number, min as Number, max as Number) as Number {
         return bpm < min ? min : (bpm > max ? max : bpm);
     }
@@ -126,4 +132,11 @@ function testClampBpm(logger as Logger) as Boolean {
 (:test)
 function testNextInRange(logger as Logger) as Boolean {
     return Bar.nextInRange(16, 1, 16) == 1 && Bar.nextInRange(3, 1, 16) == 4;
+}
+
+(:test)
+function testNextDelay(logger as Logger) as Boolean {
+    return Bar.nextDelay(500, 100, 50) == 400
+        && Bar.nextDelay(500, 480, 50) == 50
+        && Bar.nextDelay(500, 900, 50) == 50;
 }
