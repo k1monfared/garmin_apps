@@ -17,7 +17,7 @@
         - Settings (long press UP or the menu button): feedback mode (Beep, Vibrate, Both) the beep pitch (800 to 2500 Hz for the hard beat, the soft beat is at 55 percent of it, or at 140 percent of it when Soft beep is set to Higher), the vibration strength (25, 50, 75, 100 percent, the soft beat vibrates at half the strength of the hard one) and the tempo step for the UP and DOWN buttons (1, 2, 5, 10, 20), tap an item to step through its values
     - Behavior
         - BPM is the number of ticks per minute, one tick per dot
-        - Hard beat: one high beep (1500 Hz by default) and strong vibration. Soft beat: one lower beep (825 Hz by default) and light vibration. Off beat: silent but still counted
+        - Beeps are 150 ms long, shortened to 60 percent of the beat at fast tempos. Hard beat: one high beep (1500 Hz by default) and strong vibration. Soft beat: one lower beep (825 Hz by default) and light vibration. Off beat: silent but still counted
         - A new beat count starts with the first beat hard and the rest soft
         - Each beat count remembers its own pattern, changing the beat count keeps the beats that still exist
         - Settings are saved on the watch with Application.Storage, so they survive restarts
@@ -37,7 +37,7 @@
         - source/MetronomeView.mc and source/MetronomeDelegate.mc: drawing and input
         - docs/: design and implementation plan
     - Status
-        - 52 unit tests pass, builds for fenix 8 43mm, 47mm, Pro 47mm, Solar 47mm, Solar 51mm
+        - 53 unit tests pass, builds for fenix 8 43mm, 47mm, Pro 47mm, Solar 47mm, Solar 51mm
         - Verified in the simulator: taps, dots, drag up and down, coasting, layouts for 4 to 13 beats
         - Not yet verified on a real watch: sound, vibration, drag feel, accuracy of tapping small dots
     - Known limits

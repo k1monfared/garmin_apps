@@ -48,10 +48,10 @@ module Bar {
     // What a beat sounds like, or null for an off beat.
     function soundFor(state as Number) as Dictionary? {
         if (state == 2) {
-            return {:tone => Attention.TONE_LOUD_BEEP, :toneMs => 70, :strength => 100, :ms => 100};
+            return {:tone => Attention.TONE_LOUD_BEEP, :toneMs => 150, :strength => 100, :ms => 100};
         }
         if (state == 1) {
-            return {:tone => Attention.TONE_LOUD_BEEP, :toneMs => 70, :strength => 50, :ms => 50};
+            return {:tone => Attention.TONE_LOUD_BEEP, :toneMs => 150, :strength => 50, :ms => 50};
         }
         return null;
     }
@@ -72,6 +72,12 @@ module Bar {
             return up > 4000 ? 4000 : up;
         }
         return pitch * 55 / 100;
+    }
+
+    // Beep length: the full length, or 60 percent of the beat when the beat is shorter.
+    function toneLength(baseMs as Number, intervalMs as Number) as Number {
+        var cap = intervalMs * 60 / 100;
+        return baseMs > cap ? cap : baseMs;
     }
 
     // Vibration strength after the user's level (a percent), never below 1.
@@ -154,8 +160,7 @@ function testBeepsAreSingleTonesHardHigherThanSoft(logger as Logger) as Boolean 
     // One pitch each, hard clearly higher, both short enough to finish inside a
     // 500 BPM beat (120 ms) and long enough to hear.
     return Bar.freqFor(2, 1500, 0) > Bar.freqFor(1, 1500, 0) + 300
-        && hard[:toneMs] >= 40 && hard[:toneMs] <= 100
-        && soft[:toneMs] >= 40 && soft[:toneMs] <= 100;
+        && hard[:toneMs] == 150 && soft[:toneMs] == 150;
 }
 
 (:test)
@@ -221,4 +226,11 @@ function testHigherSoftBeatIsAboveHardAndInRange(logger as Logger) as Boolean {
         if (hard != levels[i] || soft < hard + 300 || soft > 4000) { return false; }
     }
     return true;
+}
+
+(:test)
+function testToneLengthShrinksOnlyAtFastTempos(logger as Logger) as Boolean {
+    // 100 BPM is a 600 ms beat, the full 150 ms fits. 500 BPM is 120 ms, so 72 ms.
+    return Bar.toneLength(150, 600) == 150 && Bar.toneLength(150, 250) == 150
+        && Bar.toneLength(150, 120) == 72 && Bar.toneLength(150, 30000) == 150;
 }
