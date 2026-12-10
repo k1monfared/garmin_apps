@@ -1,0 +1,17 @@
+- Metronome
+    - Simple Connect IQ watch app: set a tempo and beats per bar, it ticks with a beep, vibration, or both
+    - Controls
+        - START/STOP or tap: start and stop
+        - UP / DOWN (or swipe): change BPM by the current step
+        - Menu (long press UP): beats per bar, feedback mode (Beep, Vibrate, Both), tempo step (1 or 5)
+    - Behavior
+        - First beat of each bar is accented (higher tone, stronger vibration) when beats per bar is above 1
+        - Settings are saved on the watch with Application.Storage, so they survive restarts
+        - Defaults and limits live in resources/jsonData/config.json
+    - Build
+        - Needs the Connect IQ SDK and a developer key
+        - monkeyc -f monkey.jungle -o bin/metronome.prg -y developer_key.der -d fr265
+        - Copy the .prg to /GARMIN/APPS/ on the watch
+    - Status
+        - Written but not yet compiled or tested on a device
+        - Launcher icon is 40x40, some models want a different size and will warn
