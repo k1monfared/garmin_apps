@@ -48,12 +48,18 @@ module Bar {
     // What a beat sounds like, or null for an off beat.
     function soundFor(state as Number) as Dictionary? {
         if (state == 2) {
-            return {:tone => Attention.TONE_ALERT_HI, :strength => 100, :ms => 100};
+            return {:tone => Attention.TONE_LOUD_BEEP, :freq => 1500, :toneMs => 70, :strength => 100, :ms => 100};
         }
         if (state == 1) {
-            return {:tone => Attention.TONE_KEY, :strength => 60, :ms => 50};
+            return {:tone => Attention.TONE_LOUD_BEEP, :freq => 800, :toneMs => 70, :strength => 60, :ms => 50};
         }
         return null;
+    }
+
+    // Vibration strength after the user's level (a percent), never below 1.
+    function scaledStrength(base as Number, percent as Number) as Number {
+        var v = base * percent / 100;
+        return v < 1 ? 1 : v;
     }
 
     // Delay until the next tick after the tempo changed, measured from the last tick.
@@ -120,8 +126,18 @@ function testSoundFor(logger as Logger) as Boolean {
     var hard = Bar.soundFor(2);
     var soft = Bar.soundFor(1);
     return Bar.soundFor(0) == null
-        && hard[:strength] == 100 && hard[:tone] == Attention.TONE_ALERT_HI
-        && soft[:strength] == 60 && soft[:tone] == Attention.TONE_KEY;
+        && hard[:strength] == 100 && soft[:strength] == 60;
+}
+
+(:test)
+function testBeepsAreSingleTonesHardHigherThanSoft(logger as Logger) as Boolean {
+    var hard = Bar.soundFor(2);
+    var soft = Bar.soundFor(1);
+    // One pitch each, hard clearly higher, both short enough to finish inside a
+    // 500 BPM beat (120 ms) and long enough to hear.
+    return hard[:freq] > soft[:freq] + 300
+        && hard[:toneMs] >= 40 && hard[:toneMs] <= 100
+        && soft[:toneMs] >= 40 && soft[:toneMs] <= 100;
 }
 
 (:test)
@@ -139,4 +155,13 @@ function testNextDelay(logger as Logger) as Boolean {
     return Bar.nextDelay(500, 100, 50) == 400
         && Bar.nextDelay(500, 480, 50) == 50
         && Bar.nextDelay(500, 900, 50) == 50;
+}
+
+(:test)
+function testScaledStrength(logger as Logger) as Boolean {
+    return Bar.scaledStrength(100, 100) == 100
+        && Bar.scaledStrength(100, 50) == 50
+        && Bar.scaledStrength(60, 50) == 30
+        && Bar.scaledStrength(60, 25) == 15
+        && Bar.scaledStrength(1, 25) == 1;
 }

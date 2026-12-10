@@ -150,6 +150,7 @@ class MetronomeDelegate extends WatchUi.BehaviorDelegate {
         var menu = new WatchUi.Menu2({:title => WatchUi.loadResource(Rez.Strings.Settings)});
         var m = getApp().metronome;
         menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuFeedback), feedbackLabel(m.feedback), :feedback, {}));
+        menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuVibration), m.vibration.toString() + "%", :vibration, {}));
         menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuStep), m.step.toString(), :step, {}));
         WatchUi.pushView(menu, new MetronomeMenuDelegate(), WatchUi.SLIDE_UP);
         return true;
@@ -172,6 +173,9 @@ class MetronomeMenuDelegate extends WatchUi.Menu2InputDelegate {
         if (id == :feedback) {
             m.cycleFeedback();
             item.setSubLabel(feedbackLabel(m.feedback));
+        } else if (id == :vibration) {
+            m.cycleVibration();
+            item.setSubLabel(m.vibration.toString() + "%");
         } else if (id == :step) {
             m.cycleStep();
             item.setSubLabel(m.step.toString());
