@@ -1,5 +1,6 @@
 <strings>
     <string id="AppName">Metronome</string>
+    <string id="Settings">Settings</string>
     <string id="Bpm">BPM</string>
     <string id="Beats">beats</string>
     <string id="Running">Running</string>

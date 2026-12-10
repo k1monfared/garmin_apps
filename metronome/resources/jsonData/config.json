@@ -1,7 +1,7 @@
 {
     "bpm": { "default": 100, "min": 2, "max": 500 },
     "numerator": { "default": 4, "min": 1, "max": 16 },
-    "step": { "default": 1, "options": [1, 5] },
+    "step": { "default": 1, "options": [1, 2, 5, 10, 20] },
     "feedback": { "default": 2 },
     "drag": {
         "pixelsPerBpm": 6.0,
