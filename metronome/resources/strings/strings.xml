@@ -11,6 +11,13 @@
     <string id="MenuSoftPitch">Soft beep</string>
     <string id="SoftLower">Lower</string>
     <string id="SoftHigher">Higher</string>
+    <string id="MenuBeepLength">Beep length</string>
+    <string id="MenuBeepSound">Beep sound</string>
+    <string id="SoundCustom">Custom tone</string>
+    <string id="SoundAlert">Alert</string>
+    <string id="SoundLoud">Loud and lap</string>
+    <string id="SoundStartStop">Start and stop</string>
+    <string id="SoundMsg">Message and key</string>
     <string id="MenuVibration">Vibration strength</string>
     <string id="FeedbackBeep">Beep</string>
     <string id="FeedbackVibrate">Vibrate</string>
