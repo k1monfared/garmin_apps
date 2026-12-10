@@ -15,7 +15,7 @@
         - UP and DOWN buttons: tempo by the step setting
         - Menu (long press UP): feedback mode (Beep, Vibrate, Both) and tempo step (1 or 5)
     - Behavior
-        - BPM counts the note given by the bottom number, so 7/8 at 120 is 120 eighth notes a minute
+        - BPM is the number of ticks per minute, one tick per dot, whatever the bottom number is
         - Hard beat: high beep and strong vibration. Soft beat: low beep and light vibration. Off beat: silent but still counted
         - A new time signature starts with the first beat hard and the rest soft
         - Each time signature remembers its own pattern, changing the top number keeps the beats that still exist
