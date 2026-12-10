@@ -191,7 +191,7 @@ class Metronome {
         if (feedback != FEEDBACK_VIBRATE && Attention has :playTone) {
             if (Attention has :ToneProfile) {
                 // One clean tone at the pitch for this beat.
-                Attention.playTone({:toneProfile => [new Attention.ToneProfile(Bar.freqFor(state, pitch, softPitch), s[:toneMs])]});
+                Attention.playTone({:toneProfile => [new Attention.ToneProfile(Bar.freqFor(state, pitch, softPitch), Bar.toneLength(s[:toneMs], intervalMs()))]});
             } else {
                 Attention.playTone(s[:tone]);
             }
