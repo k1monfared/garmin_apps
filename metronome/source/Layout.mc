@@ -33,7 +33,7 @@ module Layout {
     // with a small spacer between them, so 6 reads as 3 + 3 and 8 as 4 + 4.
     function addRow(pts as Array, n as Number, y as Number, gap as Number, w as Number) as Void {
         var left = (n + 1) / 2;
-        var spacer = n > 1 ? (gap * 0.4).toNumber() : 0;
+        var spacer = n > 1 ? (gap * 0.15).toNumber() : 0;
         var x0 = w / 2.0 - (gap * (n - 1) + spacer) / 2.0;
         for (var i = 0; i < n; i++) {
             var x = x0 + gap * i + (i >= left ? spacer : 0);
@@ -273,4 +273,13 @@ function testMenuIconStaysClearOfDots(logger as Logger) as Boolean {
         }
     }
     return true;
+}
+
+(:test)
+function testGroupGapIsSubtle(logger as Logger) as Boolean {
+    var p = Layout.dotCenters(8, 280, 280);
+    var normal = stepAt(p, 0);
+    var extra = stepAt(p, 3) - normal;
+    // Still visible (at least 3 px) but well under a quarter of a normal step.
+    return extra >= 3 && extra * 4 < normal;
 }
