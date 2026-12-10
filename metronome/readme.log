@@ -1,17 +1,44 @@
 - Metronome
-    - Simple Connect IQ watch app: set a tempo and beats per bar, it ticks with a beep, vibration, or both
+    - Connect IQ watch app for the fenix 8 family: set a tempo and a time signature, pick how each beat sounds, it ticks with a beep, vibration, or both
+    - Screen
+        - BPM in the middle, the time signature as a fraction under it, one dot per beat under that
+        - Dots: hard is filled orange, soft is half filled, off is an empty outline
+        - A ring marks the beat that just played
+        - More than 8 beats wrap into two rows
     - Controls
-        - START/STOP or tap: start and stop
-        - UP / DOWN (or swipe): change BPM by the current step
-        - Menu (long press UP): beats per bar, feedback mode (Beep, Vibrate, Both), tempo step (1 or 5)
+        - Tap the top number: step the number of beats, 1 to 16, wraps around
+        - Tap the bottom number: step the note value, 2, 4, 8, 16
+        - Tap a dot: cycle hard, soft, off
+        - Tap anywhere else, or the START button: start and stop
+        - Drag down: raise the tempo. Drag up: lower it. A flick keeps coasting and slows to a stop
+        - UP and DOWN buttons: tempo by the step setting
+        - Menu (long press UP): feedback mode (Beep, Vibrate, Both) and tempo step (1 or 5)
     - Behavior
-        - First beat of each bar is accented (higher tone, stronger vibration) when beats per bar is above 1
+        - BPM counts the note given by the bottom number, so 7/8 at 120 is 120 eighth notes a minute
+        - Hard beat: high beep and strong vibration. Soft beat: low beep and light vibration. Off beat: silent but still counted
+        - A new time signature starts with the first beat hard and the rest soft
+        - Each time signature remembers its own pattern, changing the top number keeps the beats that still exist
         - Settings are saved on the watch with Application.Storage, so they survive restarts
-        - Defaults and limits live in resources/jsonData/config.json
-    - Build
+        - Defaults, limits and drag tuning live in resources/jsonData/config.json
+    - Build and test
         - Needs the Connect IQ SDK and a developer key
-        - monkeyc -f monkey.jungle -o bin/metronome.prg -y developer_key.der -d fr265
+        - Build: monkeyc -f monkey.jungle -o bin/metronome.prg -y developer_key.der -d fenix8solar51mm
+        - Unit tests: monkeyc -f monkey.jungle -o bin/test.prg -y developer_key.der -d fenix8solar51mm -t
+        - Run tests: start the simulator with connectiq, then monkeydo bin/test.prg fenix8solar51mm -t
+        - Run the app: monkeydo bin/metronome.prg fenix8solar51mm
         - Copy the .prg to /GARMIN/APPS/ on the watch
+    - Files
+        - source/Bar.mc: time signature and pattern rules, with tests
+        - source/DragDial.mc: weighted tempo dial, with tests
+        - source/Layout.mc: screen geometry and tap targets, with tests
+        - source/Metronome.mc: engine, timer, storage
+        - source/MetronomeView.mc and source/MetronomeDelegate.mc: drawing and input
+        - docs/: design and implementation plan
     - Status
-        - Written but not yet compiled or tested on a device
-        - Launcher icon is 40x40, some models want a different size and will warn
+        - 20 unit tests pass, builds for fenix 8 43mm, 47mm, Pro 47mm, Solar 47mm, Solar 51mm
+        - Verified in the simulator: taps, dots, drag up and down, coasting, layouts for 4 to 13 beats
+        - Not yet verified on a real watch: sound, vibration, drag feel, accuracy of tapping small dots
+    - Known limits
+        - The fenix 8 Solar 51mm screen is 280 by 280 pixels, a dot is about 4 mm wide to tap, with 16 beats the dots are about 3 mm apart
+        - Back exits the app and the beat stops, Connect IQ apps cannot keep ticking in the background
+        - Launcher icon is 40x40, some models may warn

@@ -13,6 +13,7 @@ Write personal watch faces and utility apps that can be sideloaded directly onto
 | Analog Watch Face | Simple, elegant watch face with hands | Planned |
 | Lap Counter | One-button counter for laps, reps, etc. | Planned |
 | Motion Logger | Record accelerometer/GPS data for swim stroke analysis | Planned |
+| Metronome (`metronome/`) | Tempo, time signature and per beat hard/soft/off pattern with beep, vibrate, or both | MVP, fenix 8, untested on a real watch |
 
 ## Platform Notes
 
