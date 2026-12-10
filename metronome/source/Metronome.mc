@@ -1,6 +1,7 @@
 import Toybox.Application;
 import Toybox.Attention;
 import Toybox.Lang;
+import Toybox.System;
 import Toybox.Test;
 import Toybox.Timer;
 import Toybox.WatchUi;
@@ -23,6 +24,7 @@ class Metronome {
     // Test seam: when set, ticks go here instead of the speaker and motor.
     var sink = null;
     private var _timer;
+    private var _lastTick = 0;
 
     function initialize() {
         config = WatchUi.loadResource(Rez.JsonData.config) as Dictionary;
@@ -82,16 +84,33 @@ class Metronome {
     }
 
     // Returns false when the limit stopped the full change, so a coast can end there.
-    function changeBpm(delta) as Boolean {
+    // Drags pass persist false and call persist() once when they end.
+    function changeBpm(delta, persist) as Boolean {
         var target = bpm + delta;
+        var old = bpm;
         bpm = Bar.clampBpm(target, section("bpm")["min"], section("bpm")["max"]);
-        save();
-        if (running) {
-            _timer.stop();
-            _timer.start(method(:onTick), intervalMs(), true);
-        }
+        if (bpm == old) { return bpm == target; }
+        if (persist) { save(); }
+        if (running) { resync(); }
         WatchUi.requestUpdate();
         return bpm == target;
+    }
+
+    function persist() {
+        save();
+    }
+
+    // The tempo changed while running: keep the beat going by timing the next tick
+    // from the last one, then return to the steady timer.
+    private function resync() {
+        _timer.stop();
+        var delay = Bar.nextDelay(intervalMs(), System.getTimer() - _lastTick, 50);
+        _timer.start(method(:onResync), delay, false);
+    }
+
+    function onResync() as Void {
+        onTick();
+        _timer.start(method(:onTick), intervalMs(), true);
     }
 
     // Move to the next value in a config option list, wrapping around.
@@ -138,7 +157,8 @@ class Metronome {
     }
 
     function onTick() as Void {
-        beat = (beat + 1) % numerator;
+        _lastTick = System.getTimer();
+        beat =(beat + 1) % numerator;
         playFor(pattern[beat]);
         WatchUi.requestUpdate();
     }
@@ -179,4 +199,28 @@ function testOffBeatAdvances(logger as Logger) as Boolean {
     m.onTick();
     m.onTick();
     return arraysEqual(rec.states, [2, 0, 1]) && m.beat == 2;
+}
+
+(:test)
+function testChangeBpmAtLimitChangesNothing(logger as Logger) as Boolean {
+    var m = new Metronome();
+    m.bpm = 500;
+    var applied = m.changeBpm(5, false);
+    return !applied && m.bpm == 500;
+}
+
+(:test)
+function testChangeBpmWithoutPersistDoesNotWrite(logger as Logger) as Boolean {
+    var m = new Metronome();
+    var old = Application.Storage.getValue("bpm");
+    Application.Storage.setValue("bpm", 12345);
+    m.bpm = 100;
+    m.changeBpm(1, false);
+    var untouched = Application.Storage.getValue("bpm") == 12345;
+    if (old == null) {
+        Application.Storage.deleteValue("bpm");
+    } else {
+        Application.Storage.setValue("bpm", old);
+    }
+    return untouched && m.bpm == 101;
 }
