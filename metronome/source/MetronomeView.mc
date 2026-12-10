@@ -60,7 +60,7 @@ class MetronomeView extends WatchUi.View {
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x0 + numW + 8, by + h * 0.04, Graphics.FONT_XTINY, unit, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
 
-        // One dot per beat: hard is filled orange, soft is half filled, off is an outline.
+        // One dot per beat: primary is filled orange, secondary is half filled, off is an outline.
         var pts = Layout.dotCenters(m.numerator, w, h);
         var r = Layout.dotRadius(w, h);
         for (var i = 0; i < pts.size(); i++) {

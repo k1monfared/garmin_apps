@@ -4,15 +4,15 @@
         - Date: 2026-12-10
     - Intent
         - The user wants a practice metronome where the bar itself is editable on the watch
-        - A bar is a time signature plus a pattern of beats, each beat hard, soft, or silent
+        - A bar is a time signature plus a pattern of beats, each beat primary, secondary, or silent
         - Tempo should feel physical, like turning a weighted dial with a finger
         - Target watch: fenix 8 Solar 51mm (touchscreen), which is the only device confirmed by the user
     - Goals
         - Set the top and bottom number of the time signature separately
         - Show one dot per beat in the bar, 7/8 shows 7 dots
-        - Each dot cycles through hard, soft, off
-        - Hard beat: high beep, strong vibration
-        - Soft beat: low beep, light vibration
+        - Each dot cycles through primary, secondary, off
+        - Primary beat: its own beep, strong vibration
+        - Secondary beat: its own beep, vibration at half the strength
         - Off beat: silent, but still takes its place in the bar
         - Feedback mode (beep, vibrate, both) stays a setting
         - Tempo changes by dragging up and down on the screen with inertia
@@ -49,21 +49,21 @@
             - BPM counts the note given by the denominator, so 7/8 at 120 is 120 eighth notes a minute
             - One timer tick per dot
         - Pattern
-            - Stored as a list of 0, 1, 2 for off, soft, hard
+            - Stored as a list of 0, 1, 2 for off, secondary, primary
             - Saved per time signature, so returning to 7/8 restores that pattern
-            - Default pattern for a new signature: first beat hard, the rest soft
+            - Default pattern for a new signature: first beat primary, the rest secondary
             - Editing a dot while the metronome runs takes effect on the next pass
         - Sound mapping
-            - Hard: ALERT_HI tone, 100 percent vibration
-            - Soft: KEY tone, 60 percent vibration
+            - Primary: 100 percent vibration (original design used the ALERT_HI tone, the tones are now chosen in Settings)
+            - Secondary: half of the primary vibration (original design used the KEY tone, the tones are now chosen in Settings)
             - Vibration length is capped at half the beat interval
         - Screen
             - BPM in the middle, time signature fraction under it, dot row under that
             - The beat that just played is shown with a filled ring around its dot
-            - Hard dot filled, soft dot half filled, off dot an empty outline
+            - Primary dot filled, secondary dot half filled, off dot an empty outline
         - Input
             - Tap top number or bottom number steps it to the next value, wrapping around
-            - Tap a dot cycles hard, soft, off
+            - Tap a dot cycles primary, secondary, off
             - Tap anywhere else, or the START button, starts and stops
             - UP and DOWN buttons still change tempo by the step setting
             - Vertical drag anywhere that is not a tap target changes tempo
@@ -71,9 +71,9 @@
         - Tuning values (pixels per BPM, friction, coast speed limit) go in config.json
     - My calls, please check
         - Numerator maximum of 16
-        - Default pattern of hard then soft
+        - Default pattern of primary then secondary
         - Trim the manifest to the fenix 8 family that is installed, other watches can return later
-        - Cycle order is hard, soft, off
+        - Cycle order is primary, secondary, off
     - Left to the builder
         - Dot layout for more than 8 dots on a round screen, likely two rows
         - Exact drag and coasting feel, tuned in the simulator
@@ -93,3 +93,4 @@
     - Dots were enlarged and the screen rearranged so the lower half belongs to the dots
     - Dots are grouped in two even halves per row with a small spacer, rows split evenly above 8 beats, dot positions shift a little when the beat count changes, chosen by the user over fixed positions
     - A small menu icon sits on the left edge level with the UP button, on the fenix 8 the top left button is LIGHT and is not available to apps, the menu is a long press of the middle left UP button
+    - Terminology, 2026-12-10: the loud beat is called primary and the quiet beat secondary everywhere, replacing hard, soft, orange and white

@@ -2,7 +2,7 @@
     - Connect IQ watch app for the fenix 8 family: set a tempo and the number of beats in the bar, pick how each beat sounds, it ticks with a beep, vibration, or both
     - Screen
         - Top: the number of beats with a small beats label, then the BPM number with a small BPM label, then the dots with the rest of the screen to themselves
-        - Dots: hard is filled orange, soft is half filled, off is an empty outline
+        - Dots: primary is filled orange, secondary is half filled, off is an empty outline
         - A ring marks the beat that just played
         - More than 8 beats wrap into two even rows, and every row is split into two even groups with a small spacer, so 6 is 3 + 3, 8 is 4 + 4, 12 is 3 + 3 over 3 + 3
         - A small three line menu icon on the left edge, level with the UP button, hold that button to open Settings
@@ -10,16 +10,16 @@
     - Controls
         - Tap the left half of the beat count at the top to lower it and the right half to raise it, 1 to 16, it stops at the ends, small arrows show the two sides and dim at the limits
         - Tap the small menu icon on the left edge to open Settings
-        - Tap a dot: cycle hard, soft, off
+        - Tap a dot: cycle primary, secondary, off
         - Tap anywhere else, or the START button: start and stop
         - Drag down: raise the tempo. Drag up: lower it. A flick keeps coasting and slows to a stop
         - UP and DOWN buttons: tempo by the step setting
-        - Settings (long press UP, the menu button, or tap the menu icon): feedback mode (Beep, Vibrate, Both), the orange beep and the white beep (each one of five tones built into the watch (Loud beep, Message, Start, Stop, Interval), default Message for orange and Stop for white), the vibration strength (25, 50, 75, 100 percent, the white beat vibrates at half the strength of the orange one) and the tempo step for the UP and DOWN buttons (1, 2, 5, 10, 20), tap an item to step through its values
+        - Settings (long press UP, the menu button, or tap the menu icon): feedback mode (Beep, Vibrate, Both), the primary beep and the secondary beep (each one of four tones built into the watch (Beep, Start, Stop, Interval), default Beep for orange and Interval for white), the vibration strength (25, 50, 75, 100 percent, the secondary beat vibrates at half the strength of the primary one) and the tempo step for the UP and DOWN buttons (1, 2, 5, 10, 20), tap an item to step through its values
     - Behavior
         - BPM is the number of ticks per minute, one tick per dot
-        - Beeps are the watch's own built in tones, one per beat. Custom pitch and length tones were silent on the fenix 8 Solar 51mm, so they were removed. The tone length is fixed by the watch
+        - Beeps are the watch's own built in tones, one per beat. Message sounds the same as Interval so it was dropped. The app has no volume of its own, Connect IQ gives apps no volume control for tones, the loudness follows the watch volume. Custom pitch and length tones were silent on the fenix 8 Solar 51mm, so they were removed. The tone length is fixed by the watch
         - Key sounds on the watch only mute the KEY tone, app tones play as long as the watch Sounds setting is on, the app cannot make sound while the watch sounds are off
-        - A new beat count starts with the first beat hard and the rest soft
+        - A new beat count starts with the first beat primary and the rest secondary
         - Each beat count remembers its own pattern, changing the beat count keeps the beats that still exist
         - Settings are saved on the watch with Application.Storage, so they survive restarts
         - Defaults, limits and drag tuning live in resources/jsonData/config.json

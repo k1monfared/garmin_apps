@@ -164,7 +164,7 @@ class MetronomeDelegate extends WatchUi.BehaviorDelegate {
 }
 
 function toneLabel(index) {
-    var ids = [Rez.Strings.Tone0, Rez.Strings.Tone1, Rez.Strings.Tone2, Rez.Strings.Tone3, Rez.Strings.Tone4];
+    var ids = [Rez.Strings.Tone0, Rez.Strings.Tone1, Rez.Strings.Tone2, Rez.Strings.Tone3];
     return WatchUi.loadResource(ids[index]);
 }
 
