@@ -2,9 +2,9 @@ import Toybox.Attention;
 import Toybox.Lang;
 import Toybox.Test;
 
-// Beat states stored in a pattern: 0 off, 1 soft, 2 hard.
+// Beat states stored in a pattern: 0 off, 1 secondary, 2 primary.
 module Bar {
-    // First beat hard, the rest soft.
+    // First beat primary, the rest secondary.
     function defaultPattern(count as Number) as Array<Number> {
         var p = [] as Array<Number>;
         for (var i = 0; i < count; i++) {
@@ -13,7 +13,7 @@ module Bar {
         return p;
     }
 
-    // Keep the beats that still exist, new beats start soft.
+    // Keep the beats that still exist, new beats start secondary.
     function resize(pattern as Array<Number>, count as Number) as Array<Number> {
         var p = [] as Array<Number>;
         for (var i = 0; i < count; i++) {
@@ -22,7 +22,7 @@ module Bar {
         return p;
     }
 
-    // Cycle order: hard, soft, off, then hard again.
+    // Cycle order: primary, secondary, off, then primary again.
     function nextState(state as Number) as Number {
         return state == 2 ? 1 : (state == 1 ? 0 : 2);
     }
@@ -62,10 +62,10 @@ module Bar {
         return v < lo ? lo : (v > hi ? hi : v);
     }
 
-    // Built-in tones the user can pick for the hard and the soft beat. No alert tones
+    // Built-in tones the user can pick for the primary and the secondary beat. No alert tones
     // (they are double beeps) and no KEY (the watch mutes it when key sounds are off).
     function tonePool() as Array {
-        return [Attention.TONE_LOUD_BEEP, Attention.TONE_MSG, Attention.TONE_START, Attention.TONE_STOP,
+        return [Attention.TONE_LOUD_BEEP, Attention.TONE_START, Attention.TONE_STOP,
                 Attention.TONE_INTERVAL_ALERT];
     }
 
@@ -150,10 +150,10 @@ function testIntervalMs(logger as Logger) as Boolean {
 
 (:test)
 function testSoundFor(logger as Logger) as Boolean {
-    var hard = Bar.soundFor(2);
-    var soft = Bar.soundFor(1);
+    var primary = Bar.soundFor(2);
+    var secondary = Bar.soundFor(1);
     return Bar.soundFor(0) == null
-        && hard[:strength] == 100 && soft[:strength] == 50;
+        && primary[:strength] == 100 && secondary[:strength] == 50;
 }
 
 (:test)
@@ -210,15 +210,15 @@ function testTonePoolHasNoDoubleBeepsOrKey(logger as Logger) as Boolean {
         if (seen.indexOf(t) >= 0) { return false; }
         seen.add(t);
     }
-    return n == 5 && Bar.toneAt(0) == Attention.TONE_LOUD_BEEP && Bar.toneAt(1) == Attention.TONE_MSG
-        && Bar.toneAt(2) == Attention.TONE_START && Bar.toneAt(3) == Attention.TONE_STOP
-        && Bar.toneAt(4) == Attention.TONE_INTERVAL_ALERT;
+    // MSG sounds the same as INTERVAL_ALERT on the watch, so only INTERVAL_ALERT is kept.
+    return n == 4 && Bar.toneAt(0) == Attention.TONE_LOUD_BEEP && Bar.toneAt(1) == Attention.TONE_START
+        && Bar.toneAt(2) == Attention.TONE_STOP && Bar.toneAt(3) == Attention.TONE_INTERVAL_ALERT;
 }
 
 (:test)
 function testSavedToneIndexFromAnOlderListFallsBack(logger as Logger) as Boolean {
     // A watch that saved one of the removed tones (index 5 to 8) must not crash.
-    return Bar.safeToneIndex(4, 1) == 4 && Bar.safeToneIndex(5, 1) == 1
+    return Bar.safeToneIndex(3, 0) == 3 && Bar.safeToneIndex(4, 0) == 0
         && Bar.safeToneIndex(8, 3) == 3 && Bar.safeToneIndex(-1, 3) == 3
-        && Bar.safeToneIndex("x", 3) == 3 && Bar.safeToneIndex(null, 1) == 1;
+        && Bar.safeToneIndex("x", 3) == 3 && Bar.safeToneIndex(null, 0) == 0;
 }

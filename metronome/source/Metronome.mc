@@ -35,8 +35,8 @@ class Metronome {
         step = load("step", section("step")["default"]);
         feedback = load("feedback", section("feedback")["default"]);
         vibration = load("vibration", section("vibration")["default"]);
-        primaryTone = Bar.safeToneIndex(load("primaryTone", null), section("primaryTone")["default"]);
-        secondaryTone = Bar.safeToneIndex(load("secondaryTone", null), section("secondaryTone")["default"]);
+        primaryTone = Bar.safeToneIndex(load("tonePrimary", null), section("primaryTone")["default"]);
+        secondaryTone = Bar.safeToneIndex(load("toneSecondary", null), section("secondaryTone")["default"]);
         var stored = Application.Storage.getValue(Bar.storageKey(numerator));
         pattern = Bar.isValid(stored, numerator) ? stored : Bar.defaultPattern(numerator);
         _timer = new Timer.Timer();
@@ -58,8 +58,8 @@ class Metronome {
         Application.Storage.setValue("step", step);
         Application.Storage.setValue("feedback", feedback);
         Application.Storage.setValue("vibration", vibration);
-        Application.Storage.setValue("primaryTone", primaryTone);
-        Application.Storage.setValue("secondaryTone", secondaryTone);
+        Application.Storage.setValue("tonePrimary", primaryTone);
+        Application.Storage.setValue("toneSecondary", secondaryTone);
         Application.Storage.setValue(Bar.storageKey(numerator), pattern);
     }
 
@@ -189,7 +189,7 @@ class Metronome {
         var s = Bar.soundFor(state);
         if (s == null) { return; }
         if (feedback != FEEDBACK_VIBRATE && Attention has :playTone) {
-            // A tone built into the watch, one for the hard beat and one for the soft beat.
+            // A tone built into the watch, one for the primary beat and one for the secondary beat.
             Attention.playTone(Bar.toneAt(state == 2 ? primaryTone : secondaryTone));
         }
         if (feedback != FEEDBACK_BEEP && Attention has :vibrate) {
@@ -266,7 +266,8 @@ function testVibrationLevelsOfferQuarterSteps(logger as Logger) as Boolean {
 }
 
 (:test)
-function testBeepDefaultsAreMessageAndStop(logger as Logger) as Boolean {
+function testBeepDefaultsAreBeepAndInterval(logger as Logger) as Boolean {
     var m = new Metronome();
-    return m.section("primaryTone")["default"] == 1 && m.section("secondaryTone")["default"] == 3;
+    return m.section("primaryTone")["default"] == 0 && m.section("secondaryTone")["default"] == 3
+        && Bar.toneAt(0) == Attention.TONE_LOUD_BEEP && Bar.toneAt(3) == Attention.TONE_INTERVAL_ALERT;
 }
