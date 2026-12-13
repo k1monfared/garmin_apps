@@ -1,0 +1,103 @@
+package com.k1monfared.metronome
+
+/** Limits and option lists. These equal metronome/resources/jsonData/config.json on the watch. */
+object Limits {
+    const val BPM_MIN = 2
+    const val BPM_MAX = 500
+    const val BEATS_MIN = 1
+    const val BEATS_MAX = 16
+    val STEPS = listOf(1, 2, 5, 10, 20)
+    val VIBRATIONS = listOf(25, 50, 75, 100)
+    val TONES = listOf("Beep", "Start", "Stop", "Interval")
+    val FEEDBACKS = listOf("Beep", "Vibrate", "Both")
+
+    const val BEAT_OFF = 0
+    const val BEAT_SECONDARY = 1
+    const val BEAT_PRIMARY = 2
+    const val WIRE_VERSION = 1
+}
+
+/**
+ * The abstraction that travels to the watch: everything the metronome needs to play, nothing more.
+ * [name] exists only on the phone and is never sent.
+ */
+data class Preset(
+    val name: String,
+    val bpm: Int,
+    val beats: Int,
+    val pattern: List<Int>,
+    val feedback: Int,
+    val primaryTone: Int,
+    val secondaryTone: Int,
+    val vibration: Int,
+    val step: Int,
+) {
+    companion object {
+        fun default() = Preset(
+            name = "",
+            bpm = 100,
+            beats = 4,
+            pattern = listOf(Limits.BEAT_PRIMARY, 1, 1, 1),
+            feedback = 2,
+            primaryTone = 0,
+            secondaryTone = 3,
+            vibration = 100,
+            step = 1,
+        )
+    }
+}
+
+fun Preset.isValid(): Boolean =
+    bpm in Limits.BPM_MIN..Limits.BPM_MAX &&
+        beats in Limits.BEATS_MIN..Limits.BEATS_MAX &&
+        pattern.size == beats &&
+        pattern.all { it in 0..2 } &&
+        feedback in Limits.FEEDBACKS.indices &&
+        primaryTone in Limits.TONES.indices &&
+        secondaryTone in Limits.TONES.indices &&
+        vibration in Limits.VIBRATIONS &&
+        step in Limits.STEPS
+
+/** Keeps the beats that still exist, new beats are secondary, the count is clamped to the limits. */
+fun Preset.withBeats(n: Int): Preset {
+    val count = n.coerceIn(Limits.BEATS_MIN, Limits.BEATS_MAX)
+    val next = List(count) { i -> pattern.getOrElse(i) { Limits.BEAT_SECONDARY } }
+    return copy(beats = count, pattern = next)
+}
+
+fun Preset.withBpm(v: Int): Preset = copy(bpm = v.coerceIn(Limits.BPM_MIN, Limits.BPM_MAX))
+
+/** Primary, then secondary, then off, then primary again. A bad index changes nothing. */
+fun Preset.withBeatCycled(i: Int): Preset {
+    if (i !in pattern.indices) return this
+    val next = when (pattern[i]) {
+        Limits.BEAT_PRIMARY -> Limits.BEAT_SECONDARY
+        Limits.BEAT_SECONDARY -> Limits.BEAT_OFF
+        else -> Limits.BEAT_PRIMARY
+    }
+    return copy(pattern = pattern.toMutableList().also { it[i] = next })
+}
+
+object Msg {
+    const val PRESET = 1
+    const val START = 2
+    const val STOP = 3
+    const val STATE = 4
+}
+
+/** The flat dictionary the watch understands. Values are Int or a list of Int only. */
+fun Preset.toWire(): Map<String, Any> = mapOf(
+    "m" to Msg.PRESET,
+    "version" to Limits.WIRE_VERSION,
+    "bpm" to bpm,
+    "beats" to beats,
+    "pattern" to pattern,
+    "feedback" to feedback,
+    "primaryTone" to primaryTone,
+    "secondaryTone" to secondaryTone,
+    "vibration" to vibration,
+    "step" to step,
+)
+
+fun startMessage(): Map<String, Any> = mapOf("m" to Msg.START)
+fun stopMessage(): Map<String, Any> = mapOf("m" to Msg.STOP)

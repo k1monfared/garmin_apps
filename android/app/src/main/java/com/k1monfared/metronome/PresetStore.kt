@@ -1,0 +1,108 @@
+package com.k1monfared.metronome
+
+import java.io.File
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** Where saved presets live. Names are unique and trimmed. */
+interface PresetStore {
+    fun loadAll(): List<Preset>
+
+    /** False for a blank name or an invalid preset. A saved preset with the same name is replaced in place. */
+    fun save(preset: Preset): Boolean
+    fun delete(name: String)
+
+    /** False for a blank new name, an unknown old name or a new name that is already taken. */
+    fun rename(old: String, new: String): Boolean
+}
+
+/** The shared rules, so the file store and the test store cannot drift apart. */
+abstract class ListPresetStore : PresetStore {
+    protected abstract fun read(): List<Preset>
+    protected abstract fun write(list: List<Preset>)
+
+    override fun loadAll(): List<Preset> = read()
+
+    override fun save(preset: Preset): Boolean {
+        val clean = preset.copy(name = preset.name.trim())
+        if (clean.name.isEmpty() || !clean.isValid()) return false
+        val list = read().toMutableList()
+        val at = list.indexOfFirst { it.name == clean.name }
+        if (at >= 0) list[at] = clean else list.add(clean)
+        write(list)
+        return true
+    }
+
+    override fun delete(name: String) {
+        write(read().filterNot { it.name == name })
+    }
+
+    override fun rename(old: String, new: String): Boolean {
+        val target = new.trim()
+        val list = read().toMutableList()
+        val at = list.indexOfFirst { it.name == old }
+        if (target.isEmpty() || at < 0 || list.any { it.name == target }) return false
+        list[at] = list[at].copy(name = target)
+        write(list)
+        return true
+    }
+}
+
+class MemoryPresetStore : ListPresetStore() {
+    private var items: List<Preset> = emptyList()
+    override fun read() = items
+    override fun write(list: List<Preset>) { items = list }
+}
+
+/** A JSON file, written to a temp file first and then renamed so a crash never leaves half a list. */
+class FilePresetStore(private val file: File) : ListPresetStore() {
+    override fun read(): List<Preset> = try {
+        if (!file.exists()) {
+            emptyList()
+        } else {
+            val arr = JSONObject(file.readText()).getJSONArray("presets")
+            (0 until arr.length()).mapNotNull { i -> runCatching { parse(arr.getJSONObject(i)) }.getOrNull() }
+                .filter { it.name.isNotBlank() && it.isValid() }
+        }
+    } catch (e: Exception) {
+        emptyList()
+    }
+
+    override fun write(list: List<Preset>) {
+        val arr = JSONArray()
+        list.forEach { arr.put(encode(it)) }
+        val text = JSONObject().put("version", 1).put("presets", arr).toString()
+        val tmp = File(file.parentFile, file.name + ".tmp")
+        tmp.writeText(text)
+        if (!tmp.renameTo(file)) {
+            file.writeText(text)
+            tmp.delete()
+        }
+    }
+
+    private fun encode(p: Preset) = JSONObject()
+        .put("name", p.name)
+        .put("bpm", p.bpm)
+        .put("beats", p.beats)
+        .put("pattern", JSONArray(p.pattern))
+        .put("feedback", p.feedback)
+        .put("primaryTone", p.primaryTone)
+        .put("secondaryTone", p.secondaryTone)
+        .put("vibration", p.vibration)
+        .put("step", p.step)
+
+    private fun parse(o: JSONObject): Preset {
+        val arr = o.getJSONArray("pattern")
+        return Preset(
+            name = o.getString("name"),
+            bpm = o.getInt("bpm"),
+            beats = o.getInt("beats"),
+            pattern = List(arr.length()) { arr.getInt(it) },
+            feedback = o.getInt("feedback"),
+            primaryTone = o.getInt("primaryTone"),
+            secondaryTone = o.getInt("secondaryTone"),
+            vibration = o.getInt("vibration"),
+            step = o.getInt("step"),
+        )
+    }
+}

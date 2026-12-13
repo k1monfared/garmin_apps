@@ -17,3 +17,21 @@
         - Plain Android theme parent with Compose Material 3 drawing everything, dynamic color on Android 12 and later #decision
         - Garmin Connect IQ Mobile SDK 2.4.0 from Maven Central (com.garmin.connectiq:ciq-companion-app-sdk), the newest published
         - local.properties (sdk path) and build folders are gitignored
+    - Preset
+        - A preset is plain data (bpm, beats, pattern, feedback, two tones, vibration, tempo step) with one validity rule, mirrored in Kotlin (Preset.kt) and Monkey C (Preset.mc) #decision
+            - Why: the watch is the final judge, it must reject bad data on its own, and the phone refuses to save or send anything the watch would reject
+            - Limits equal metronome/resources/jsonData/config.json, a test pins the defaults
+        - The name is phone only and never sent #decision
+            - Why: the watch has no preset list, so it has nowhere to show one. Change: add a field to the wire form and bump the version
+        - Wire form is a flat dictionary, values are Int or a list of Int, key m is the message code, version is 1 #decision
+            - Why: Connect IQ messages carry simple types, flat is the easiest to validate on both sides
+        - Editing helpers clamp, they never throw, so the editor can never hold an invalid preset #decision
+        - A new beat is secondary, the same rule the watch uses when the beat count grows
+    - Storage
+        - Presets are one JSON file in the app private folder (filesDir/presets.json), read with org.json #decision #changeable
+            - Why: a few dozen small items do not justify Room or DataStore, no new dependency, easy to export later
+        - Writes go to a temp file first and are then renamed #decision
+            - Why: a crash cannot leave a half written list
+        - Names are trimmed and unique, saving with an existing name replaces it in place, rename refuses a taken name, a corrupt file or an invalid entry is skipped and never crashes the app #decision
+        - The editor draft is not saved, a fresh launch starts at the default preset #decision #changeable
+            - Why: the plan said so and it keeps one source of truth, saved presets
