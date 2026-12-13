@@ -120,3 +120,9 @@ fun Preset.toWire(): Map<String, Any> = mapOf(
 
 fun startMessage(): Map<String, Any> = mapOf("m" to Msg.START)
 fun stopMessage(): Map<String, Any> = mapOf("m" to Msg.STOP)
+
+/**
+ * A descriptive default name: beats, tempo, then one digit per beat (2 accent, 1 normal, 0 silent),
+ * for example 7b_355bpm_2111111.
+ */
+fun Preset.defaultName(): String = "${beats}b_${bpm}bpm_${pattern.joinToString("")}"

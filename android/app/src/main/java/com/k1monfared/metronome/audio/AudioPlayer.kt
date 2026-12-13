@@ -126,22 +126,33 @@ class AudioPlayer(context: Context) : Player {
         }
     }
 
-    /** The normal beat buzzes at half the strength of the accent, as on the watch. */
+    /**
+     * The normal beat buzzes at two thirds of the accent strength. Pulses are long enough for a phone motor to
+     * spin up, and are tagged as alarm vibration: untagged ones are dropped on many phones when the ringer is
+     * silent or touch feedback is off, which is why the first version felt dead.
+     */
     private fun buzz(accent: Boolean, percent: Int) {
         val v = vibrator ?: return
-        val amp = (255 * percent / 100 / (if (accent) 1 else 2)).coerceIn(1, 255)
-        val ms = if (accent) 60L else 35L
+        if (!v.hasVibrator()) return
+        val amp = (255 * percent / 100 * (if (accent) 3 else 2) / 3).coerceIn(MIN_AMPLITUDE, 255)
+        val ms = if (accent) 80L else 50L
         val effect = if (v.hasAmplitudeControl()) {
             VibrationEffect.createOneShot(ms, amp)
         } else {
             VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE)
         }
-        v.vibrate(effect)
+        @Suppress("DEPRECATION")
+        v.vibrate(
+            effect,
+            AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),
+        )
     }
 
     private companion object {
         const val SAMPLE_RATE = 44100
         const val CHUNK_FRAMES = 512
+        const val MIN_AMPLITUDE = 90
         const val MAX_PLAY_MS = 6L * 60 * 60 * 1000
     }
 }

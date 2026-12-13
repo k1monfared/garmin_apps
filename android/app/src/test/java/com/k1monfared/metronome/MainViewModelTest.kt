@@ -73,11 +73,21 @@ class MainViewModelTest {
 
     // Presets
 
-    @Test fun saveBlankNameRefused() {
+    @Test fun saveBlankNameUsesTheDescriptiveDefault() {
         val v = vm()
+        v.setBeats(7); v.setBpm(355)
         v.saveCurrent("  ")
-        assertTrue(v.presets.value.isEmpty())
-        assertNotNull(v.message.value)
+        assertEquals(listOf("7b_355bpm_2111111"), v.presets.value.map { it.name })
+    }
+
+    @Test fun suggestedNameDescribesBeatsTempoAndPattern() {
+        val v = vm()
+        v.setBeats(7); v.setBpm(355)
+        for (i in listOf(1, 2, 4)) { v.cycleBeat(i); v.cycleBeat(i) }
+        v.cycleBeat(0)
+        val p = v.current.value
+        assertEquals("${p.beats}b_355bpm_${p.pattern.joinToString("")}", v.suggestedName())
+        assertEquals("1b_120bpm_2", Preset.default().copy(bpm = 120, beats = 1, pattern = listOf(2)).defaultName())
     }
 
     @Test fun saveThenListedAndLoadable() {

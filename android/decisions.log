@@ -139,3 +139,10 @@
         - The Garmin status line moved from the top of every screen to the Watch tab, because it is noise for someone using only the phone
     - Presets #decision
         - A preset now stores the phone sound and the watch sound separately, the file format is version 2 and files from version 1 still load #decision
+    - Phone vibration fix #decision
+        - Phone vibration was weak or dropped on a real phone: pulses were short (60 and 35 ms), untagged, and quiet at low amplitude
+        - Now 80 ms accent and 50 ms normal, minimum amplitude 90 of 255, tagged as alarm vibration so silent ringer or touch feedback settings do not drop them. Change: buzz in audio/AudioPlayer.kt
+        - Not confirmed on the user's phone yet, the emulator has no vibration motor
+    - Default preset name #decision
+        - Saving with a blank name uses a default, and the save dialog starts with it: beats, tempo, then one digit per beat, 2 accent, 1 normal, 0 silent, for example 7b_355bpm_2111111. Change: Preset.defaultName
+        - The user's example showed digits like 322 for played beats only. I used one digit per beat with the same 0, 1, 2 codes the pattern already has, so the name is unambiguous and reversible. Easy to change if another code is wanted

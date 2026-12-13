@@ -86,14 +86,15 @@ class MainViewModel(
         _presets.value = store.loadAll()
     }
 
+    /** The name offered in the save dialog. */
+    fun suggestedName(): String = _current.value.defaultName()
+
+    /** A blank name falls back to the descriptive default, so saving never fails for lack of one. */
     fun saveCurrent(name: String) {
-        if (name.isBlank()) {
-            say("Give the preset a name first.")
-            return
-        }
-        if (store.save(_current.value.copy(name = name))) {
+        val use = name.ifBlank { suggestedName() }
+        if (store.save(_current.value.copy(name = use))) {
             refresh()
-            say("Saved ${name.trim()}.")
+            say("Saved ${use.trim()}.")
         } else {
             say("The preset could not be saved.")
         }

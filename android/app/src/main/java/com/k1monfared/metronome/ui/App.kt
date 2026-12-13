@@ -102,7 +102,7 @@ fun App(vm: MainViewModel) {
     }
 
     when (val d = dialog) {
-        Dialog.Save -> NameDialog("Save preset", "", "Save", { dialog = null }) { vm.saveCurrent(it); dialog = null }
+        Dialog.Save -> NameDialog("Save preset", vm.suggestedName(), "Save", { dialog = null }) { vm.saveCurrent(it); dialog = null }
         Dialog.Start -> StartDialog(
             link = link,
             devices = devices,
