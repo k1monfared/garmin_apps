@@ -70,3 +70,20 @@
             - Why: targetSdk 36 forces edge to edge, found by looking at the first emulator screenshot where the bars overlapped the content
         - The slider uses the older Slider overload, kept with a suppress, because the view model owns the value and the state based overload makes two owners #changeable
         - Checked on an Android 15 emulator (1080 by 2400): light and dark, font scale 1.6, saving, listing, the status line and the send refusal when Garmin Connect is missing. Not checked: a real phone, a real Garmin Connect
+    - Watch side (in metronome/, driven by this app) #decision
+        - The watch validates every field itself in source/Preset.mc and ignores the whole message if anything is wrong, the limits come from config.json so they exist once
+        - Metronome.applyPreset copies the pattern (so the message array is not shared), resets the beat to the start of the bar, saves, and when running restarts the timer from the last tick so the beat does not jump. The button focus is reset so it cannot point past the last dot
+        - Message code 1 preset, 2 start, 3 stop, 4 state, unknown codes and non dictionaries are ignored without a reply
+        - Start and stop from the phone call the engine directly, so one state message goes back, not two
+        - The watch reports its state when the user toggles it (button, touch or phone), not in start() and stop() #decision
+            - Why: the app calls stop() while it shuts down and a transmit at that moment hung the Connect IQ simulator. A hang in the simulator is a known class of bug for transmit on Linux (Garmin bug reports CIQQA-4579 and CIQQA-4735), not proven to affect a real watch
+            - Cost: when the watch app is closed on the watch the phone keeps showing the last state until the next message. Change: call Phone.sendState from MetronomeApp.onStop once it is shown to be safe on a real watch
+        - Tests never transmit: when the engine has a test sink, sendState does nothing (Phone.outbox collects messages for the phone tests) #decision
+        - The Communications permission is in the manifest for all 134 watches, every build still compiles and passes the unit tests
+        - The five fenix 8 files in docs/downloads were replaced by the new builds, because the phone link needs the new build and the old files could not receive presets #decision #changeable
+            - The earlier files are in git history (commit before this one), they were the ones tested on the real fenix 8 Solar 51mm. The page says only the touch controls were tested there
+            - Change: git checkout the old files and put the new ones in the release as extra assets
+    - Not done, and why
+        - No end to end run with the Connect IQ simulator: the simulator needs a menu click to start the ADB connection and this machine has no tool to click in it, and the Linux simulator is reported to crash when the watch transmits over ADB
+        - No real phone or watch run. The steps for that are in README.md under Try it on your watch
+        - No launcher icon, no Play Store build, no iOS, no automatic send on edit, no preset list on the watch

@@ -17,8 +17,9 @@ android {
 
     buildTypes {
         debug {
-            // Debug builds can talk to the Connect IQ simulator through ADB (see android/README.md).
-            buildConfigField("boolean", "TETHERED", "false")
+            // ./gradlew assembleDebug -Ptethered=true talks to the Connect IQ simulator over ADB
+            // instead of Garmin Connect Mobile (see android/README.md). Off by default.
+            buildConfigField("boolean", "TETHERED", (findProperty("tethered") == "true").toString())
         }
         release {
             buildConfigField("boolean", "TETHERED", "false")
