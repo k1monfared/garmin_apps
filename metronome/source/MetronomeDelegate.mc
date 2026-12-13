@@ -33,6 +33,19 @@ class MetronomeDelegate extends WatchUi.BehaviorDelegate {
     function onKey(evt as KeyEvent) as Boolean {
         var m = getApp().metronome;
         var key = evt.getKey();
+        if (!System.getDeviceSettings().isTouchScreen) {
+            // Without a touch screen every item takes the focus, see Nav.
+            if (key == WatchUi.KEY_ENTER) {
+                if (m.nav.select() == :settings) { onMenu(); }
+            } else if (key == WatchUi.KEY_UP) {
+                m.nav.up();
+            } else if (key == WatchUi.KEY_DOWN) {
+                m.nav.down();
+            } else {
+                return false;
+            }
+            return true;
+        }
         if (key == WatchUi.KEY_ENTER) {
             stopCoast();
             m.toggle();
@@ -45,6 +58,11 @@ class MetronomeDelegate extends WatchUi.BehaviorDelegate {
             return true;
         }
         return false;
+    }
+
+    // Without a touch screen BACK steps out of the item being adjusted, else exits the app.
+    function onBack() as Boolean {
+        return !System.getDeviceSettings().isTouchScreen && getApp().metronome.nav.back();
     }
 
     // A tap changes the number or dot under the finger, anywhere else starts or stops.

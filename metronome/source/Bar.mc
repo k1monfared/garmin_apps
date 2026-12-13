@@ -99,6 +99,11 @@ module Bar {
         return bpm < min ? min : (bpm > max ? max : bpm);
     }
 
+    // Move an index by delta around a ring of count items, either direction.
+    function wrapIndex(index as Number, delta as Number, count as Number) as Number {
+        return ((index + delta) % count + count) % count;
+    }
+
     // Step up by one and wrap from max back to min.
     function nextInRange(value as Number, min as Number, max as Number) as Number {
         return value >= max ? min : value + 1;
@@ -221,4 +226,10 @@ function testSavedToneIndexFromAnOlderListFallsBack(logger as Logger) as Boolean
     return Bar.safeToneIndex(3, 0) == 3 && Bar.safeToneIndex(4, 0) == 0
         && Bar.safeToneIndex(8, 3) == 3 && Bar.safeToneIndex(-1, 3) == 3
         && Bar.safeToneIndex("x", 3) == 3 && Bar.safeToneIndex(null, 0) == 0;
+}
+
+(:test)
+function testWrapIndexBothWays(logger as Logger) as Boolean {
+    return Bar.wrapIndex(0, -1, 4) == 3 && Bar.wrapIndex(3, 1, 4) == 0
+        && Bar.wrapIndex(2, 1, 4) == 3 && Bar.wrapIndex(0, 1, 1) == 0;
 }

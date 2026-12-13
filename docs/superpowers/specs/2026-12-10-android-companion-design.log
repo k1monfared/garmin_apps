@@ -1,0 +1,119 @@
+- Android companion for the metronome: design #design
+    - Status: draft, awaiting approval
+    - Date: 2026-12-10
+
+- Intent and why
+    - The watch metronome is done and works standalone
+    - The user wants a phone app to manage presets and send them to the watch
+    - Main use case: build and keep presets on the phone, send one to the watch, play it on the watch
+    - The watch does all the ticking. The phone never makes sound or vibration
+
+- Goals
+    - Android app with a phone oriented interface, not a copy of the watch face
+    - Set every metronome setting the watch has: tempo, beats per bar, per beat state, feedback, tones, vibration strength, tempo step
+    - Save, load, rename and delete named presets on the phone
+    - Send the current setup or a saved preset to the watch
+    - Start and stop the watch metronome from the phone
+    - The watch can still start and stop itself, and tells the phone its running state
+    - The watch app keeps working fully with no phone
+
+- Non goals
+    - No sound or vibration from the phone
+    - No preset storage or preset picker on the watch
+    - No edits made on the watch flowing back to the phone
+    - No sync of preset lists, no conflict handling
+    - No Connect IQ Store or Google Play release in this version
+    - No iOS
+
+- Anti goals
+    - A phone screen that is a scaled up copy of the watch face
+    - Any change to the watch beat engine or to the watch screens
+    - The watch depending on the phone to work
+
+- Constraints
+    - A Connect IQ app only receives messages while it is running on the watch
+    - Messages go through Garmin Connect Mobile over Bluetooth, which must be installed and paired
+    - Message size is small, so a preset must stay a few hundred bytes
+    - Latency is variable, so start and stop are commands, not clock synced beats
+    - Remote launch of the watch app from the phone is unverified on the fenix 8 #risk
+    - The Connect IQ Mobile SDK for Android is not downloaded yet
+    - Environment has Java 21, adb, Android SDK platforms 35 and 36 and an emulator. No Gradle on the PATH
+
+- Approaches considered
+    - A. Phone pushes #chosen
+        - The phone sends a preset or a command, launching the watch app first if needed
+        - Smallest watch change, matches the use case
+    - B. Watch pulls
+        - Watch asks the phone for the list and shows a picker
+        - Rejected: needs a new watch screen and makes the watch depend on the phone
+    - C. Full two way sync
+        - Both devices hold the list and sync edits
+        - Rejected: conflicts, storage limits and much more code for a use case that is phone to watch
+    - The user chose A
+
+- The preset abstraction
+    - A preset is plain data, independent of any screen, on both sides
+    - Fields
+        - version: integer, starts at 1
+        - name: text, phone only, not sent to the watch
+        - bpm: integer, 2 to 500
+        - beats: integer, 1 to 16
+        - pattern: list of integers, one per beat, 0 off, 1 secondary, 2 primary, length equals beats
+        - feedback: 0 beep, 1 vibrate, 2 both
+        - primaryTone and secondaryTone: index into the watch tone list
+        - vibration: 25, 50, 75 or 100
+        - step: 1, 2, 5, 10 or 20
+    - The ranges and defaults come from the watch file resources/jsonData/config.json, so the phone mirrors that file rather than inventing values
+    - The wire form is a flat dictionary of numbers and one list, with no name
+    - The phone validates a preset before sending and the watch validates before applying
+    - The watch rejects an unknown version or a bad value and keeps its current settings
+    - On the watch, applying a preset sets the same fields the settings and beat screens set today, and saves them, through one new function
+    - The preset is the unit that is saved, loaded, edited and sent. Screens only edit it
+
+- Messages between phone and watch
+    - Phone to watch
+        - preset: a preset in wire form
+        - start
+        - stop
+    - Watch to phone
+        - state: running or stopped, plus the current bpm and beats, sent on change and on request
+    - Applying a preset while the watch is running keeps it running with the new settings
+    - The phone shows delivered, failed or watch not reachable for each send
+
+- Phone app
+    - Platform: Android, Kotlin, Jetpack Compose, my call
+    - Location: android/ folder in this repo, my call
+    - Build: Gradle wrapper in the project, my call
+    - Screens
+        - Editor: the current preset, laid out for a phone, with big touch targets
+        - Presets: list of saved presets with load, rename, delete and send
+        - Connection: shows whether the watch is found and the app is running
+    - Phone oriented means vertical layout, sliders and steppers for tempo and beats, a tap tempo option is not included unless the user asks
+    - Exact layout is still to be agreed with the user before the plan #open
+    - Presets are stored on the phone in app storage as a list of preset records
+    - Connection uses the Connect IQ Mobile SDK: find the known device, find the watch app by its UUID, send, listen
+
+- Watch changes
+    - Add a message receiver registered at startup
+    - Add the apply preset function and start and stop handlers using the existing start and stop
+    - Send state messages when the running state changes
+    - Add a phone messaging permission to manifest.xml
+    - No change to screens, drawing or the beat engine
+    - Keep the app UUID, so the existing install is the same app
+
+- Testing
+    - Unit tests on the phone for preset validation and the wire form
+    - Unit tests on the watch for apply preset, including bad input rejected
+    - Connect IQ simulator with the Android emulator in tethered mode for message flow
+    - Final check on the real fenix 8 Solar 51mm, including remote launch
+
+- Left to the builder
+    - Visual design of the phone screens within the agreed layout
+    - Gradle and library versions
+    - Exact message encoding, within the size limit
+    - Error messages and wording
+
+- Open
+    - [] Phone layout agreed with the user
+    - [] Remote launch behaviour on the real watch
+    - [] Where the Mobile SDK file comes from and its licence terms

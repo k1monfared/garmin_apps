@@ -1,10 +1,10 @@
-**Status**: 🟡 MVP | **Mode**: 🤖 Claude Code | **Updated**: 2026-12-10
+**Status**: 🟡 MVP | **Mode**: 🤖 Claude Code | **Updated**: 2026-12-13
 
-# Metronome for Garmin fenix 8
+# Metronome for Garmin watches
 
 **Project page, usage guide and downloads: <https://k1monfared.com/garmin_apps/>**
 
-A musical metronome for the Garmin fenix 8 family. Set a tempo and the number of beats in the bar, choose how each beat sounds, and the watch ticks with a beep, a vibration, or both.
+A musical metronome for 134 Garmin watches, touch and button models. Set a tempo and the number of beats in the bar, choose how each beat sounds, and the watch ticks with a beep, a vibration, or both.
 
 <p align="center">
   <img src="../docs/images/screen-dots.png" width="230" alt="Eight beats with one off" />
@@ -19,7 +19,7 @@ The quickest way is the project page, which has a download for each model and st
 
 In short: download the `.prg` for your watch, connect it to a computer over USB, and copy the file into `GARMIN/Apps/` on the watch. The app is sideloaded and is not in the Connect IQ Store.
 
-Prebuilt files are in [`../docs/downloads/`](../docs/downloads/), one per model: fenix 8 43mm, 47mm, Pro 47mm, Solar 47mm and Solar 51mm.
+Every model needs its own file. The project page lists them in folds by Garmin series, then model. The five fenix 8 files are in [`../docs/downloads/`](../docs/downloads/) and the rest are attached to the GitHub release `metronome-v1`. [`../docs/models.json`](../docs/models.json) is the list the page is generated from, and `../docs/build_downloads.py` regenerates the folds.
 
 ## What it does
 
@@ -32,6 +32,10 @@ Prebuilt files are in [`../docs/downloads/`](../docs/downloads/), one per model:
 
 ## Controls
 
+One build covers both kinds of watch. It checks at runtime whether the watch has a touch screen.
+
+### Touch watches
+
 | Action | Result |
 |--------|--------|
 | Tap anywhere else, or press START | Start and stop |
@@ -41,6 +45,10 @@ Prebuilt files are in [`../docs/downloads/`](../docs/downloads/), one per model:
 | UP and DOWN buttons | Tempo by the step setting |
 | Tap the menu icon, or hold UP, or press the menu button | Open Settings |
 | BACK | Exit the app, which stops the beat |
+
+### Watches without a touch screen
+
+UP and DOWN move a focus box between the items on screen: beats, tempo, settings icon, the dots, and a Start label at the bottom. START enters the focused item, and then UP and DOWN change it. Inside the dots, each dot is focusable and START cycles it. BACK steps out one level. While the metronome runs, UP and DOWN only change the tempo (UP faster) and START stops it.
 
 ## Settings
 
@@ -64,7 +72,7 @@ Tap an item to step through its values.
 
 ## Tested on
 
-Tested on a fenix 8 Solar 51mm (280 by 280 touch screen). The other four models build and run in the simulator, but have not been tried on a real watch. Sound and vibration timing has been checked by ear on one watch only.
+Tested on a real fenix 8 Solar 51mm (280 by 280 touch screen), with the earlier touch only build. All 134 models build and pass the 67 unit tests in the Garmin simulator. The button controls have not been seen on a real watch, and the button screens have not been checked by eye. Sound and vibration timing has been checked by ear on one watch only. The original Instinct and Instinct Solar are not in the Connect IQ SDK, so they are not supported.
 
 ## Build from source
 

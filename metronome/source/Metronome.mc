@@ -23,6 +23,8 @@ class Metronome {
     var secondaryTone;
     var running = false;
     var beat = -1;
+    // Button only watches: which item has the focus and what the buttons do to it.
+    var nav;
     // Test seam: when set, ticks go here instead of the speaker and motor.
     var sink = null;
     private var _timer;
@@ -40,6 +42,7 @@ class Metronome {
         var stored = Application.Storage.getValue(Bar.storageKey(numerator));
         pattern = Bar.isValid(stored, numerator) ? stored : Bar.defaultPattern(numerator);
         _timer = new Timer.Timer();
+        nav = new Nav(self);
     }
 
     // Read one section of config.json, e.g. section("bpm")["min"].
@@ -271,3 +274,4 @@ function testBeepDefaultsAreBeepAndInterval(logger as Logger) as Boolean {
     return m.section("primaryTone")["default"] == 0 && m.section("secondaryTone")["default"] == 3
         && Bar.toneAt(0) == Attention.TONE_LOUD_BEEP && Bar.toneAt(3) == Attention.TONE_INTERVAL_ALERT;
 }
+

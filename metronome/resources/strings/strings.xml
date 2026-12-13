@@ -5,6 +5,8 @@
     <string id="Beats">beats</string>
     <string id="Running">Running</string>
     <string id="Stopped">Press START</string>
+    <string id="Start">Start</string>
+    <string id="Stop">Stop</string>
     <string id="MenuFeedback">Feedback</string>
     <string id="MenuStep">Tempo step</string>
     <string id="MenuPrimary">Primary beep</string>
