@@ -154,3 +154,9 @@
         - The Watch tab shows the same tempo and beats as the Metronome tab (one shared preset) plus the watch sound and button step, so every setting the watch receives is there. Its own Send button was removed, the bottom bar one is enough
         - Save in the bottom bar is a drawn disk icon, with a Save preset description for screen readers
         - The hint under Start never disappears, only its words change, so the buttons do not move
+    - Sound names and more phone sounds #decision
+        - Phone and watch now have separate sound lists, because the watch only has four built in Garmin tones and the phone synthesises its own
+        - Watch names: Loud beep, Start signal, Stop signal, Interval alert (were Beep, Start, Stop, Interval). These are the phone app labels only, the watch app still shows its old names. I have not heard the watch tones, the names follow the Garmin constants they map to. The wire numbers are unchanged
+        - Phone sounds, ten: Beep, High beep, Low beep, Mid beep (the old four, same numbers so saved presets sound the same), plus Woodblock, Tick, Clave, Cowbell, Hi-hat, Rim click. All synthesised in audio/ClickSynth.kt from sine partials and a little noise, no sound files. Not auditioned by ear yet, tweak the SPECS table if one sounds wrong
+        - Picking a phone sound plays it once, as an accent for the accent picker and as a normal beat for the normal picker
+        - The watch cannot be previewed from the phone: its tones live in the watch firmware and the phone cannot get them. The only way is a new message asking the watch to play tone N, which needs a watch app change and a rebuild of all 134 models. Not done, ask if wanted

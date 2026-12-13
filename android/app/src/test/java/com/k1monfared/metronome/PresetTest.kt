@@ -41,12 +41,17 @@ class PresetTest {
         for (bad in listOf(
             { s: Sound -> s.copy(vibration = 60) },
             { s: Sound -> s.copy(feedback = 3) },
-            { s: Sound -> s.copy(primaryTone = 4) },
+            { s: Sound -> s.copy(primaryTone = 10) },
             { s: Sound -> s.copy(secondaryTone = -1) },
         )) {
             assertFalse(base.copy(watch = bad(base.watch)).isValid())
             assertFalse(base.copy(phone = bad(base.phone)).isValid())
         }
+    }
+
+    @Test fun phoneOffersMoreTonesThanTheWatch() {
+        assertTrue(base.copy(phone = base.phone.copy(primaryTone = 9)).isValid())
+        assertFalse(base.copy(watch = base.watch.copy(primaryTone = 4)).isValid())
     }
 
     @Test fun withBeatsKeepsExistingAndFillsSecondary() {

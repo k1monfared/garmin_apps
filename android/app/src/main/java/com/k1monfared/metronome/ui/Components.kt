@@ -88,8 +88,12 @@ fun Dropdown(label: String, options: List<String>, selected: Int, onSelect: (Int
 fun SoundSettings(vm: MainViewModel, side: Side, sound: Sound) {
     Choice(Limits.FEEDBACKS, sound.feedback) { vm.setFeedback(side, it) }
     if (sound.beeps) {
-        Dropdown("Accent beep", Limits.TONES, sound.primaryTone) { vm.setPrimaryTone(side, it) }
-        Dropdown("Normal beep", Limits.TONES, sound.secondaryTone) { vm.setSecondaryTone(side, it) }
+        val names = if (side == Side.PHONE) Limits.PHONE_TONES else Limits.WATCH_TONES
+        Dropdown("Accent sound", names, sound.primaryTone) { vm.setPrimaryTone(side, it) }
+        Dropdown("Normal sound", names, sound.secondaryTone) { vm.setSecondaryTone(side, it) }
+        if (side == Side.WATCH) {
+            Text("These are the watch's own sounds, they cannot be played on the phone.", style = MaterialTheme.typography.bodySmall)
+        }
     }
     if (sound.vibrates) {
         Text("Vibration strength", style = MaterialTheme.typography.labelLarge)

@@ -41,8 +41,9 @@ class MainViewModelTest {
     @Test fun badOptionValuesAreIgnored() {
         val v = vm()
         for (side in Side.values()) {
-            v.setFeedback(side, 7); v.setVibration(side, 60); v.setPrimaryTone(side, 9); v.setSecondaryTone(side, -1)
+            v.setFeedback(side, 7); v.setVibration(side, 60); v.setPrimaryTone(side, 99); v.setSecondaryTone(side, -1)
         }
+        v.setPrimaryTone(Side.WATCH, 4)
         v.setStep(3)
         assertEquals(Preset.default(), v.current.value)
     }
@@ -51,9 +52,20 @@ class MainViewModelTest {
         val v = vm()
         v.setFeedback(Side.WATCH, 1); v.setVibration(Side.WATCH, 50)
         v.setPrimaryTone(Side.PHONE, 2); v.setSecondaryTone(Side.PHONE, 1)
+        assertEquals(listOf(2 to true, 1 to false), player.previews)
         val c = v.current.value
         assertEquals(Sound(1, 0, 3, 50), c.watch)
         assertEquals(Sound(0, 2, 1, 100), c.phone)
+    }
+
+    @Test fun phoneHasMoreSoundsThanTheWatchAndWatchChoicesAreNotPreviewed() {
+        val v = vm()
+        v.setPrimaryTone(Side.PHONE, 9)
+        assertEquals(9, v.current.value.phone.primaryTone)
+        v.setPrimaryTone(Side.WATCH, 3)
+        assertEquals(listOf(9 to true), player.previews)
+        v.setPrimaryTone(Side.WATCH, 4)
+        assertEquals(3, v.current.value.watch.primaryTone)
     }
 
     @Test fun cycleBeatChangesThePattern() {

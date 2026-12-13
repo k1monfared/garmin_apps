@@ -16,6 +16,9 @@ interface Player {
 
     fun stop()
 
+    /** Plays one click of a phone tone, as an accent or a normal beat, so a choice can be heard. */
+    fun previewTone(tone: Int, accent: Boolean)
+
     /** Buzzes once and returns a sentence about what the phone reported, for finding out why nothing is felt. */
     fun testVibration(strength: Int): String
 }

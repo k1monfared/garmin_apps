@@ -8,7 +8,17 @@ object Limits {
     const val BEATS_MAX = 16
     val STEPS = listOf(1, 2, 5, 10, 20)
     val VIBRATIONS = listOf(25, 50, 75, 100)
-    val TONES = listOf("Beep", "Start", "Stop", "Interval")
+    /**
+     * The watch plays four built in Garmin tones, chosen by number on the wire, in this order. The names
+     * describe what each is for, the sounds themselves are fixed in the watch firmware.
+     */
+    val WATCH_TONES = listOf("Loud beep", "Start signal", "Stop signal", "Interval alert")
+
+    /** The phone plays its own synthesised sounds. The first four keep the numbers the old four names had. */
+    val PHONE_TONES = listOf(
+        "Beep", "High beep", "Low beep", "Mid beep",
+        "Woodblock", "Tick", "Clave", "Cowbell", "Hi-hat", "Rim click",
+    )
     val FEEDBACKS = listOf("Beep", "Vibrate", "Both")
 
     const val BEAT_OFF = 0
@@ -27,10 +37,11 @@ data class Sound(
     val beeps: Boolean get() = feedback != 1
     val vibrates: Boolean get() = feedback != 0
 
-    fun isValid(): Boolean =
+    /** [toneCount] is how many tones the device offers, see [Limits.PHONE_TONES] and [Limits.WATCH_TONES]. */
+    fun isValid(toneCount: Int): Boolean =
         feedback in Limits.FEEDBACKS.indices &&
-            primaryTone in Limits.TONES.indices &&
-            secondaryTone in Limits.TONES.indices &&
+            primaryTone in 0 until toneCount &&
+            secondaryTone in 0 until toneCount &&
             vibration in Limits.VIBRATIONS
 
     companion object {
@@ -73,8 +84,8 @@ fun Preset.isValid(): Boolean =
         beats in Limits.BEATS_MIN..Limits.BEATS_MAX &&
         pattern.size == beats &&
         pattern.all { it in 0..2 } &&
-        phone.isValid() &&
-        watch.isValid() &&
+        phone.isValid(Limits.PHONE_TONES.size) &&
+        watch.isValid(Limits.WATCH_TONES.size) &&
         step in Limits.STEPS
 
 /** Keeps the beats that still exist, new beats are secondary, the count is clamped to the limits. */

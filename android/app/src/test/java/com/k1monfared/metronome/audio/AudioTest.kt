@@ -65,9 +65,9 @@ class AudioTest {
     }
 
     @Test fun clicksAreShortLoudEnoughAndNeverClip() {
-        for (tone in 0..3) for (accent in listOf(true, false)) {
+        for (tone in 0 until ClickSynth.TONE_COUNT) for (accent in listOf(true, false)) {
             val c = ClickSynth.click(tone, accent, sr)
-            assertEquals(ClickSynth.lengthFrames(sr), c.size)
+            assertEquals(ClickSynth.lengthFrames(tone, sr), c.size)
             val peak = c.maxOf { abs(it.toInt()) }
             assertTrue("peak $peak", peak in 1000..32767)
         }
@@ -112,5 +112,15 @@ class AudioTest {
         val out = ShortArray(32) { 9 }
         ClickRenderer().render(out, emptyList())
         assertTrue(out.all { it.toInt() == 0 })
+    }
+
+    @Test fun everyPhoneToneNameHasASound() {
+        assertEquals(com.k1monfared.metronome.Limits.PHONE_TONES.size, ClickSynth.TONE_COUNT)
+    }
+
+    @Test fun clicksAreRepeatable() {
+        for (tone in 0 until ClickSynth.TONE_COUNT) {
+            assertTrue(ClickSynth.click(tone, true, sr).contentEquals(ClickSynth.click(tone, true, sr)))
+        }
     }
 }

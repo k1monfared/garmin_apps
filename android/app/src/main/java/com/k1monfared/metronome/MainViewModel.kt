@@ -76,8 +76,20 @@ class MainViewModel(
     fun setStep(v: Int) = edit { if (v in Limits.STEPS) it.copy(step = v) else it }
 
     fun setFeedback(side: Side, v: Int) = editSound(side) { if (v in Limits.FEEDBACKS.indices) it.copy(feedback = v) else it }
-    fun setPrimaryTone(side: Side, v: Int) = editSound(side) { if (v in Limits.TONES.indices) it.copy(primaryTone = v) else it }
-    fun setSecondaryTone(side: Side, v: Int) = editSound(side) { if (v in Limits.TONES.indices) it.copy(secondaryTone = v) else it }
+    private fun toneCount(side: Side) = if (side == Side.PHONE) Limits.PHONE_TONES.size else Limits.WATCH_TONES.size
+
+    /** Picking a phone sound plays it once. The watch sounds are built into the watch and cannot be played here. */
+    fun setPrimaryTone(side: Side, v: Int) {
+        if (v !in 0 until toneCount(side)) return
+        editSound(side) { it.copy(primaryTone = v) }
+        if (side == Side.PHONE) player.previewTone(v, true)
+    }
+
+    fun setSecondaryTone(side: Side, v: Int) {
+        if (v !in 0 until toneCount(side)) return
+        editSound(side) { it.copy(secondaryTone = v) }
+        if (side == Side.PHONE) player.previewTone(v, false)
+    }
     fun setVibration(side: Side, v: Int) = editSound(side) { if (v in Limits.VIBRATIONS) it.copy(vibration = v) else it }
 
     fun testVibration() = say(player.testVibration(_current.value.phone.vibration))

@@ -14,6 +14,8 @@ class FakePlayer : Player {
     val updates = mutableListOf<Preset>()
     var stops = 0
     var tests = 0
+    val previews = mutableListOf<Pair<Int, Boolean>>()
+    override fun previewTone(tone: Int, accent: Boolean) { previews.add(tone to accent) }
     override fun testVibration(strength: Int): String { tests++; return "Vibrated." }
 
     override fun start(preset: Preset) { started.add(preset); _playing.value = true }

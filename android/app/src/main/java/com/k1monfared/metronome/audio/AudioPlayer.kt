@@ -101,7 +101,7 @@ class AudioPlayer(context: Context) : Player {
         val clock = BeatClock(sr)
         val renderer = ClickRenderer()
         // The four tones, each as an accent and as a normal beat, built once.
-        val clicks = Array(2) { kind -> Array(ClickSynth.TONE_HZ.size) { tone -> ClickSynth.click(tone, kind == 0, sr) } }
+        val clicks = Array(2) { kind -> Array(ClickSynth.TONE_COUNT) { tone -> ClickSynth.click(tone, kind == 0, sr) } }
         try {
             track.play()
             while (running) {
@@ -151,6 +151,30 @@ class AudioPlayer(context: Context) : Player {
             } catch (e: Exception) {
                 Log.w(TAG, "vibrate failed", e)
             }
+        }
+    }
+
+    override fun previewTone(tone: Int, accent: Boolean) {
+        val samples = ClickSynth.click(tone, accent, SAMPLE_RATE)
+        try {
+            val track = AudioTrack.Builder()
+                .setAudioAttributes(
+                    AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),
+                )
+                .setAudioFormat(
+                    AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                        .setSampleRate(SAMPLE_RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build(),
+                )
+                .setBufferSizeInBytes(samples.size * 2)
+                .setTransferMode(AudioTrack.MODE_STATIC)
+                .build()
+            track.write(samples, 0, samples.size)
+            track.play()
+            // Release once it has played, the click is under 200 ms.
+            main.postDelayed({ track.release() }, 400)
+        } catch (e: Exception) {
+            Log.w(TAG, "preview failed", e)
         }
     }
 
