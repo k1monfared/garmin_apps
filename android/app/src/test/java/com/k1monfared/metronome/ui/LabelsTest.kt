@@ -4,6 +4,7 @@ import com.k1monfared.metronome.LinkStatus
 import com.k1monfared.metronome.Preset
 import com.k1monfared.metronome.WatchState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LabelsTest {
@@ -48,5 +49,15 @@ class LabelsTest {
         assertEquals(listOf(5, 5), dotRows(10))
         assertEquals(listOf(6, 5), dotRows(11))
         assertEquals(listOf(8, 8), dotRows(16))
+    }
+
+    @Test fun vibrationAdviceNamesWhatMayBlockIt() {
+        val ok = com.k1monfared.metronome.VibrationCheck(true, true, false, true)
+        assertEquals(1, com.k1monfared.metronome.adviceFor(ok).size)
+        assertTrue(com.k1monfared.metronome.adviceFor(ok)[0].startsWith("Nothing suspicious"))
+        val all = ok.copy(hapticFeedbackOn = false, ringerSilent = true, batteryUnrestricted = false)
+        assertEquals(3, com.k1monfared.metronome.adviceFor(all).size)
+        assertTrue(com.k1monfared.metronome.adviceFor(ok.copy(hasMotor = false))[0].contains("no vibration motor"))
+        assertEquals(1, com.k1monfared.metronome.adviceFor(ok.copy(hasMotor = false, ringerSilent = true)).size)
     }
 }

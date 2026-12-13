@@ -146,8 +146,7 @@ class AudioPlayer(context: Context) : Player {
         val v = vibrator ?: return
         main.post {
             try {
-                @Suppress("DEPRECATION")
-                v.vibrate(effect(v, accent, percent), alarmAttributes)
+                vibrateWith(v, effect(v, accent, percent))
             } catch (e: Exception) {
                 Log.w(TAG, "vibrate failed", e)
             }
@@ -182,9 +181,8 @@ class AudioPlayer(context: Context) : Player {
         val v = vibrator ?: return "This phone has no vibration service."
         if (!v.hasVibrator()) return "This phone reports no vibration motor."
         return try {
-            @Suppress("DEPRECATION")
-            v.vibrate(effect(v, true, strength), alarmAttributes)
-            "Vibrated once. If you felt nothing, check Settings, Sound and vibration, vibration intensity for alarms and media."
+            vibrateWith(v, effect(v, true, strength))
+            "Vibrated once with the ${settings.vibrationMethod.label} method. Felt nothing? Open Vibration help."
         } catch (e: Exception) {
             Log.w(TAG, "test vibrate failed", e)
             "Vibration was refused: ${e.javaClass.simpleName}."
@@ -192,10 +190,18 @@ class AudioPlayer(context: Context) : Player {
     }
 
     private val main = Handler(Looper.getMainLooper())
-    private val alarmAttributes = AudioAttributes.Builder()
-        .setUsage(AudioAttributes.USAGE_ALARM)
-        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-        .build()
+    private val settings = com.k1monfared.metronome.AppSettings(app)
+
+    /** The label for a buzz, from the app's own vibration method setting. Plain sends none. */
+    private fun attributes(): AudioAttributes? = settings.vibrationMethod.usage?.let {
+        AudioAttributes.Builder().setUsage(it).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+    }
+
+    private fun vibrateWith(v: Vibrator, effect: VibrationEffect) {
+        val a = attributes()
+        @Suppress("DEPRECATION")
+        if (a != null) v.vibrate(effect, a) else v.vibrate(effect)
+    }
 
     private companion object {
         const val SAMPLE_RATE = 44100

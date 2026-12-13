@@ -2,6 +2,11 @@ package com.k1monfared.metronome.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -25,7 +30,14 @@ fun EditorScreen(vm: MainViewModel, p: Preset, activeBeat: Int, modifier: Modifi
         BeatsSection(vm, p, activeBeat)
         Section("Sound on this phone") {
             SoundSettings(vm, Side.PHONE, p.phone)
-            if (p.phone.vibrates) OutlinedButton(onClick = { vm.testVibration() }) { Text("Test vibration") }
+            if (p.phone.vibrates) {
+                var help by remember { mutableStateOf(false) }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { vm.testVibration() }) { Text("Test vibration") }
+                    OutlinedButton(onClick = { help = true }) { Text("Vibration help") }
+                }
+                if (help) VibrationHelpDialog(vm) { help = false }
+            }
         }
     }
 }

@@ -168,3 +168,9 @@
         - Vibration: web research found three known causes, see the chat. Not fixed in code, the likely cause is a phone setting (haptic feedback or alarm and media vibration intensity)
     - Watch tab no longer repeats tempo and beats #decision
         - The Metronome tab is the one place for tempo, beats and the beat pattern, the watch gets the same. The Watch tab keeps only watch things: the watches, the watch sound and the button step, with a line saying where tempo and beats are. This reverses the earlier "all watch settings on the Watch tab" repeat
+    - Vibration help #decision
+        - The Metronome tab has a Vibration help dialog next to Test vibration (shown when the phone sound vibrates)
+        - It only reads: motor present, touch feedback on, ringer silent, battery use unrestricted. It turns them into plain sentences (adviceFor in VibrationHelp.kt). It never writes a phone setting, so there is nothing to undo
+        - It opens the phone's own screens on request: Sound and vibration, Battery optimisation, and this app's settings. The user changes things there and changes them back there
+        - The one thing it saves is the app's own vibration method: Alarm (default), Media, Touch, Plain (no label). Kept in the app's private preferences. Why: phones differ in which labels they let through, so the user can try each with the test
+        - No permission is requested. The battery screen is the settings list, not the direct exemption request, which Play policy restricts
