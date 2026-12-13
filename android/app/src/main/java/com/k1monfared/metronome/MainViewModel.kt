@@ -76,19 +76,31 @@ class MainViewModel(
     fun setStep(v: Int) = edit { if (v in Limits.STEPS) it.copy(step = v) else it }
 
     fun setFeedback(side: Side, v: Int) = editSound(side) { if (v in Limits.FEEDBACKS.indices) it.copy(feedback = v) else it }
+    /** Plays a phone sound once, unless the metronome is running: then it is heard on the next beat anyway. */
+    private fun preview(tone: Int, accent: Boolean) {
+        if (!player.playing.value) player.previewTone(tone, accent)
+    }
+
+    /** Hears the current phone sound again, for when the list is closed without choosing. */
+    fun previewCurrent(side: Side, accent: Boolean) {
+        if (side != Side.PHONE) return
+        val s = _current.value.phone
+        preview(if (accent) s.primaryTone else s.secondaryTone, accent)
+    }
+
     private fun toneCount(side: Side) = if (side == Side.PHONE) Limits.PHONE_TONES.size else Limits.WATCH_TONES.size
 
     /** Picking a phone sound plays it once. The watch sounds are built into the watch and cannot be played here. */
     fun setPrimaryTone(side: Side, v: Int) {
         if (v !in 0 until toneCount(side)) return
         editSound(side) { it.copy(primaryTone = v) }
-        if (side == Side.PHONE) player.previewTone(v, true)
+        if (side == Side.PHONE) preview(v, true)
     }
 
     fun setSecondaryTone(side: Side, v: Int) {
         if (v !in 0 until toneCount(side)) return
         editSound(side) { it.copy(secondaryTone = v) }
-        if (side == Side.PHONE) player.previewTone(v, false)
+        if (side == Side.PHONE) preview(v, false)
     }
     fun setVibration(side: Side, v: Int) = editSound(side) { if (v in Limits.VIBRATIONS) it.copy(vibration = v) else it }
 

@@ -133,7 +133,15 @@ fun startMessage(): Map<String, Any> = mapOf("m" to Msg.START)
 fun stopMessage(): Map<String, Any> = mapOf("m" to Msg.STOP)
 
 /**
- * A descriptive default name: beats, tempo, then one digit per beat (2 accent, 1 normal, 0 silent),
- * for example 7b_355bpm_2111111.
+ * A descriptive default name: beats, tempo, then the number of beats between each played beat and the next,
+ * going round the bar. Beats 1, 4 and 6 of 7 give 3, 2, 2 so 7b_355bpm_322. Every beat played gives
+ * 7b_355bpm_1111111. Accent and normal both count as played. No played beat gives 0.
  */
-fun Preset.defaultName(): String = "${beats}b_${bpm}bpm_${pattern.joinToString("")}"
+fun Preset.defaultName(): String {
+    val played = pattern.indices.filter { pattern[it] != Limits.BEAT_OFF }
+    val gaps = if (played.isEmpty()) "0" else played.indices.joinToString("") { i ->
+        val next = if (i + 1 < played.size) played[i + 1] else played[0] + beats
+        (next - played[i]).toString()
+    }
+    return "${beats}b_${bpm}bpm_$gaps"
+}

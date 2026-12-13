@@ -68,6 +68,17 @@ class MainViewModelTest {
         assertEquals(3, v.current.value.watch.primaryTone)
     }
 
+    @Test fun noPreviewWhileThePhoneIsPlaying() {
+        val v = vm()
+        v.startWith(StartTarget.PHONE)
+        v.setPrimaryTone(Side.PHONE, 5)
+        v.previewCurrent(Side.PHONE, true)
+        assertTrue(player.previews.isEmpty())
+        v.toggleStart()
+        v.previewCurrent(Side.PHONE, false)
+        assertEquals(listOf(3 to false), player.previews)
+    }
+
     @Test fun cycleBeatChangesThePattern() {
         val v = vm()
         v.cycleBeat(0)
@@ -85,21 +96,34 @@ class MainViewModelTest {
 
     // Presets
 
+    private fun playedOnly(beats: Int, played: Set<Int>, bpm: Int = 355) =
+        Preset.default().copy(bpm = bpm, beats = beats, pattern = List(beats) { if (it + 1 in played) 1 else 0 })
+
+    @Test fun defaultNameIsTheGapsBetweenPlayedBeats() {
+        assertEquals("7b_355bpm_322", playedOnly(7, setOf(1, 4, 6)).defaultName())
+        assertEquals("7b_355bpm_1111111", playedOnly(7, (1..7).toSet()).defaultName())
+        assertEquals("4b_100bpm_4", playedOnly(4, setOf(1), 100).defaultName())
+        assertEquals("4b_100bpm_0", playedOnly(4, emptySet(), 100).defaultName())
+        // The bar starts on a silent beat: the gap wraps round to the first played beat.
+        assertEquals("4b_100bpm_22", playedOnly(4, setOf(2, 4), 100).defaultName())
+    }
+
     @Test fun saveBlankNameUsesTheDescriptiveDefault() {
         val v = vm()
         v.setBeats(7); v.setBpm(355)
         v.saveCurrent("  ")
-        assertEquals(listOf("7b_355bpm_2111111"), v.presets.value.map { it.name })
+        assertEquals(listOf("7b_355bpm_1111111"), v.presets.value.map { it.name })
     }
 
-    @Test fun suggestedNameDescribesBeatsTempoAndPattern() {
+    @Test fun suggestedNameFollowsTheEditedPattern() {
         val v = vm()
         v.setBeats(7); v.setBpm(355)
-        for (i in listOf(1, 2, 4)) { v.cycleBeat(i); v.cycleBeat(i) }
-        v.cycleBeat(0)
-        val p = v.current.value
-        assertEquals("${p.beats}b_355bpm_${p.pattern.joinToString("")}", v.suggestedName())
-        assertEquals("1b_120bpm_2", Preset.default().copy(bpm = 120, beats = 1, pattern = listOf(2)).defaultName())
+        assertEquals("7b_355bpm_1111111", v.suggestedName())
+        // Cycling a beat until it is silent drops it from the name.
+        while (v.current.value.pattern[3] != Limits.BEAT_OFF) v.cycleBeat(3)
+        while (v.current.value.pattern[1] != Limits.BEAT_OFF) v.cycleBeat(1)
+        // Played beats are now 1, 3, 5, 6, 7 of 7, so the gaps are 2, 2, 1, 1, 1.
+        assertEquals("7b_355bpm_22111", v.suggestedName())
     }
 
     @Test fun saveThenListedAndLoadable() {

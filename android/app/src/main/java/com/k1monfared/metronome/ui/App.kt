@@ -22,9 +22,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.k1monfared.metronome.MainViewModel
 
@@ -38,7 +40,6 @@ private sealed interface Dialog {
 private const val EDITOR = 0
 private const val WATCH = 1
 private const val PRESETS = 2
-private const val SWIPE_PX = 120f
 
 @Composable
 fun App(vm: MainViewModel) {
@@ -53,7 +54,10 @@ fun App(vm: MainViewModel) {
     val beat by vm.beat.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
 
-    var tab by rememberSaveable { mutableIntStateOf(EDITOR) }
+    val pager = rememberPagerState(initialPage = EDITOR) { 3 }
+    val scope = rememberCoroutineScope()
+    val tab = pager.currentPage
+    fun go(page: Int) { scope.launch { pager.animateScrollToPage(page) } }
     var dialog by remember { mutableStateOf<Dialog?>(null) }
     val snackbar = remember { SnackbarHostState() }
 
@@ -70,9 +74,9 @@ fun App(vm: MainViewModel) {
         topBar = {
             Column(Modifier.statusBarsPadding()) {
                 PrimaryTabRow(selectedTabIndex = tab) {
-                    Tab(selected = tab == EDITOR, onClick = { tab = EDITOR }, text = { Text("Metronome") })
-                    Tab(selected = tab == WATCH, onClick = { tab = WATCH }, text = { Text("Watch") })
-                    Tab(selected = tab == PRESETS, onClick = { tab = PRESETS }, text = { Text("Presets") })
+                    Tab(selected = tab == EDITOR, onClick = { go(EDITOR) }, text = { Text("Metronome") })
+                    Tab(selected = tab == WATCH, onClick = { go(WATCH) }, text = { Text("Watch") })
+                    Tab(selected = tab == PRESETS, onClick = { go(PRESETS) }, text = { Text("Presets") })
                 }
             }
         },
@@ -89,28 +93,21 @@ fun App(vm: MainViewModel) {
             }
         },
     ) { inner ->
-        // A horizontal swipe changes the tab. Sliders and other children consume their own drags first.
-        var drag = 0f
-        val body = Modifier.padding(inner).pointerInput(tab) {
-            detectHorizontalDragGestures(
-                onDragStart = { drag = 0f },
-                onDragEnd = {
-                    if (drag < -SWIPE_PX) tab = minOf(PRESETS, tab + 1) else if (drag > SWIPE_PX) tab = maxOf(EDITOR, tab - 1)
-                },
-                onHorizontalDrag = { _, d -> drag += d },
-            )
-        }
-        when (tab) {
+        val body = Modifier
+        // A pager, so a swipe changes the tab and vertical scrolling inside a tab still works.
+        HorizontalPager(state = pager, modifier = Modifier.padding(inner)) { page ->
+          when (page) {
             EDITOR -> EditorScreen(vm, current, if (phonePlaying) beat else -1, body)
             WATCH -> WatchScreen(vm, current, link, devices, states, selected, body)
             else -> PresetsScreen(
                 presets = presets,
-                onLoad = { vm.load(it); tab = EDITOR },
+                onLoad = { vm.load(it); scope.launch { pager.animateScrollToPage(EDITOR) } },
                 onSend = { vm.sendPreset(it) },
                 onRename = { dialog = Dialog.Rename(it) },
                 onDelete = { dialog = Dialog.Delete(it) },
                 modifier = body,
             )
+          }
         }
     }
 

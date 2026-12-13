@@ -68,13 +68,13 @@ fun Choice(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
 }
 
 @Composable
-fun Dropdown(label: String, options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+fun Dropdown(label: String, options: List<String>, selected: Int, onClosed: () -> Unit = {}, onSelect: (Int) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Text(label, style = MaterialTheme.typography.bodyLarge)
         Box {
             OutlinedButton(onClick = { open = true }) { Text(options[selected]) }
-            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenu(expanded = open, onDismissRequest = { open = false; onClosed() }) {
                 options.forEachIndexed { i, name ->
                     DropdownMenuItem(text = { Text(name) }, onClick = { open = false; onSelect(i) })
                 }
@@ -89,8 +89,8 @@ fun SoundSettings(vm: MainViewModel, side: Side, sound: Sound) {
     Choice(Limits.FEEDBACKS, sound.feedback) { vm.setFeedback(side, it) }
     if (sound.beeps) {
         val names = if (side == Side.PHONE) Limits.PHONE_TONES else Limits.WATCH_TONES
-        Dropdown("Accent sound", names, sound.primaryTone) { vm.setPrimaryTone(side, it) }
-        Dropdown("Normal sound", names, sound.secondaryTone) { vm.setSecondaryTone(side, it) }
+        Dropdown("Accent sound", names, sound.primaryTone, onClosed = { vm.previewCurrent(side, true) }) { vm.setPrimaryTone(side, it) }
+        Dropdown("Normal sound", names, sound.secondaryTone, onClosed = { vm.previewCurrent(side, false) }) { vm.setSecondaryTone(side, it) }
         if (side == Side.WATCH) {
             Text("These are the watch's own sounds, they cannot be played on the phone.", style = MaterialTheme.typography.bodySmall)
         }
