@@ -174,3 +174,5 @@
         - It opens the phone's own screens on request: Sound and vibration, Battery optimisation, and this app's settings. The user changes things there and changes them back there
         - The one thing it saves is the app's own vibration method: Alarm (default), Media, Touch, Plain (no label). Kept in the app's private preferences. Why: phones differ in which labels they let through, so the user can try each with the test
         - No permission is requested. The battery screen is the settings list, not the direct exemption request, which Play policy restricts
+    - Exact tempo #decision
+        - Tapping the BPM number opens a box to type a tempo. Digits only, up to three, Set stays off until the value is 2 to 500, so nothing out of range reaches the preset. Change: BpmDialog in ui/Components.kt

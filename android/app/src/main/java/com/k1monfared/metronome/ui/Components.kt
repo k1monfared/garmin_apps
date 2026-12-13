@@ -10,6 +10,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -111,8 +118,14 @@ fun dotRows(count: Int): List<Int> =
 @Suppress("DEPRECATION") // the SliderState overload is clumsier for a value the view model owns
 @Composable
 fun TempoSection(vm: MainViewModel, bpm: Int) {
+    var typing by remember { mutableStateOf(false) }
+    if (typing) BpmDialog(bpm, { typing = false }) { vm.setBpm(it); typing = false }
     Section("Tempo") {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.Center) {
+        Row(
+            Modifier.fillMaxWidth().clickable(onClickLabel = "Type an exact tempo") { typing = true },
+            verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.Center,
+        ) {
             Text("$bpm", style = MaterialTheme.typography.displayLarge)
             Text("  BPM", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 12.dp))
         }
@@ -227,4 +240,29 @@ fun SaveIcon(modifier: Modifier = Modifier, color: Color = MaterialTheme.colorSc
         drawRect(color, Offset(8f * u, 3f * u), Size(7f * u, 5f * u))
         drawRoundRect(color, Offset(7f * u, 13f * u), Size(10f * u, 8f * u), CornerRadius(1f * u), style = Stroke(line))
     }
+}
+
+/** Type an exact tempo. Accepts only digits, and OK stays off until the number is within the limits. */
+@Composable
+fun BpmDialog(current: Int, onDismiss: () -> Unit, onSet: (Int) -> Unit) {
+    var text by remember { mutableStateOf(current.toString()) }
+    val value = text.toIntOrNull()
+    val valid = value != null && value in Limits.BPM_MIN..Limits.BPM_MAX
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Exact tempo") },
+        text = {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it.filter(Char::isDigit).take(3) },
+                label = { Text("BPM, ${Limits.BPM_MIN} to ${Limits.BPM_MAX}") },
+                isError = !valid,
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { if (valid) onSet(value!!) }),
+            )
+        },
+        confirmButton = { TextButton(onClick = { onSet(value!!) }, enabled = valid) { Text("Set") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }
