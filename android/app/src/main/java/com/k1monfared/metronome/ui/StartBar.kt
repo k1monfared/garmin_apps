@@ -73,11 +73,15 @@ fun StartBar(
             FilledTonalButton(onClick = onSend, Modifier.heightIn(min = 56.dp).semantics { contentDescription = "Send to watch" }) {
                 WatchIcon(color = LocalContentColor.current)
             }
-            OutlinedButton(onClick = onSave, Modifier.heightIn(min = 56.dp)) { Text("Save") }
+            OutlinedButton(onClick = onSave, Modifier.heightIn(min = 56.dp).semantics { contentDescription = "Save preset" }) {
+                SaveIcon(color = LocalContentColor.current)
+            }
         }
-        if (!running) {
-            Text("Hold Start to play on the phone, the watch or both.", style = MaterialTheme.typography.bodySmall)
-        }
+        // Always shown, only the words change, so the buttons above never move.
+        Text(
+            if (running) "Playing. Tap Stop to stop everything." else "Hold Start to play on the phone, the watch or both.",
+            style = MaterialTheme.typography.bodySmall,
+        )
     }
 }
 

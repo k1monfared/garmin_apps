@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -53,6 +52,10 @@ fun WatchScreen(
             devices.forEach { d -> WatchRow(d, states[d.id], selected = d.id in selected, choosable = several && d.canReceive) { vm.toggleWatch(d.id) } }
         }
 
+        // The tempo and beats are shared with the Metronome tab: they are what the watch receives.
+        TempoSection(vm, p.bpm)
+        BeatsSection(vm, p, -1)
+
         Section("Sound on the watch") {
             SoundSettings(vm, Side.WATCH, p.watch)
         }
@@ -60,11 +63,6 @@ fun WatchScreen(
         Section("Watch buttons") {
             Text("Tempo change per UP or DOWN press", style = MaterialTheme.typography.labelLarge)
             Choice(Limits.STEPS.map { "$it" }, Limits.STEPS.indexOf(p.step)) { vm.setStep(Limits.STEPS[it]) }
-        }
-
-        Button(onClick = { vm.sendCurrent() }, Modifier.fillMaxWidth()) {
-            WatchIcon(color = MaterialTheme.colorScheme.onPrimary)
-            Text("  Send to watch")
         }
     }
 }

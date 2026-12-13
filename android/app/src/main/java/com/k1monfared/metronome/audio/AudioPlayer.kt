@@ -6,6 +6,9 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
 import android.os.PowerManager
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -126,32 +129,54 @@ class AudioPlayer(context: Context) : Player {
         }
     }
 
+    /** Builds the pulse for a beat. */
+    private fun effect(v: Vibrator, accent: Boolean, percent: Int): VibrationEffect {
+        val amp = (255 * percent / 100 * (if (accent) 3 else 2) / 3).coerceIn(MIN_AMPLITUDE, 255)
+        val ms = if (accent) 80L else 50L
+        return if (v.hasAmplitudeControl()) VibrationEffect.createOneShot(ms, amp)
+        else VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE)
+    }
+
     /**
-     * The normal beat buzzes at two thirds of the accent strength. Pulses are long enough for a phone motor to
-     * spin up, and are tagged as alarm vibration: untagged ones are dropped on many phones when the ringer is
-     * silent or touch feedback is off, which is why the first version felt dead.
+     * Pulses are long enough for a phone motor to spin up and are tagged as alarm vibration, because untagged
+     * ones are dropped when the ringer is silent or touch feedback is off. The call is made on the main thread,
+     * some phones ignore it from a background thread. A failure is logged, never thrown into the audio loop.
      */
     private fun buzz(accent: Boolean, percent: Int) {
         val v = vibrator ?: return
-        if (!v.hasVibrator()) return
-        val amp = (255 * percent / 100 * (if (accent) 3 else 2) / 3).coerceIn(MIN_AMPLITUDE, 255)
-        val ms = if (accent) 80L else 50L
-        val effect = if (v.hasAmplitudeControl()) {
-            VibrationEffect.createOneShot(ms, amp)
-        } else {
-            VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE)
+        main.post {
+            try {
+                @Suppress("DEPRECATION")
+                v.vibrate(effect(v, accent, percent), alarmAttributes)
+            } catch (e: Exception) {
+                Log.w(TAG, "vibrate failed", e)
+            }
         }
-        @Suppress("DEPRECATION")
-        v.vibrate(
-            effect,
-            AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),
-        )
     }
+
+    override fun testVibration(strength: Int): String {
+        val v = vibrator ?: return "This phone has no vibration service."
+        if (!v.hasVibrator()) return "This phone reports no vibration motor."
+        return try {
+            @Suppress("DEPRECATION")
+            v.vibrate(effect(v, true, strength), alarmAttributes)
+            "Vibrated once. If you felt nothing, check Settings, Sound and vibration, vibration intensity for alarms and media."
+        } catch (e: Exception) {
+            Log.w(TAG, "test vibrate failed", e)
+            "Vibration was refused: ${e.javaClass.simpleName}."
+        }
+    }
+
+    private val main = Handler(Looper.getMainLooper())
+    private val alarmAttributes = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_ALARM)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+        .build()
 
     private companion object {
         const val SAMPLE_RATE = 44100
         const val CHUNK_FRAMES = 512
+        const val TAG = "metronome"
         const val MIN_AMPLITUDE = 90
         const val MAX_PLAY_MS = 6L * 60 * 60 * 1000
     }

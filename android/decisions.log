@@ -146,3 +146,11 @@
     - Default preset name #decision
         - Saving with a blank name uses a default, and the save dialog starts with it: beats, tempo, then one digit per beat, 2 accent, 1 normal, 0 silent, for example 7b_355bpm_2111111. Change: Preset.defaultName
         - The user's example showed digits like 322 for played beats only. I used one digit per beat with the same 0, 1, 2 codes the pattern already has, so the name is unambiguous and reversible. Easy to change if another code is wanted
+    - Round of fixes after the first phone test #decision
+        - Vibration still silent on the phone after the stronger pulses: it now also fires from the main thread, logs failures, and the Metronome tab has a Test vibration button (shown when the phone sound vibrates) that says what the phone reports, to find the cause. Cause not confirmed yet
+        - Tempo buttons are -10, -5, -1, +1, +5, +10. The slider is inset 24 dp from both edges, away from the rounded corners and the back gesture
+        - Beat dots: up to 8 on one row, from 9 two rows with the extra dot on top (9 is 5+4, 10 is 5+5, 11 is 6+5). Change: dotRows in ui/Components.kt
+        - A horizontal swipe on any tab changes tab. Sliders consume their own drags first so they do not switch tabs
+        - The Watch tab shows the same tempo and beats as the Metronome tab (one shared preset) plus the watch sound and button step, so every setting the watch receives is there. Its own Send button was removed, the bottom bar one is enough
+        - Save in the bottom bar is a drawn disk icon, with a Save preset description for screen readers
+        - The hint under Start never disappears, only its words change, so the buttons do not move

@@ -22,7 +22,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.k1monfared.metronome.MainViewModel
 
@@ -36,6 +38,7 @@ private sealed interface Dialog {
 private const val EDITOR = 0
 private const val WATCH = 1
 private const val PRESETS = 2
+private const val SWIPE_PX = 120f
 
 @Composable
 fun App(vm: MainViewModel) {
@@ -86,7 +89,17 @@ fun App(vm: MainViewModel) {
             }
         },
     ) { inner ->
-        val body = Modifier.padding(inner)
+        // A horizontal swipe changes the tab. Sliders and other children consume their own drags first.
+        var drag = 0f
+        val body = Modifier.padding(inner).pointerInput(tab) {
+            detectHorizontalDragGestures(
+                onDragStart = { drag = 0f },
+                onDragEnd = {
+                    if (drag < -SWIPE_PX) tab = minOf(PRESETS, tab + 1) else if (drag > SWIPE_PX) tab = maxOf(EDITOR, tab - 1)
+                },
+                onHorizontalDrag = { _, d -> drag += d },
+            )
+        }
         when (tab) {
             EDITOR -> EditorScreen(vm, current, if (phonePlaying) beat else -1, body)
             WATCH -> WatchScreen(vm, current, link, devices, states, selected, body)

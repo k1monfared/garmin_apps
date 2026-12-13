@@ -41,4 +41,12 @@ class LabelsTest {
         assertEquals("Beat 2, normal. Tap to change.", beatDescription(1, 1))
         assertEquals("Beat 3, silent. Tap to change.", beatDescription(2, 0))
     }
+
+    @Test fun dotRowsAreOneRowUpToEightThenTwoWithTheExtraOnTop() {
+        for (n in 1..8) assertEquals(listOf(n), dotRows(n))
+        assertEquals(listOf(5, 4), dotRows(9))
+        assertEquals(listOf(5, 5), dotRows(10))
+        assertEquals(listOf(6, 5), dotRows(11))
+        assertEquals(listOf(8, 8), dotRows(16))
+    }
 }

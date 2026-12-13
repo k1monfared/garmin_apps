@@ -80,6 +80,8 @@ class MainViewModel(
     fun setSecondaryTone(side: Side, v: Int) = editSound(side) { if (v in Limits.TONES.indices) it.copy(secondaryTone = v) else it }
     fun setVibration(side: Side, v: Int) = editSound(side) { if (v in Limits.VIBRATIONS) it.copy(vibration = v) else it }
 
+    fun testVibration() = say(player.testVibration(_current.value.phone.vibration))
+
     // Saved presets
 
     private fun refresh() {

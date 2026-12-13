@@ -15,4 +15,7 @@ interface Player {
     fun update(preset: Preset)
 
     fun stop()
+
+    /** Buzzes once and returns a sentence about what the phone reported, for finding out why nothing is felt. */
+    fun testVibration(strength: Int): String
 }
