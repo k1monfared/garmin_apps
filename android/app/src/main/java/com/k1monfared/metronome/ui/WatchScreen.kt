@@ -49,12 +49,9 @@ fun WatchScreen(
                     TextButton(onClick = { vm.selectAllWatches() }) { Text("All watches") }
                 }
             }
+            Text("The watch uses the tempo and beats from the Metronome tab.", style = MaterialTheme.typography.bodySmall)
             devices.forEach { d -> WatchRow(d, states[d.id], selected = d.id in selected, choosable = several && d.canReceive) { vm.toggleWatch(d.id) } }
         }
-
-        // The tempo and beats are shared with the Metronome tab: they are what the watch receives.
-        TempoSection(vm, p.bpm)
-        BeatsSection(vm, p, -1)
 
         Section("Sound on the watch") {
             SoundSettings(vm, Side.WATCH, p.watch)

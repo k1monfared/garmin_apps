@@ -166,3 +166,5 @@
         - Picking a phone sound plays it only when the metronome is not running, since the running metronome plays it on the next beat anyway
         - Closing a sound list without choosing, for example by tapping the sound button again, plays the current sound (same rule: not while running). Any tap outside the list does the same, the app cannot tell the two apart
         - Vibration: web research found three known causes, see the chat. Not fixed in code, the likely cause is a phone setting (haptic feedback or alarm and media vibration intensity)
+    - Watch tab no longer repeats tempo and beats #decision
+        - The Metronome tab is the one place for tempo, beats and the beat pattern, the watch gets the same. The Watch tab keeps only watch things: the watches, the watch sound and the button step, with a line saying where tempo and beats are. This reverses the earlier "all watch settings on the Watch tab" repeat
