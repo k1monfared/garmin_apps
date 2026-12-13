@@ -1,10 +1,10 @@
 - Metronome Presets, Android companion for the Garmin metronome
     - Purpose
-        - Edit, save and send metronome presets to the watch app, start and stop it from the phone, the phone never ticks, the watch stays a complete app on its own
+        - A metronome for Android that works on its own, and can send presets to the Garmin watch app and start or stop it on one watch or several
     - Use
-        - Editor tab: tempo (slider and buttons), beats, a circle per beat (accent, normal, silent), sound, vibration, tempo step of the watch buttons
+        - Metronome tab: tempo, beats, a circle per beat, how the phone sounds, Start on the phone (hold Start to pick phone, watch or both)
+        - Watch tab: watches (choose when there are several), watch sound, button step, Send to watch
         - Presets tab: saved presets, Send, Load, Rename, Delete
-        - Status line: Garmin Connect available, watch connected, metronome installed, watch running
     - How it works
         - A preset is flat data, checked on both sides, sent through Garmin Connect Mobile with the Connect IQ Mobile SDK
         - Messages: 1 preset, 2 start, 3 stop, 4 state (watch to phone)
@@ -12,5 +12,5 @@
     - Decisions
         - Every decision with its reason and how to change it is in decisions.log
     - Status
-        - 53 phone unit tests and 88 watch unit tests (134 models) pass
-        - Checked on an Android 15 emulator, not on a real phone with Garmin Connect, not with a real watch
+        - 86 phone unit tests and 88 watch unit tests (134 models) pass
+        - Checked on an Android 15 emulator, not by ear, not on a real phone with Garmin Connect, not with a real watch

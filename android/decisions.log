@@ -87,3 +87,55 @@
         - No end to end run with the Connect IQ simulator: the simulator needs a menu click to start the ADB connection and this machine has no tool to click in it, and the Linux simulator is reported to crash when the watch transmits over ADB
         - No real phone or watch run. The steps for that are in README.md under Try it on your watch
         - No launcher icon, no Play Store build, no iOS, no automatic send on edit, no preset list on the watch
+- Version 2, standalone phone metronome (requested 2026-12-13) #decisions
+    - The phone now ticks, this reverses the first design where the phone never made sound #decision
+        - Why: the user wants the phone app to be a metronome on its own first, with the watch as an optional extra
+        - The watch is still a complete app on its own and the phone is still not needed for it
+    - Preset has two sound settings, one for the phone and one for the watch, plus the shared tempo, beats, pattern and the watch button step #decision
+        - Why: playing on both at once is only useful if they can differ, for example the phone beeps and the watch vibrates
+        - The wire form to the watch is unchanged (version 1), it carries the watch sound only, so watches with the earlier build keep working
+        - Saved files from version 1 are read with the old single sound copied to both sides
+    - Logo: the phone app reuses the watch app and project page logo (white metronome on a green square) #decision
+        - Why: one identity across the watch, the page and the phone. Change: replace res/drawable-nodpi/ic_launcher_foreground.png and res/values/ic_launcher_background.xml
+        - It is an adaptive icon (background colour plus the white glyph in the safe zone), with a monochrome layer so Android 13 and later can tint it to the theme
+        - The foreground was made from docs/images/icon.png by turning the green into transparency
+    - Phone sound #decision
+        - One thread streams 16 bit audio to an AudioTrack in low latency mode and places every click by counting frames (BeatClock), so the tempo is sample exact and does not depend on timers, coroutines or the screen
+            - Why: a handler or timer based metronome drifts and stutters under load, the audio clock does not. Change: audio/AudioPlayer.kt
+        - Clicks are synthesised, a 45 ms sine burst with a 2 ms attack and a fast decay, no sound files #decision
+            - Pitch follows the four tone names: Beep 1000 Hz, Start 1500 Hz, Stop 700 Hz, Interval 1250 Hz. Accent is louder (0.9) than normal (0.6) on top of the tone choice. Change: audio/ClickSynth.kt
+        - The phone default is Beep only, the watch default is Both #decision
+            - Why: a vibrating phone on a music stand rattles. The watch is on the wrist where vibration is the point
+        - Vibration on the phone follows the watch: accent at the chosen strength, normal beat at half, 60 ms and 35 ms #decision
+        - The phone does not ask for audio focus, so it plays over other audio and does not stop music #decision #changeable
+            - Why: musicians often play along with a track. Change: request focus in AudioPlayer.start
+        - Playing keeps going with the screen off and the app in the background #decision
+            - A foreground service of type media playback holds a notification (tap to open, Stop button) and a partial wake lock (released at stop, at most 6 hours)
+            - The notification permission is asked once on Android 13 and later. If refused the metronome still plays, only the notification is hidden
+            - The player lives in the Application object so it outlives the activity, the Stop button in the notification stops the phone only
+        - The beat ring on the editor follows the beat the audio thread last scheduled, which runs up to about 25 ms ahead of what you hear #decision
+    - Start button #decision
+        - A short tap starts on the phone, and shows Stop while anything is playing. Stop stops the phone and every watch it started or that reports running
+        - Holding Start opens "Start on": Phone only, Watch only, Phone and watch together
+        - The watch options are disabled with the reason when no watch can receive (no Garmin Connect, none paired, none connected, app missing)
+        - Holding Start while playing does nothing, tapping stops #decision
+        - Watch start sends the preset first and then start, so the watch plays what is on the phone screen #decision
+            - If the preset does not arrive on a watch it is not started, and the message names it
+        - Phone and watch together: the watches are started first and the phone starts when their answer is in #decision
+            - Why: Bluetooth delay is unknown and varies, this is as close as the link allows. The two are not beat synchronised, and the page and README say so. With no usable watch the phone still starts and the message says why
+        - Editing tempo, beats or the phone sound while the phone plays takes effect at once. It does not change a watch that is already running, press the watch button to send
+    - Several watches #decision
+        - The link lists every paired watch, each with connected, installed and running state
+        - Exactly one watch able to receive: it gets everything, no choice is shown anywhere
+        - Several: tick boxes on the Watch tab and in the Start menu, "All watches" button, nothing chosen yet means all. The choice is remembered in SharedPreferences
+        - A send goes to the chosen watches at the same time, the message names who got it and who failed, for example "Sent to Fenix. Venu: The watch is not connected."
+        - A watch that is not connected, or has no metronome, is never a target even if ticked
+        - Change: targetsFor in WatchLink.kt holds the rule, MainViewModel the actions
+    - Screens in version 2 #decision
+        - Three tabs: Metronome (tempo, beats, phone sound), Watch (watch list, watch sound, button step, Send to watch), Presets
+            - Why: the phone is a standalone metronome first, so the main tab has nothing about watches. All watch settings are one tab away
+        - The bottom bar on the first two tabs holds Start, a button with a drawn watch logo that sends the preset to the watches, and Save
+        - The watch logo is drawn in code (a face, two straps, two hands) so it follows the theme colour and adds no dependency #decision
+        - The Garmin status line moved from the top of every screen to the Watch tab, because it is noise for someone using only the phone
+    - Presets #decision
+        - A preset now stores the phone sound and the watch sound separately, the file format is version 2 and files from version 1 still load #decision

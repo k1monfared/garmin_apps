@@ -8,6 +8,9 @@ import com.garmin.android.connectiq.ConnectIQ.IQSdkErrorStatus
 import com.garmin.android.connectiq.IQApp
 import com.garmin.android.connectiq.IQDevice
 import kotlin.coroutines.resume
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,7 +25,7 @@ fun failureReason(status: IQMessageStatus): String = when (status) {
     else -> "The watch app did not respond. Open the metronome on the watch and try again."
 }
 
-/** The real link, over the Connect IQ Mobile SDK and Garmin Connect Mobile. */
+/** The real link, over the Connect IQ Mobile SDK and Garmin Connect Mobile. Handles any number of watches. */
 class GarminWatchLink(
     context: Context,
     tethered: Boolean = BuildConfig.TETHERED,
@@ -37,10 +40,15 @@ class GarminWatchLink(
     private val _status = MutableStateFlow<LinkStatus>(LinkStatus.Searching)
     override val status: StateFlow<LinkStatus> = _status
 
-    private val _watchState = MutableStateFlow<WatchState?>(null)
-    override val watchState: StateFlow<WatchState?> = _watchState
+    private val _devices = MutableStateFlow<List<WatchDevice>>(emptyList())
+    override val devices: StateFlow<List<WatchDevice>> = _devices
 
-    private var device: IQDevice? = null
+    private val _watchStates = MutableStateFlow<Map<Long, WatchState>>(emptyMap())
+    override val watchStates: StateFlow<Map<Long, WatchState>> = _watchStates
+
+    private val known = mutableMapOf<Long, IQDevice>()
+    private val installed = mutableMapOf<Long, Boolean>()
+    private val listening = mutableSetOf<Long>()
     private var sdkReady = false
 
     override fun start(context: Context) {
@@ -48,6 +56,7 @@ class GarminWatchLink(
             ciq.initialize(appContext, false, object : ConnectIQ.ConnectIQListener {
                 override fun onSdkReady() {
                     sdkReady = true
+                    _status.value = LinkStatus.Ready
                     refresh()
                 }
 
@@ -72,52 +81,71 @@ class GarminWatchLink(
         }
     }
 
-    /** Pick the first connected watch, listen to it, and check the metronome is installed on it. */
+    /** Lists every paired watch, listens to each, and asks each connected one whether the metronome is installed. */
     private fun refresh() {
         if (!sdkReady) return
         try {
-            val known = ciq.knownDevices.orEmpty()
-            val connected = known.firstOrNull { ciq.getDeviceStatus(it) == IQDevice.IQDeviceStatus.CONNECTED }
-            // Listen for status changes on every known watch so a connection later on is noticed.
-            known.forEach { d ->
-                ciq.registerForDeviceEvents(d) { _, _ -> refresh() }
-            }
-            if (connected == null) {
-                device = null
-                _status.value = LinkStatus.NoWatch
-                return
-            }
-            device = connected
-            ciq.registerForAppEvents(connected, app) { _, _, message, _ ->
-                parseState(message)?.let { _watchState.value = it }
-            }
-            ciq.getApplicationInfo(WATCH_APP_ID, connected, object : ConnectIQ.IQApplicationInfoListener {
-                override fun onApplicationInfoReceived(app: IQApp) {
-                    _status.value = LinkStatus.Ready(connected.friendlyName)
+            val list = ciq.knownDevices.orEmpty()
+            known.clear()
+            list.forEach { known[it.deviceIdentifier] = it }
+            publish()
+            for (d in list) {
+                val id = d.deviceIdentifier
+                if (listening.add(id)) {
+                    ciq.registerForDeviceEvents(d) { _, _ -> refresh() }
+                    ciq.registerForAppEvents(d, app) { from, _, message, _ ->
+                        parseState(message)?.let { st -> _watchStates.value = _watchStates.value + (from.deviceIdentifier to st) }
+                    }
                 }
-
-                override fun onApplicationNotInstalled(applicationId: String) {
-                    _status.value = LinkStatus.AppMissing(connected.friendlyName)
-                }
-            })
+                if (isConnected(d)) askIfInstalled(d)
+            }
         } catch (e: Exception) {
             _status.value = LinkStatus.Unavailable("Garmin Connect is not responding.")
         }
     }
 
-    override suspend fun send(message: Map<String, Any>): SendResult {
-        val d = device ?: return SendResult.Failed("No watch is connected.")
-        if (_status.value is LinkStatus.AppMissing) {
-            return SendResult.Failed("The metronome is not installed on the watch.")
+    private fun isConnected(d: IQDevice) =
+        runCatching { ciq.getDeviceStatus(d) == IQDevice.IQDeviceStatus.CONNECTED }.getOrDefault(false)
+
+    private fun askIfInstalled(d: IQDevice) {
+        val id = d.deviceIdentifier
+        try {
+            ciq.getApplicationInfo(WATCH_APP_ID, d, object : ConnectIQ.IQApplicationInfoListener {
+                override fun onApplicationInfoReceived(app: IQApp) {
+                    installed[id] = true
+                    publish()
+                }
+
+                override fun onApplicationNotInstalled(applicationId: String) {
+                    installed[id] = false
+                    publish()
+                }
+            })
+        } catch (e: Exception) {
+            // Leave it unknown, a send will find out.
         }
+    }
+
+    private fun publish() {
+        _devices.value = known.values.map { d ->
+            WatchDevice(d.deviceIdentifier, d.friendlyName ?: "Watch", isConnected(d), installed[d.deviceIdentifier])
+        }.sortedBy { it.name }
+    }
+
+    override suspend fun send(message: Map<String, Any>, to: Set<Long>): Map<Long, SendResult> = coroutineScope {
+        to.map { id -> async { id to sendOne(id, message) } }.awaitAll().toMap()
+    }
+
+    private suspend fun sendOne(id: Long, message: Map<String, Any>): SendResult {
+        val d = known[id] ?: return SendResult.Failed("That watch is not known.")
+        if (installed[id] == false) return SendResult.Failed("The metronome is not installed on the watch.")
         val first = trySend(d, message)
         if (first == IQMessageStatus.SUCCESS) return SendResult.Delivered
         if (first == IQMessageStatus.FAILURE_DEVICE_NOT_CONNECTED || first == IQMessageStatus.FAILURE_INVALID_DEVICE) {
             return SendResult.Failed(failureReason(first))
         }
         // The watch app is probably not running: ask the watch to open it, wait, try once more.
-        val open = tryOpen(d)
-        if (open == IQOpenApplicationStatus.APP_IS_NOT_INSTALLED) {
+        if (tryOpen(d) == IQOpenApplicationStatus.APP_IS_NOT_INSTALLED) {
             return SendResult.Failed("The metronome is not installed on the watch.")
         }
         delay(OPEN_WAIT_MS)
@@ -150,6 +178,7 @@ class GarminWatchLink(
         } catch (e: Exception) {
             // Already shut down, nothing to do.
         }
+        listening.clear()
         sdkReady = false
     }
 

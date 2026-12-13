@@ -71,7 +71,7 @@ class FilePresetStore(private val file: File) : ListPresetStore() {
     override fun write(list: List<Preset>) {
         val arr = JSONArray()
         list.forEach { arr.put(encode(it)) }
-        val text = JSONObject().put("version", 1).put("presets", arr).toString()
+        val text = JSONObject().put("version", 2).put("presets", arr).toString()
         val tmp = File(file.parentFile, file.name + ".tmp")
         tmp.writeText(text)
         if (!tmp.renameTo(file)) {
@@ -80,28 +80,40 @@ class FilePresetStore(private val file: File) : ListPresetStore() {
         }
     }
 
+    private fun encodeSound(s: Sound) = JSONObject()
+        .put("feedback", s.feedback)
+        .put("primaryTone", s.primaryTone)
+        .put("secondaryTone", s.secondaryTone)
+        .put("vibration", s.vibration)
+
     private fun encode(p: Preset) = JSONObject()
         .put("name", p.name)
         .put("bpm", p.bpm)
         .put("beats", p.beats)
         .put("pattern", JSONArray(p.pattern))
-        .put("feedback", p.feedback)
-        .put("primaryTone", p.primaryTone)
-        .put("secondaryTone", p.secondaryTone)
-        .put("vibration", p.vibration)
+        .put("phone", encodeSound(p.phone))
+        .put("watch", encodeSound(p.watch))
         .put("step", p.step)
 
+    private fun parseSound(o: JSONObject) = Sound(
+        feedback = o.getInt("feedback"),
+        primaryTone = o.getInt("primaryTone"),
+        secondaryTone = o.getInt("secondaryTone"),
+        vibration = o.getInt("vibration"),
+    )
+
+    /** Files written before the phone made sound have one sound at the top level, it goes to both sides. */
     private fun parse(o: JSONObject): Preset {
         val arr = o.getJSONArray("pattern")
+        val phone = if (o.has("phone")) parseSound(o.getJSONObject("phone")) else parseSound(o)
+        val watch = if (o.has("watch")) parseSound(o.getJSONObject("watch")) else parseSound(o)
         return Preset(
             name = o.getString("name"),
             bpm = o.getInt("bpm"),
             beats = o.getInt("beats"),
             pattern = List(arr.length()) { arr.getInt(it) },
-            feedback = o.getInt("feedback"),
-            primaryTone = o.getInt("primaryTone"),
-            secondaryTone = o.getInt("secondaryTone"),
-            vibration = o.getInt("vibration"),
+            phone = phone,
+            watch = watch,
             step = o.getInt("step"),
         )
     }

@@ -15,18 +15,25 @@ class LabelsTest {
         assertEquals("60 BPM, 1 beat", presetSummary(Preset.default().copy(bpm = 60, beats = 1, pattern = listOf(2))))
     }
 
+    private fun w(id: Long, connected: Boolean = true, installed: Boolean? = true) =
+        com.k1monfared.metronome.WatchDevice(id, "W$id", connected, installed)
+
     @Test fun statusTextForEachState() {
-        assertEquals("Garmin Connect is not installed.", statusText(LinkStatus.Unavailable("Garmin Connect is not installed."), null))
-        assertEquals("No watch connected", statusText(LinkStatus.NoWatch, null))
-        assertEquals("Looking for the watch", statusText(LinkStatus.Searching, null))
-        assertEquals("Metronome not installed on Fenix", statusText(LinkStatus.AppMissing("Fenix"), null))
-        assertEquals("Connected to Fenix", statusText(LinkStatus.Ready("Fenix"), null))
+        val bad = LinkStatus.Unavailable("Garmin Connect is not installed.")
+        assertEquals("Garmin Connect is not installed.", statusText(bad, emptyList()))
+        assertEquals("Looking for Garmin Connect", statusText(LinkStatus.Searching, emptyList()))
+        assertEquals("No watch is paired in Garmin Connect.", statusText(LinkStatus.Ready, emptyList()))
+        assertEquals("No watch is connected.", statusText(LinkStatus.Ready, listOf(w(1, connected = false))))
+        assertEquals("Connected to W1.", statusText(LinkStatus.Ready, listOf(w(1), w(2, connected = false))))
+        assertEquals("2 watches are connected.", statusText(LinkStatus.Ready, listOf(w(1), w(2))))
     }
 
-    @Test fun statusTextIncludesWatchState() {
-        val ready = LinkStatus.Ready("Fenix")
-        assertEquals("Connected to Fenix, watch running at 120 BPM", statusText(ready, WatchState(true, 120, 4)))
-        assertEquals("Connected to Fenix, watch stopped", statusText(ready, WatchState(false, 120, 4)))
+    @Test fun watchLines() {
+        assertEquals("Not connected", watchLine(w(1, connected = false), null))
+        assertEquals("Metronome is not installed on this watch", watchLine(w(1, installed = false), null))
+        assertEquals("Connected", watchLine(w(1), null))
+        assertEquals("Connected, running at 120 BPM", watchLine(w(1), WatchState(true, 120, 4)))
+        assertEquals("Connected, stopped", watchLine(w(1), WatchState(false, 120, 4)))
     }
 
     @Test fun beatDescriptions() {

@@ -13,7 +13,7 @@ class PresetStoreTest {
     @Test fun saveThenLoadRoundTrips() {
         val f = tempFile()
         val a = p("Waltz", 90).withBeats(3).withBeatCycled(1)
-        val b = p("Rock", 140).copy(feedback = 1, primaryTone = 2, secondaryTone = 1, vibration = 50, step = 5)
+        val b = p("Rock", 140).copy(phone = Sound(1, 2, 1, 50), watch = Sound(0, 3, 2, 75), step = 5)
         val s = FilePresetStore(f)
         assertTrue(s.save(a))
         assertTrue(s.save(b))
@@ -89,6 +89,18 @@ class PresetStoreTest {
         s.save(p("Other"))
         // Rewriting loses the bad entry because it was skipped on load
         assertEquals(listOf("Other"), FilePresetStore(f).loadAll().map { it.name })
+    }
+
+    @Test fun versionOneFileIsReadWithTheSoundOnBothSides() {
+        val f = tempFile()
+        f.writeText(
+            """{"version":1,"presets":[{"name":"Old","bpm":90,"beats":3,"pattern":[2,1,1],
+            "feedback":1,"primaryTone":2,"secondaryTone":1,"vibration":50,"step":5}]}""",
+        )
+        val p = FilePresetStore(f).loadAll().single()
+        assertEquals(Sound(1, 2, 1, 50), p.phone)
+        assertEquals(Sound(1, 2, 1, 50), p.watch)
+        assertEquals(5, p.step)
     }
 
     @Test fun memoryStoreBehavesTheSame() {

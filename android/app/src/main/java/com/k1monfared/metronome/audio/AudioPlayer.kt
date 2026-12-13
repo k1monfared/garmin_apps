@@ -1,0 +1,147 @@
+package com.k1monfared.metronome.audio
+
+import android.content.Context
+import android.content.Intent
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioTrack
+import android.os.Build
+import android.os.PowerManager
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import androidx.core.content.ContextCompat
+import com.k1monfared.metronome.Limits
+import com.k1monfared.metronome.Player
+import com.k1monfared.metronome.Preset
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+
+/**
+ * Plays the metronome on the phone. A thread streams audio to an [AudioTrack] and places each click by
+ * counting frames ([BeatClock]), so the tempo does not depend on timers or on the screen being on.
+ * While playing, a foreground service keeps the app alive with the screen off.
+ */
+class AudioPlayer(context: Context) : Player {
+    private val app = context.applicationContext
+    private val _playing = MutableStateFlow(false)
+    override val playing: StateFlow<Boolean> = _playing
+    private val _beat = MutableStateFlow(-1)
+    override val beat: StateFlow<Int> = _beat
+
+    @Volatile private var preset: Preset = Preset.default()
+    @Volatile private var running = false
+    private var thread: Thread? = null
+    private var wakeLock: PowerManager.WakeLock? = null
+
+    private val vibrator: Vibrator? by lazy {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            app.getSystemService(VibratorManager::class.java)?.defaultVibrator
+        } else {
+            @Suppress("DEPRECATION")
+            app.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+        }
+    }
+
+    @Synchronized
+    override fun start(preset: Preset) {
+        if (running) return
+        this.preset = preset
+        running = true
+        _playing.value = true
+        ContextCompat.startForegroundService(app, Intent(app, PlaybackService::class.java))
+        wakeLock = app.getSystemService(PowerManager::class.java)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "metronome:playing")
+            .also { it.acquire(MAX_PLAY_MS) }
+        thread = Thread(::loop, "metronome-audio").also { it.priority = Thread.MAX_PRIORITY; it.start() }
+    }
+
+    override fun update(preset: Preset) {
+        if (running) this.preset = preset
+    }
+
+    @Synchronized
+    override fun stop() {
+        if (!running) return
+        running = false
+        thread?.join(500)
+        thread = null
+        _playing.value = false
+        _beat.value = -1
+        wakeLock?.let { if (it.isHeld) it.release() }
+        wakeLock = null
+        app.stopService(Intent(app, PlaybackService::class.java))
+    }
+
+    private fun loop() {
+        val sr = SAMPLE_RATE
+        val chunk = ShortArray(CHUNK_FRAMES)
+        val minBytes = AudioTrack.getMinBufferSize(sr, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
+        val track = AudioTrack.Builder()
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build(),
+            )
+            .setAudioFormat(
+                AudioFormat.Builder()
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setSampleRate(sr)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                    .build(),
+            )
+            .setBufferSizeInBytes(maxOf(minBytes, CHUNK_FRAMES * 2 * 2))
+            .setTransferMode(AudioTrack.MODE_STREAM)
+            .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
+            .build()
+        val clock = BeatClock(sr)
+        val renderer = ClickRenderer()
+        // The four tones, each as an accent and as a normal beat, built once.
+        val clicks = Array(2) { kind -> Array(ClickSynth.TONE_HZ.size) { tone -> ClickSynth.click(tone, kind == 0, sr) } }
+        try {
+            track.play()
+            while (running) {
+                val p = preset
+                val hits = mutableListOf<ClickRenderer.Hit>()
+                clock.advance(CHUNK_FRAMES, p.bpm, p.beats) { offset, beat ->
+                    val state = p.pattern.getOrElse(beat) { Limits.BEAT_SECONDARY }
+                    _beat.value = beat
+                    if (state != Limits.BEAT_OFF) {
+                        val accent = state == Limits.BEAT_PRIMARY
+                        val sound = p.phone
+                        if (sound.beeps) {
+                            val tone = if (accent) sound.primaryTone else sound.secondaryTone
+                            hits.add(ClickRenderer.Hit(offset, clicks[if (accent) 0 else 1][tone]))
+                        }
+                        if (sound.vibrates) buzz(accent, sound.vibration)
+                    }
+                }
+                renderer.render(chunk, hits)
+                track.write(chunk, 0, chunk.size)
+            }
+        } finally {
+            try { track.stop() } catch (e: IllegalStateException) { /* never started */ }
+            track.release()
+        }
+    }
+
+    /** The normal beat buzzes at half the strength of the accent, as on the watch. */
+    private fun buzz(accent: Boolean, percent: Int) {
+        val v = vibrator ?: return
+        val amp = (255 * percent / 100 / (if (accent) 1 else 2)).coerceIn(1, 255)
+        val ms = if (accent) 60L else 35L
+        val effect = if (v.hasAmplitudeControl()) {
+            VibrationEffect.createOneShot(ms, amp)
+        } else {
+            VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE)
+        }
+        v.vibrate(effect)
+    }
+
+    private companion object {
+        const val SAMPLE_RATE = 44100
+        const val CHUNK_FRAMES = 512
+        const val MAX_PLAY_MS = 6L * 60 * 60 * 1000
+    }
+}

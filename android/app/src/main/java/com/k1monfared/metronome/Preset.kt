@@ -1,6 +1,6 @@
 package com.k1monfared.metronome
 
-/** Limits and option lists. These equal metronome/resources/jsonData/config.json on the watch. */
+/** Limits and option lists. The watch ones equal metronome/resources/jsonData/config.json on the watch. */
 object Limits {
     const val BPM_MIN = 2
     const val BPM_MAX = 500
@@ -17,8 +17,33 @@ object Limits {
     const val WIRE_VERSION = 1
 }
 
+/** How one device makes its tick: sound, vibration or both, which tone for each kind of beat, how strong. */
+data class Sound(
+    val feedback: Int,
+    val primaryTone: Int,
+    val secondaryTone: Int,
+    val vibration: Int,
+) {
+    val beeps: Boolean get() = feedback != 1
+    val vibrates: Boolean get() = feedback != 0
+
+    fun isValid(): Boolean =
+        feedback in Limits.FEEDBACKS.indices &&
+            primaryTone in Limits.TONES.indices &&
+            secondaryTone in Limits.TONES.indices &&
+            vibration in Limits.VIBRATIONS
+
+    companion object {
+        /** The watch default, the same as the watch app's own. */
+        fun watchDefault() = Sound(feedback = 2, primaryTone = 0, secondaryTone = 3, vibration = 100)
+
+        /** The phone only beeps by default, a buzzing phone on a music stand is not nice. */
+        fun phoneDefault() = Sound(feedback = 0, primaryTone = 0, secondaryTone = 3, vibration = 100)
+    }
+}
+
 /**
- * The abstraction that travels to the watch: everything the metronome needs to play, nothing more.
+ * Everything a metronome needs to play. [phone] is used by this app, [watch] is what travels to the watch.
  * [name] exists only on the phone and is never sent.
  */
 data class Preset(
@@ -26,10 +51,8 @@ data class Preset(
     val bpm: Int,
     val beats: Int,
     val pattern: List<Int>,
-    val feedback: Int,
-    val primaryTone: Int,
-    val secondaryTone: Int,
-    val vibration: Int,
+    val phone: Sound,
+    val watch: Sound,
     val step: Int,
 ) {
     companion object {
@@ -38,10 +61,8 @@ data class Preset(
             bpm = 100,
             beats = 4,
             pattern = listOf(Limits.BEAT_PRIMARY, 1, 1, 1),
-            feedback = 2,
-            primaryTone = 0,
-            secondaryTone = 3,
-            vibration = 100,
+            phone = Sound.phoneDefault(),
+            watch = Sound.watchDefault(),
             step = 1,
         )
     }
@@ -52,10 +73,8 @@ fun Preset.isValid(): Boolean =
         beats in Limits.BEATS_MIN..Limits.BEATS_MAX &&
         pattern.size == beats &&
         pattern.all { it in 0..2 } &&
-        feedback in Limits.FEEDBACKS.indices &&
-        primaryTone in Limits.TONES.indices &&
-        secondaryTone in Limits.TONES.indices &&
-        vibration in Limits.VIBRATIONS &&
+        phone.isValid() &&
+        watch.isValid() &&
         step in Limits.STEPS
 
 /** Keeps the beats that still exist, new beats are secondary, the count is clamped to the limits. */
@@ -85,17 +104,17 @@ object Msg {
     const val STATE = 4
 }
 
-/** The flat dictionary the watch understands. Values are Int or a list of Int only. */
+/** The flat dictionary the watch understands, with the watch sound. Values are Int or a list of Int only. */
 fun Preset.toWire(): Map<String, Any> = mapOf(
     "m" to Msg.PRESET,
     "version" to Limits.WIRE_VERSION,
     "bpm" to bpm,
     "beats" to beats,
     "pattern" to pattern,
-    "feedback" to feedback,
-    "primaryTone" to primaryTone,
-    "secondaryTone" to secondaryTone,
-    "vibration" to vibration,
+    "feedback" to watch.feedback,
+    "primaryTone" to watch.primaryTone,
+    "secondaryTone" to watch.secondaryTone,
+    "vibration" to watch.vibration,
     "step" to step,
 )
 

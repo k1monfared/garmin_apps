@@ -4,16 +4,27 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+/** Which device a sound setting belongs to. */
+enum class Side { PHONE, WATCH }
+
+/** Where Start plays. */
+enum class StartTarget { PHONE, WATCH, BOTH }
+
 /**
- * All the state of the app. The editor draft [current] is always a valid preset, because every
- * edit goes through the clamping helpers. Results of actions end up in [message] for a snackbar.
+ * All the state of the app. The editor draft [current] is always a valid preset, because every edit goes
+ * through the clamping helpers. Results of actions end up in [message] for a snackbar.
  */
 class MainViewModel(
     private val store: PresetStore,
     private val watchLink: WatchLink,
+    private val player: Player,
+    private val selectionStore: SelectionStore = MemorySelectionStore(),
     scope: CoroutineScope? = null,
 ) : ViewModel() {
     private val scope: CoroutineScope = scope ?: viewModelScope
@@ -25,7 +36,25 @@ class MainViewModel(
     val presets: StateFlow<List<Preset>> = _presets
 
     val link: StateFlow<LinkStatus> get() = watchLink.status
-    val watch: StateFlow<WatchState?> get() = watchLink.watchState
+    val devices: StateFlow<List<WatchDevice>> get() = watchLink.devices
+    val watchStates: StateFlow<Map<Long, WatchState>> get() = watchLink.watchStates
+
+    val phonePlaying: StateFlow<Boolean> get() = player.playing
+    val beat: StateFlow<Int> get() = player.beat
+
+    private val chosen = MutableStateFlow(selectionStore.load())
+
+    /** The watches the user picked. Nothing picked yet means every watch. */
+    val selected: StateFlow<Set<Long>> = combine(chosen, watchLink.devices) { c, d -> c ?: d.map { it.id }.toSet() }
+        .stateIn(this.scope, SharingStarted.Eagerly, chosen.value ?: emptySet())
+
+    /** Watches this app started and has not stopped. */
+    private val startedWatches = MutableStateFlow<Set<Long>>(emptySet())
+
+    /** True when anything this app controls is playing: the phone, or a selected watch. */
+    val running: StateFlow<Boolean> = combine(player.playing, startedWatches, watchLink.watchStates, selected) { p, s, st, sel ->
+        p || s.isNotEmpty() || sel.any { st[it]?.running == true }
+    }.stateIn(this.scope, SharingStarted.Eagerly, false)
 
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message
@@ -34,16 +63,22 @@ class MainViewModel(
 
     private fun edit(change: (Preset) -> Preset) {
         _current.value = change(_current.value)
+        player.update(_current.value)
+    }
+
+    private fun editSound(side: Side, change: (Sound) -> Sound) = edit {
+        if (side == Side.PHONE) it.copy(phone = change(it.phone)) else it.copy(watch = change(it.watch))
     }
 
     fun setBpm(v: Int) = edit { it.withBpm(v) }
     fun setBeats(n: Int) = edit { it.withBeats(n) }
     fun cycleBeat(i: Int) = edit { it.withBeatCycled(i) }
-    fun setFeedback(v: Int) = edit { if (v in Limits.FEEDBACKS.indices) it.copy(feedback = v) else it }
-    fun setPrimaryTone(v: Int) = edit { if (v in Limits.TONES.indices) it.copy(primaryTone = v) else it }
-    fun setSecondaryTone(v: Int) = edit { if (v in Limits.TONES.indices) it.copy(secondaryTone = v) else it }
-    fun setVibration(v: Int) = edit { if (v in Limits.VIBRATIONS) it.copy(vibration = v) else it }
     fun setStep(v: Int) = edit { if (v in Limits.STEPS) it.copy(step = v) else it }
+
+    fun setFeedback(side: Side, v: Int) = editSound(side) { if (v in Limits.FEEDBACKS.indices) it.copy(feedback = v) else it }
+    fun setPrimaryTone(side: Side, v: Int) = editSound(side) { if (v in Limits.TONES.indices) it.copy(primaryTone = v) else it }
+    fun setSecondaryTone(side: Side, v: Int) = editSound(side) { if (v in Limits.TONES.indices) it.copy(secondaryTone = v) else it }
+    fun setVibration(side: Side, v: Int) = editSound(side) { if (v in Limits.VIBRATIONS) it.copy(vibration = v) else it }
 
     // Saved presets
 
@@ -67,6 +102,7 @@ class MainViewModel(
     fun load(name: String) {
         val p = _presets.value.firstOrNull { it.name == name } ?: return
         _current.value = p
+        player.update(p)
     }
 
     fun delete(name: String) {
@@ -78,7 +114,58 @@ class MainViewModel(
         if (store.rename(old, new)) refresh() else say("That name is empty or already used.")
     }
 
-    // The watch
+    // Choosing watches
+
+    private fun choose(ids: Set<Long>) {
+        chosen.value = ids
+        selectionStore.save(ids)
+    }
+
+    fun toggleWatch(id: Long) = choose(if (id in selected.value) selected.value - id else selected.value + id)
+    fun selectAllWatches() = choose(devices.value.map { it.id }.toSet())
+
+    // Playing
+
+    /** The Start button: stops everything when something is playing, otherwise starts on the phone. */
+    fun toggleStart() {
+        if (running.value) stopAll() else startWith(StartTarget.PHONE)
+    }
+
+    fun startWith(target: StartTarget) {
+        val p = _current.value
+        when (target) {
+            StartTarget.PHONE -> player.start(p)
+            StartTarget.WATCH -> scope.launch { startOnWatches(p) }
+            StartTarget.BOTH -> scope.launch {
+                // The watches first. The phone starts when their answer is in, which is as close to together as
+                // Bluetooth allows, the two are not beat synchronised.
+                startOnWatches(p)
+                player.start(p)
+            }
+        }
+    }
+
+    private suspend fun startOnWatches(p: Preset) {
+        val targets = readyTargets() ?: return
+        val ids = targets.map { it.id }.toSet()
+        val presetResults = watchLink.send(p.toWire(), ids)
+        val delivered = presetResults.filterValues { it is SendResult.Delivered }.keys
+        val startResults = if (delivered.isEmpty()) emptyMap() else watchLink.send(startMessage(), delivered)
+        startedWatches.value = startedWatches.value + startResults.filterValues { it is SendResult.Delivered }.keys
+        val failedPreset = presetResults.filterValues { it is SendResult.Failed }
+        say(describeSend("Started on", startResults + failedPreset, devices.value))
+    }
+
+    fun stopAll() {
+        player.stop()
+        val running = selected.value.filter { watchStates.value[it]?.running == true }.toSet()
+        val ids = (startedWatches.value + running).filter { id -> devices.value.any { it.id == id && it.canReceive } }.toSet()
+        startedWatches.value = emptySet()
+        if (ids.isEmpty()) return
+        scope.launch { say(describeSend("Stopped on", watchLink.send(stopMessage(), ids), devices.value)) }
+    }
+
+    // Sending a preset
 
     fun sendCurrent() = sendPresetData(_current.value)
 
@@ -87,31 +174,23 @@ class MainViewModel(
         sendPresetData(p)
     }
 
-    fun startWatch() = sendMessage(startMessage(), "Start sent.")
-    fun stopWatch() = sendMessage(stopMessage(), "Stop sent.")
-
     private fun sendPresetData(p: Preset) {
         if (!p.isValid()) {
             say("That preset is not valid.")
             return
         }
-        sendMessage(p.toWire(), "Sent to the watch.")
+        val targets = readyTargets() ?: return
+        scope.launch { say(describeSend("Sent to", watchLink.send(p.toWire(), targets.map { it.id }.toSet()), devices.value)) }
     }
 
-    private fun sendMessage(wire: Map<String, Any>, success: String) {
-        val blocked = notReadyReason(link.value)
-        if (blocked != null) {
-            say(blocked)
-            return
+    /** The watches to send to, or null after telling the user why there are none. */
+    private fun readyTargets(): List<WatchDevice>? {
+        val reason = noTargetReason(link.value, devices.value, selected.value)
+        if (reason != null) {
+            say(reason)
+            return null
         }
-        scope.launch {
-            say(
-                when (val r = watchLink.send(wire)) {
-                    SendResult.Delivered -> success
-                    is SendResult.Failed -> r.reason
-                },
-            )
-        }
+        return targetsFor(devices.value, selected.value)
     }
 
     fun consumeMessage() {
@@ -121,13 +200,4 @@ class MainViewModel(
     private fun say(text: String) {
         _message.value = text
     }
-}
-
-/** Why nothing can be sent right now, or null when the link is ready. */
-fun notReadyReason(status: LinkStatus): String? = when (status) {
-    is LinkStatus.Ready -> null
-    is LinkStatus.Unavailable -> status.reason
-    LinkStatus.NoWatch -> "No watch is connected."
-    LinkStatus.Searching -> "Still looking for the watch."
-    is LinkStatus.AppMissing -> "The metronome is not installed on the watch."
 }

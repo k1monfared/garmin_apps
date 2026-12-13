@@ -6,24 +6,23 @@ import kotlinx.coroutines.flow.StateFlow
 /** The Garmin Connect IQ app id of the watch metronome. It must equal the id in metronome/manifest.xml. */
 const val WATCH_APP_ID = "0ea64bf8dddf4441a98619fc4b2c3c57"
 
-/** What the phone knows about the link to the watch. */
+/** Whether Garmin Connect Mobile itself is usable. Watches are listed separately, see [WatchDevice]. */
 sealed interface LinkStatus {
     /** Garmin Connect Mobile is missing, too old, or not answering. [reason] is a plain sentence. */
     data class Unavailable(val reason: String) : LinkStatus
 
-    /** Garmin Connect Mobile is fine but no paired watch is connected right now. */
-    data object NoWatch : LinkStatus
-
     /** Starting up. */
     data object Searching : LinkStatus
 
-    /** A watch is connected but the metronome app is not installed on it. */
-    data class AppMissing(val deviceName: String) : LinkStatus
-
-    data class Ready(val deviceName: String) : LinkStatus
+    data object Ready : LinkStatus
 }
 
-/** What the watch last told us it is doing. */
+/** A paired watch. [appInstalled] is null until the phone has asked the watch. */
+data class WatchDevice(val id: Long, val name: String, val connected: Boolean, val appInstalled: Boolean?) {
+    val canReceive: Boolean get() = connected && appInstalled != false
+}
+
+/** What a watch last told us it is doing. */
 data class WatchState(val running: Boolean, val bpm: Int, val beats: Int)
 
 sealed interface SendResult {
@@ -34,15 +33,30 @@ sealed interface SendResult {
 interface WatchLink {
     val status: StateFlow<LinkStatus>
 
-    /** Null until the watch has reported once. */
-    val watchState: StateFlow<WatchState?>
+    /** Every paired watch, connected or not. */
+    val devices: StateFlow<List<WatchDevice>>
+
+    /** The last state each watch reported, by device id. */
+    val watchStates: StateFlow<Map<Long, WatchState>>
 
     fun start(context: Context)
 
-    /** Sends one message. When the watch app is not running it tries to launch it and retries once. */
-    suspend fun send(message: Map<String, Any>): SendResult
+    /**
+     * Sends one message to each watch in [to] at the same time. A watch whose app is not running is asked
+     * to open it and tried once more.
+     */
+    suspend fun send(message: Map<String, Any>, to: Set<Long>): Map<Long, SendResult>
 
     fun stop()
+}
+
+/**
+ * Which watches a send goes to. With exactly one watch able to receive there is nothing to choose, it
+ * gets everything. With several, only the ones in [selected] that can receive.
+ */
+fun targetsFor(devices: List<WatchDevice>, selected: Set<Long>): List<WatchDevice> {
+    val able = devices.filter { it.canReceive }
+    return if (able.size == 1) able else able.filter { it.id in selected }
 }
 
 /**

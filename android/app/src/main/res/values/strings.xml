@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Metronome Presets</string>
+    <string name="channel_name">Metronome playing</string>
+    <string name="playing">Metronome is playing</string>
+    <string name="stop">Stop</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.k1monfared.metronome
 
+import com.k1monfared.metronome.FakeWatchLink.Companion.watch
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -13,9 +14,15 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainViewModelTest {
     private val store = MemoryPresetStore()
-    private val link = FakeWatchLink()
+    private var link = FakeWatchLink()
+    private val player = FakePlayer()
+    private val selection = MemorySelectionStore()
     private val scope = TestScope(UnconfinedTestDispatcher())
-    private fun vm() = MainViewModel(store, link, scope)
+    private fun vm() = MainViewModel(store, link, player, selection, scope)
+    private fun twoWatches() { link = FakeWatchLink(listOf(watch(1, "Fenix"), watch(2, "Venu"))) }
+    private fun codes() = link.sent.map { it.first["m"] }
+
+    // Editing
 
     @Test fun startsAtDefaultPreset() {
         assertEquals(Preset.default(), vm().current.value)
@@ -23,10 +30,7 @@ class MainViewModelTest {
 
     @Test fun editsKeepPresetValid() {
         val v = vm()
-        v.setBeats(3)
-        v.setBpm(9999)
-        v.setBeats(40)
-        v.setBpm(-4)
+        v.setBeats(3); v.setBpm(9999); v.setBeats(40); v.setBpm(-4)
         assertTrue(v.current.value.isValid())
         assertEquals(16, v.current.value.beats)
         assertEquals(2, v.current.value.bpm)
@@ -36,11 +40,20 @@ class MainViewModelTest {
 
     @Test fun badOptionValuesAreIgnored() {
         val v = vm()
-        v.setStep(3); v.setVibration(60); v.setFeedback(7); v.setPrimaryTone(9); v.setSecondaryTone(-1)
+        for (side in Side.values()) {
+            v.setFeedback(side, 7); v.setVibration(side, 60); v.setPrimaryTone(side, 9); v.setSecondaryTone(side, -1)
+        }
+        v.setStep(3)
         assertEquals(Preset.default(), v.current.value)
-        v.setStep(10); v.setVibration(50); v.setFeedback(0); v.setPrimaryTone(2); v.setSecondaryTone(1)
+    }
+
+    @Test fun phoneAndWatchSoundsAreEditedSeparately() {
+        val v = vm()
+        v.setFeedback(Side.WATCH, 1); v.setVibration(Side.WATCH, 50)
+        v.setPrimaryTone(Side.PHONE, 2); v.setSecondaryTone(Side.PHONE, 1)
         val c = v.current.value
-        assertEquals(listOf(10, 50, 0, 2, 1), listOf(c.step, c.vibration, c.feedback, c.primaryTone, c.secondaryTone))
+        assertEquals(Sound(1, 0, 3, 50), c.watch)
+        assertEquals(Sound(0, 2, 1, 100), c.phone)
     }
 
     @Test fun cycleBeatChangesThePattern() {
@@ -48,6 +61,17 @@ class MainViewModelTest {
         v.cycleBeat(0)
         assertEquals(1, v.current.value.pattern[0])
     }
+
+    @Test fun editsReachThePlayerOnlyWhilePlaying() {
+        val v = vm()
+        v.setBpm(120)
+        assertTrue(player.updates.isEmpty())
+        v.startWith(StartTarget.PHONE)
+        v.setBpm(140)
+        assertEquals(140, player.updates.last().bpm)
+    }
+
+    // Presets
 
     @Test fun saveBlankNameRefused() {
         val v = vm()
@@ -80,65 +104,163 @@ class MainViewModelTest {
         v.saveCurrent("A"); v.saveCurrent("B")
         v.rename("A", "B")
         assertNotNull(v.message.value)
-        assertEquals(listOf("A", "B"), v.presets.value.map { it.name })
         v.rename("A", "C")
         v.delete("B")
         assertEquals(listOf("C"), v.presets.value.map { it.name })
     }
 
-    @Test fun sendCurrentSendsWireOnce() {
+    @Test fun savedPresetsLoadedAtStart() {
+        store.save(Preset.default().copy(name = "Old"))
+        assertEquals(listOf("Old"), vm().presets.value.map { it.name })
+    }
+
+    // Starting and stopping
+
+    @Test fun shortStartPlaysOnThePhoneOnly() {
+        val v = vm()
+        v.toggleStart()
+        assertEquals(1, player.started.size)
+        assertTrue(link.sent.isEmpty())
+        assertTrue(v.running.value)
+    }
+
+    @Test fun startAgainStopsThePhone() {
+        val v = vm()
+        v.toggleStart()
+        v.toggleStart()
+        assertEquals(1, player.stops)
+        assertFalse(v.running.value)
+        assertTrue(link.sent.isEmpty())
+    }
+
+    @Test fun watchOnlySendsPresetThenStartAndLeavesThePhoneSilent() {
         val v = vm()
         v.setBpm(140)
-        v.sendCurrent()
-        assertEquals(1, link.sent.size)
-        assertEquals(140, link.sent[0]["bpm"])
-        assertEquals(1, link.sent[0]["m"])
-        assertEquals("Sent to the watch.", v.message.value)
+        v.startWith(StartTarget.WATCH)
+        assertEquals(listOf(1, 2), codes())
+        assertEquals(140, link.sent[0].first["bpm"])
+        assertTrue(player.started.isEmpty())
+        assertTrue(v.running.value)
+        assertEquals("Started on Fenix.".replace("Fenix", "Test watch"), v.message.value)
     }
 
-    @Test fun sendPresetSendsTheSavedOne() {
+    @Test fun bothStartsTheWatchThenThePhone() {
         val v = vm()
-        v.setBpm(60); v.saveCurrent("Slow")
-        v.setBpm(200)
-        v.sendPreset("Slow")
-        assertEquals(60, link.sent.single()["bpm"])
+        v.startWith(StartTarget.BOTH)
+        assertEquals(listOf(1, 2), codes())
+        assertEquals(1, player.started.size)
     }
 
-    @Test fun sendWhileNotReadyDoesNotSendAndSaysWhy() {
-        link.statusFlow.value = LinkStatus.NoWatch
+    @Test fun bothWithoutAWatchStillPlaysOnThePhoneAndSaysWhy() {
+        link = FakeWatchLink(emptyList())
         val v = vm()
-        v.sendCurrent()
+        v.startWith(StartTarget.BOTH)
+        assertEquals(1, player.started.size)
+        assertEquals("No watch is paired in Garmin Connect.", v.message.value)
+    }
+
+    @Test fun watchOnlyWithoutAWatchDoesNothingAndSaysWhy() {
+        link = FakeWatchLink(listOf(watch(1, "Fenix", connected = false)))
+        val v = vm()
+        v.startWith(StartTarget.WATCH)
+        assertTrue(player.started.isEmpty())
         assertTrue(link.sent.isEmpty())
         assertEquals("No watch is connected.", v.message.value)
-        link.statusFlow.value = LinkStatus.Unavailable("Garmin Connect is not installed.")
+    }
+
+    @Test fun failedPresetDeliveryDoesNotStartThatWatch() {
+        link.failures[1] = SendResult.Failed("The watch app did not respond.")
+        val v = vm()
+        v.startWith(StartTarget.WATCH)
+        assertEquals(listOf(1), codes())
+        assertFalse(v.running.value)
+        assertEquals("Test watch: The watch app did not respond.", v.message.value)
+    }
+
+    @Test fun stopSendsStopToTheWatchesItStarted() {
+        val v = vm()
+        v.startWith(StartTarget.BOTH)
+        v.toggleStart()
+        assertEquals(listOf(1, 2, 3), codes())
+        assertEquals(1, player.stops)
+        assertFalse(v.running.value)
+    }
+
+    @Test fun aWatchRunningOnItsOwnCountsAsRunningAndGetsStopped() {
+        val v = vm()
+        link.statesFlow.value = mapOf(1L to WatchState(true, 100, 4))
+        assertTrue(v.running.value)
+        v.toggleStart()
+        assertEquals(listOf(3), codes())
+    }
+
+    // Watches
+
+    @Test fun oneWatchNeedsNoSelection() {
+        val v = vm()
         v.sendCurrent()
+        assertEquals(setOf(1L), link.sent.single().second)
+        assertEquals("Sent to Test watch.", v.message.value)
+    }
+
+    @Test fun sendWithNothingSelectedAmongSeveralAsksToChoose() {
+        twoWatches()
+        val v = vm()
+        v.toggleWatch(1); v.toggleWatch(2)
+        v.sendCurrent()
+        assertTrue(link.sent.isEmpty())
+        assertEquals("Choose at least one watch.", v.message.value)
+    }
+
+    @Test fun everyWatchIsSelectedUntilTheUserChooses() {
+        twoWatches()
+        val v = vm()
+        assertEquals(setOf(1L, 2L), v.selected.value)
+        v.sendCurrent()
+        assertEquals(setOf(1L, 2L), link.sent.single().second)
+        assertEquals("Sent to 2 watches.", v.message.value)
+    }
+
+    @Test fun selectionPicksOneOrSeveralOrAll() {
+        twoWatches()
+        val v = vm()
+        v.toggleWatch(2)
+        assertEquals(setOf(1L), v.selected.value)
+        v.sendCurrent()
+        assertEquals(setOf(1L), link.sent.last().second)
+        v.selectAllWatches()
+        assertEquals(setOf(1L, 2L), v.selected.value)
+    }
+
+    @Test fun selectionIsRemembered() {
+        twoWatches()
+        val v = vm()
+        v.toggleWatch(2)
+        assertEquals(setOf(1L), selection.load())
+        assertEquals(setOf(1L), vm().selected.value)
+    }
+
+    @Test fun partialFailureNamesTheWatchThatFailed() {
+        twoWatches()
+        link.failures[2] = SendResult.Failed("The watch is not connected.")
+        val v = vm()
+        v.sendCurrent()
+        assertEquals("Sent to Fenix. Venu: The watch is not connected.", v.message.value)
+    }
+
+    @Test fun garminConnectMissingIsExplained() {
+        link.statusFlow.value = LinkStatus.Unavailable("Garmin Connect is not installed.")
+        val v = vm()
+        v.sendCurrent()
+        assertTrue(link.sent.isEmpty())
         assertEquals("Garmin Connect is not installed.", v.message.value)
-        link.statusFlow.value = LinkStatus.AppMissing("Fenix")
+    }
+
+    @Test fun appMissingIsExplained() {
+        link = FakeWatchLink(listOf(watch(1, "Fenix", installed = false)))
+        val v = vm()
         v.sendCurrent()
         assertEquals("The metronome is not installed on the watch.", v.message.value)
-        assertTrue(link.sent.isEmpty())
-    }
-
-    @Test fun sendFailureShowsReason() {
-        link.nextResult = SendResult.Failed("The watch app did not respond.")
-        val v = vm()
-        v.sendCurrent()
-        assertEquals("The watch app did not respond.", v.message.value)
-    }
-
-    @Test fun startAndStopSendCodesTwoAndThree() {
-        val v = vm()
-        v.startWatch()
-        v.stopWatch()
-        assertEquals(listOf(2, 3), link.sent.map { it["m"] })
-    }
-
-    @Test fun watchStateIsExposed() {
-        val v = vm()
-        assertNull(v.watch.value)
-        link.stateFlow.value = WatchState(true, 120, 4)
-        assertEquals(WatchState(true, 120, 4), v.watch.value)
-        assertEquals(LinkStatus.Ready("Test watch"), v.link.value)
     }
 
     @Test fun consumeMessageClears() {
@@ -146,11 +268,5 @@ class MainViewModelTest {
         v.saveCurrent("")
         v.consumeMessage()
         assertNull(v.message.value)
-    }
-
-    @Test fun savedPresetsLoadedAtStart() {
-        store.save(Preset.default().copy(name = "Old"))
-        assertEquals(listOf("Old"), vm().presets.value.map { it.name })
-        assertFalse(vm().presets.value.isEmpty())
     }
 }

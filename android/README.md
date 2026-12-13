@@ -2,17 +2,17 @@
 
 # Metronome Presets, an Android companion for the Garmin metronome
 
-An Android app to edit, save and send metronome presets to the [Garmin metronome watch app](../metronome/README.md), and to start or stop it from the phone. The phone never ticks. The watch does all the beeping and vibrating, and it stays a complete app on its own: nothing here is needed to use it.
+A metronome for Android that works on its own, and that can also send presets to the [Garmin metronome watch app](../metronome/README.md) and start or stop it, on one watch or several. The watch app stays a complete app on its own, and so does this one.
 
 **Project page: <https://k1monfared.com/garmin_apps/>**
 
 ## What it does
 
-- **Editor:** tempo (2 to 500 BPM) with a slider and fine buttons, beats per bar (1 to 16), a circle for each beat to set accent, normal or silent, the sound (beep, vibrate or both), the two beeps, the vibration strength and the tempo step of the watch buttons.
-- **Presets:** save the editor as a named preset, load it again, rename, delete.
-- **Send to watch:** pushes the current editor or any saved preset to the watch. The watch applies it, saves it as its own settings and keeps ticking if it was running.
-- **Start and Stop:** starts or stops the beat on the watch. If the watch app is not open, the phone asks the watch to open it and tries once more.
-- **Status line:** shows whether Garmin Connect is available, whether a watch is connected, whether the metronome is installed on it, and whether it is running.
+- **Metronome tab:** tempo (2 to 500 BPM) with a slider and fine buttons, beats per bar (1 to 16), a circle for each beat to set accent, normal or silent, and how the phone sounds: beep, vibrate or both, the two beeps, the vibration strength. A ring follows the beat while it plays.
+- **Start:** a tap starts the metronome on the phone and the button becomes Stop. It keeps playing with the screen off and the app in the background, with a notification that has a Stop button. **Hold Start** to choose phone only, watch only, or phone and watch together.
+- **Watch tab:** your paired watches, the sound on the watch (it can differ from the phone, for example the phone beeps and the watch vibrates), the tempo step of the watch buttons, and **Send to watch**. The same send button, with a watch logo, is in the bottom bar.
+- **Several watches:** with one watch there is nothing to choose, it gets everything. With more, tick the ones to use or press All watches. The choice is remembered.
+- **Presets:** save everything as a named preset, load it again, send it to the watches, rename, delete.
 
 ## How a preset travels
 
@@ -30,7 +30,7 @@ A preset is plain data with one set of rules, checked on both sides. The phone s
 | `vibration` | 25, 50, 75 or 100 |
 | `step` | 1, 2, 5, 10 or 20 |
 
-The name stays on the phone. The watch checks every field and ignores a whole preset if anything is wrong, so a bad message can never change its settings.
+The name and the phone sound stay on the phone, the watch gets the watch sound. The watch checks every field and ignores a whole preset if anything is wrong, so a bad message can never change its settings.
 
 ## Install
 
@@ -63,11 +63,12 @@ Start the simulator with the metronome loaded, then use the simulator's menu to 
 
 ## Limits
 
-- Android only, one watch at a time (the first connected one).
-- Messages are not synchronised to the beat, a preset takes effect when it arrives.
+- Android only.
+- Phone and watch together are started one after the other over Bluetooth, so they are close but not beat synchronised. A preset takes effect on the watch when it arrives.
 - The watch app must be open or launchable. Some watches ask you to confirm opening an app from the phone.
 - The watch cannot tell the phone when its app closes, so the status can say "running" a little after the app was closed on the watch.
 - The preset list lives on the phone only.
+- The phone plays over other audio and does not ask for audio focus.
 
 ## Decisions
 
@@ -78,16 +79,17 @@ Every choice and the reason for it is in [`decisions.log`](decisions.log), with 
 This has not been run against a real watch yet. To check it:
 
 1. Sideload the metronome `.prg` for your model from the project page, and open it on the watch.
-2. Install the debug APK, open the app. The status line should say "Connected to" and your watch name.
+2. Install the debug APK, open the app and look at the Watch tab. It should say "Connected to" and your watch name.
 3. Press **Send to watch** with a new tempo. The watch screen should change to it.
-4. Press **Start**. The watch should tick and the status line should say the watch is running. Press **Stop**.
-5. Close the metronome on the watch and press **Send to watch** again. The phone should ask the watch to open the app and then deliver the preset.
+4. Hold **Start** and choose **Watch only**. The watch should tick. Press **Stop**.
+5. Hold **Start** and choose **Phone and watch together**, then Stop.
+6. Close the metronome on the watch and press **Send to watch** again. The phone should ask the watch to open the app and then deliver the preset.
 
-Please report what happens at each step.
+If you have two watches, tick one, then both, and repeat steps 3 to 5. Please report what happens at each step.
 
 ## Tested on
 
-- **Unit tests:** 53 tests on the phone side (presets, storage, message parsing, view model, labels) and 88 on the watch side, all 134 watch models. All pass.
-- **Android emulator (Android 15, 1080 by 2400):** the screens in light and dark, font scale 1.6, saving and listing a preset, the status line and the refusal to send when Garmin Connect is missing.
+- **Unit tests:** 86 on the phone side (presets and storage, tick timing and click synthesis, message parsing, watch selection, view model, labels) and 88 on the watch side, all 134 watch models. All pass.
+- **Android emulator (Android 15, 1080 by 2400):** the three tabs, saving a preset, starting the metronome (the audio stream and the foreground service were running, the beat ring moved), the long press menu with the watch options disabled when Garmin Connect is missing.
 - **Connect IQ simulator:** the new watch app starts and shows its normal screen, with the message receiver registered.
-- **Not tested:** a real phone with Garmin Connect, a real watch, remote launch of the watch app, the tethered debug mode.
+- **Not tested:** the sound by ear (the emulator has no speaker here), a real phone with Garmin Connect, a real watch, more than one watch, remote launch of the watch app, the tethered debug mode, how closely phone and watch line up when started together.

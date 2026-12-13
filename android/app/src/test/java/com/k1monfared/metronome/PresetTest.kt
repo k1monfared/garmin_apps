@@ -13,10 +13,8 @@ class PresetTest {
         assertEquals(100, p.bpm)
         assertEquals(4, p.beats)
         assertEquals(listOf(2, 1, 1, 1), p.pattern)
-        assertEquals(2, p.feedback)
-        assertEquals(0, p.primaryTone)
-        assertEquals(3, p.secondaryTone)
-        assertEquals(100, p.vibration)
+        assertEquals(Sound(2, 0, 3, 100), p.watch)
+        assertEquals(Sound(0, 0, 3, 100), p.phone)
         assertEquals(1, p.step)
         assertTrue(p.isValid())
     }
@@ -40,10 +38,15 @@ class PresetTest {
 
     @Test fun validRejectsBadStepVibrationFeedbackTone() {
         assertFalse(base.copy(step = 3).isValid())
-        assertFalse(base.copy(vibration = 60).isValid())
-        assertFalse(base.copy(feedback = 3).isValid())
-        assertFalse(base.copy(primaryTone = 4).isValid())
-        assertFalse(base.copy(secondaryTone = -1).isValid())
+        for (bad in listOf(
+            { s: Sound -> s.copy(vibration = 60) },
+            { s: Sound -> s.copy(feedback = 3) },
+            { s: Sound -> s.copy(primaryTone = 4) },
+            { s: Sound -> s.copy(secondaryTone = -1) },
+        )) {
+            assertFalse(base.copy(watch = bad(base.watch)).isValid())
+            assertFalse(base.copy(phone = bad(base.phone)).isValid())
+        }
     }
 
     @Test fun withBeatsKeepsExistingAndFillsSecondary() {
@@ -85,6 +88,21 @@ class PresetTest {
         assertEquals(1, w["m"])
         assertEquals(1, w["version"])
         assertFalse(w.containsKey("name"))
+    }
+
+    @Test fun wireCarriesTheWatchSoundNotThePhoneSound() {
+        val p = base.copy(phone = Sound(1, 2, 2, 25), watch = Sound(0, 1, 2, 50))
+        val w = p.toWire()
+        assertEquals(0, w["feedback"])
+        assertEquals(1, w["primaryTone"])
+        assertEquals(2, w["secondaryTone"])
+        assertEquals(50, w["vibration"])
+    }
+
+    @Test fun soundFlags() {
+        assertTrue(Sound(0, 0, 0, 100).beeps && !Sound(0, 0, 0, 100).vibrates)
+        assertTrue(!Sound(1, 0, 0, 100).beeps && Sound(1, 0, 0, 100).vibrates)
+        assertTrue(Sound(2, 0, 0, 100).beeps && Sound(2, 0, 0, 100).vibrates)
     }
 
     @Test fun wireIsFlat() {

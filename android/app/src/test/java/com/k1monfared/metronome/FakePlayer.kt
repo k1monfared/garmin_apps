@@ -1,0 +1,20 @@
+package com.k1monfared.metronome
+
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+
+/** A phone player for tests: records what it was asked to do and plays nothing. */
+class FakePlayer : Player {
+    private val _playing = MutableStateFlow(false)
+    override val playing: StateFlow<Boolean> = _playing
+    private val _beat = MutableStateFlow(-1)
+    override val beat: StateFlow<Int> = _beat
+
+    val started = mutableListOf<Preset>()
+    val updates = mutableListOf<Preset>()
+    var stops = 0
+
+    override fun start(preset: Preset) { started.add(preset); _playing.value = true }
+    override fun update(preset: Preset) { if (_playing.value) updates.add(preset) }
+    override fun stop() { stops++; _playing.value = false }
+}

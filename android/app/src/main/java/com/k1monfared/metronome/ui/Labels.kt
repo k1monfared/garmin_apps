@@ -2,24 +2,30 @@ package com.k1monfared.metronome.ui
 
 import com.k1monfared.metronome.LinkStatus
 import com.k1monfared.metronome.Preset
+import com.k1monfared.metronome.WatchDevice
 import com.k1monfared.metronome.WatchState
 
 fun presetSummary(p: Preset): String = "${p.bpm} BPM, ${p.beats} ${if (p.beats == 1) "beat" else "beats"}"
 
-/** One line for the status chip. Watch state is only shown while the link is ready. */
-fun statusText(link: LinkStatus, watch: WatchState?): String = when (link) {
+/** One or two sentences about the Garmin link, for the Watch tab. */
+fun statusText(link: LinkStatus, devices: List<WatchDevice>): String = when (link) {
     is LinkStatus.Unavailable -> link.reason
-    LinkStatus.NoWatch -> "No watch connected"
-    LinkStatus.Searching -> "Looking for the watch"
-    is LinkStatus.AppMissing -> "Metronome not installed on ${link.deviceName}"
-    is LinkStatus.Ready -> {
-        val base = "Connected to ${link.deviceName}"
-        when {
-            watch == null -> base
-            watch.running -> "$base, watch running at ${watch.bpm} BPM"
-            else -> "$base, watch stopped"
-        }
+    LinkStatus.Searching -> "Looking for Garmin Connect"
+    LinkStatus.Ready -> when {
+        devices.isEmpty() -> "No watch is paired in Garmin Connect."
+        devices.none { it.connected } -> "No watch is connected."
+        devices.count { it.connected } == 1 -> "Connected to ${devices.first { it.connected }.name}."
+        else -> "${devices.count { it.connected }} watches are connected."
     }
+}
+
+/** The second line of a watch row: whether it is connected, has the app, and is running. */
+fun watchLine(d: WatchDevice, state: WatchState?): String = when {
+    !d.connected -> "Not connected"
+    d.appInstalled == false -> "Metronome is not installed on this watch"
+    state == null -> "Connected"
+    state.running -> "Connected, running at ${state.bpm} BPM"
+    else -> "Connected, stopped"
 }
 
 fun beatDescription(index: Int, state: Int): String {
