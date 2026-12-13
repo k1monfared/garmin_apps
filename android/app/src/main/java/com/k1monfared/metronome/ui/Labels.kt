@@ -22,7 +22,7 @@ fun statusText(link: LinkStatus, devices: List<WatchDevice>): String = when (lin
 /** The second line of a watch row: whether it is connected, has the app, and is running. */
 fun watchLine(d: WatchDevice, state: WatchState?): String = when {
     !d.connected -> "Not connected"
-    d.appInstalled == false -> "Metronome is not installed on this watch"
+    d.appInstalled == false -> "Connected, Garmin Connect cannot see the metronome app here"
     state == null -> "Connected"
     state.running -> "Connected, running at ${state.bpm} BPM"
     else -> "Connected, stopped"

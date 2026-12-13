@@ -32,6 +32,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -110,6 +114,23 @@ fun SoundSettings(vm: MainViewModel, side: Side, sound: Sound) {
     }
 }
 
+/** True from the moment a finger lands on a control that uses sideways drags until it lifts. See swipeToChangeTab. */
+object SidewaysDrag {
+    @Volatile var claimed = false
+}
+
+/** Marks touches on this control as its own, so the tab swipe leaves them alone. */
+fun Modifier.claimsTouches(): Modifier = pointerInput(Unit) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        SidewaysDrag.claimed = true
+        do {
+            val e = awaitPointerEvent(PointerEventPass.Initial)
+        } while (e.changes.any { it.pressed })
+        SidewaysDrag.claimed = false
+    }
+}
+
 /** How many dots go on each row: up to 8 on one row, from 9 two rows with the top one holding the extra dot. */
 fun dotRows(count: Int): List<Int> =
     if (count <= 8) listOf(count) else listOf((count + 1) / 2, count / 2)
@@ -134,7 +155,7 @@ fun TempoSection(vm: MainViewModel, bpm: Int) {
             value = bpm.toFloat(),
             onValueChange = { vm.setBpm(it.roundToInt()) },
             valueRange = Limits.BPM_MIN.toFloat()..Limits.BPM_MAX.toFloat(),
-            modifier = Modifier.padding(horizontal = 24.dp).semantics { contentDescription = "Tempo, $bpm beats per minute" },
+            modifier = Modifier.padding(horizontal = 24.dp).claimsTouches().semantics { contentDescription = "Tempo, $bpm beats per minute" },
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             for (d in listOf(-10, -5, -1, 1, 5, 10)) {

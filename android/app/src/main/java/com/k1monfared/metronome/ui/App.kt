@@ -26,6 +26,15 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.composed
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
+import kotlin.math.abs
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.k1monfared.metronome.MainViewModel
@@ -95,7 +104,13 @@ fun App(vm: MainViewModel) {
     ) { inner ->
         val body = Modifier
         // A pager, so a swipe changes the tab and vertical scrolling inside a tab still works.
-        HorizontalPager(state = pager, modifier = Modifier.padding(inner)) { page ->
+        // Scrolling by finger is off. The swipe is read by swipeToChangeTab, which watches the touches after
+        // everything inside has had its say, so nothing inside can swallow it.
+        HorizontalPager(
+            state = pager,
+            userScrollEnabled = false,
+            modifier = Modifier.padding(inner).swipeToChangeTab(pages = 3, current = { pager.currentPage }, go = ::go),
+        ) { page ->
           when (page) {
             EDITOR -> EditorScreen(vm, current, if (phonePlaying) beat else -1, body)
             WATCH -> WatchScreen(vm, current, link, devices, states, selected, body)
@@ -131,6 +146,35 @@ fun App(vm: MainViewModel) {
             dismissButton = { TextButton(onClick = { dialog = null }) { Text("Cancel") } },
         )
         null -> {}
+    }
+}
+
+/**
+ * Changes tab on a clear sideways swipe, wherever it starts except on the tempo slider (which claims its
+ * touches). It watches in the final pass, after the children, so a vertical scroll cannot swallow it.
+ */
+private fun Modifier.swipeToChangeTab(pages: Int, current: () -> Int, go: (Int) -> Unit): Modifier = composed {
+    val minimum = with(LocalDensity.current) { 72.dp.toPx() }
+    pointerInput(pages) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Final)
+            // A vertical scroll also marks moves as used, so only the slider's claim counts, not "used".
+            var used = SidewaysDrag.claimed
+            var last = down.position
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Final)
+                if (event.changes.size > 1) used = true
+                val c = event.changes.firstOrNull() ?: break
+                last = c.position
+                if (!c.pressed) break
+            }
+            val dx = last.x - down.position.x
+            val dy = last.y - down.position.y
+            if (!used && abs(dx) > minimum && abs(dx) > 2 * abs(dy)) {
+                val next = current() + if (dx < 0) 1 else -1
+                if (next in 0 until pages) go(next)
+            }
+        }
     }
 }
 

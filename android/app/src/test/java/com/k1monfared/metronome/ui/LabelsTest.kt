@@ -31,7 +31,7 @@ class LabelsTest {
 
     @Test fun watchLines() {
         assertEquals("Not connected", watchLine(w(1, connected = false), null))
-        assertEquals("Metronome is not installed on this watch", watchLine(w(1, installed = false), null))
+        assertEquals("Connected, Garmin Connect cannot see the metronome app here", watchLine(w(1, installed = false), null))
         assertEquals("Connected", watchLine(w(1), null))
         assertEquals("Connected, running at 120 BPM", watchLine(w(1), WatchState(true, 120, 4)))
         assertEquals("Connected, stopped", watchLine(w(1), WatchState(false, 120, 4)))
@@ -59,5 +59,17 @@ class LabelsTest {
         assertEquals(3, com.k1monfared.metronome.adviceFor(all).size)
         assertTrue(com.k1monfared.metronome.adviceFor(ok.copy(hasMotor = false))[0].contains("no vibration motor"))
         assertEquals(1, com.k1monfared.metronome.adviceFor(ok.copy(hasMotor = false, ringerSilent = true)).size)
+    }
+
+    @Test fun vibrationAdviceNamesAKindThatIsOff() {
+        val ok = com.k1monfared.metronome.VibrationCheck(true, true, false, true)
+        val alarmOff = com.k1monfared.metronome.adviceFor(ok.copy(alarmStrength = 0, mediaStrength = 2))
+        assertEquals(1, alarmOff.size)
+        assertTrue(alarmOff[0].startsWith("Alarm vibration is off"))
+        assertTrue(alarmOff[0].contains("choose Media below"))
+        val allOff = com.k1monfared.metronome.adviceFor(ok.copy(alarmStrength = 0, mediaStrength = 0, touchStrength = 0))
+        assertTrue(allOff[0].startsWith("Alarm, Media, Touch vibration is off"))
+        assertTrue(!allOff[0].contains("choose"))
+        assertTrue(com.k1monfared.metronome.adviceFor(ok.copy(alarmStrength = 3))[0].startsWith("Nothing suspicious"))
     }
 }

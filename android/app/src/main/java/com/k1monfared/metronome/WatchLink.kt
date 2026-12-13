@@ -17,9 +17,12 @@ sealed interface LinkStatus {
     data object Ready : LinkStatus
 }
 
-/** A paired watch. [appInstalled] is null until the phone has asked the watch. */
+/**
+ * A paired watch. [appInstalled] is null until the phone has asked the watch. Garmin Connect often answers
+ * "not installed" for an app that was copied to the watch by hand, so it is a hint and never blocks a send.
+ */
 data class WatchDevice(val id: Long, val name: String, val connected: Boolean, val appInstalled: Boolean?) {
-    val canReceive: Boolean get() = connected && appInstalled != false
+    val canReceive: Boolean get() = connected
 }
 
 /** What a watch last told us it is doing. */

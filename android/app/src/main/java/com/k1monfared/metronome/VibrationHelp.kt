@@ -15,12 +15,30 @@ data class VibrationCheck(
     val hapticFeedbackOn: Boolean,
     val ringerSilent: Boolean,
     val batteryUnrestricted: Boolean,
+    /** The phone's own vibration strength per kind, 0 is off. Null when the phone does not say. */
+    val alarmStrength: Int? = null,
+    val mediaStrength: Int? = null,
+    val touchStrength: Int? = null,
 )
 
 /** Plain sentences about what in the check may be blocking vibration. Pure, so it can be tested. */
 fun adviceFor(c: VibrationCheck): List<String> {
     if (!c.hasMotor) return listOf("This phone reports no vibration motor, so vibration cannot work here.")
     val out = mutableListOf<String>()
+    val off = listOf(
+        VibrationMethod.ALARM to c.alarmStrength,
+        VibrationMethod.MEDIA to c.mediaStrength,
+        VibrationMethod.TOUCH to c.touchStrength,
+    ).filter { it.second == 0 }.map { it.first.label }
+    val on = listOf(
+        VibrationMethod.ALARM to c.alarmStrength,
+        VibrationMethod.MEDIA to c.mediaStrength,
+        VibrationMethod.TOUCH to c.touchStrength,
+    ).filter { (it.second ?: 0) > 0 }.map { it.first.label }
+    if (off.isNotEmpty()) {
+        val fix = if (on.isEmpty()) "Turn it on in the sound settings." else "Turn it on in the sound settings, or choose ${on.joinToString(" or ")} below."
+        out += "${off.joinToString(", ")} vibration is off in the phone's settings. The app cannot buzz through a kind that is off. $fix"
+    }
     if (!c.hapticFeedbackOn) out += "Touch feedback is off. On some phones that also silences short vibrations."
     if (c.ringerSilent) out += "The phone is on silent. Some phones block all vibration then."
     if (!c.batteryUnrestricted) out += "Battery use for this app is optimised. That can stop vibration when the screen is off."
@@ -56,7 +74,18 @@ object VibrationHelp {
         val haptic = Settings.System.getInt(app.contentResolver, Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) != 0
         val ringer = app.getSystemService(AudioManager::class.java)?.ringerMode ?: AudioManager.RINGER_MODE_NORMAL
         val battery = app.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(app.packageName) ?: true
-        return VibrationCheck(vibrator?.hasVibrator() ?: false, haptic, ringer == AudioManager.RINGER_MODE_SILENT, battery)
+        return VibrationCheck(
+            vibrator?.hasVibrator() ?: false, haptic, ringer == AudioManager.RINGER_MODE_SILENT, battery,
+            strength(app, "alarm_vibration_intensity"), strength(app, "media_vibration_intensity"),
+            strength(app, "haptic_feedback_intensity"),
+        )
+    }
+
+    /** A vibration strength the phone keeps under [key], 0 is off, or null when this phone does not keep one. */
+    private fun strength(context: Context, key: String): Int? = try {
+        Settings.System.getInt(context.contentResolver, key)
+    } catch (e: Exception) {
+        null
     }
 
     /** Opens a screen of the phone's own settings. The user changes things there and can change them back there. */

@@ -136,21 +136,31 @@ class GarminWatchLink(
         to.map { id -> async { id to sendOne(id, message) } }.awaitAll().toMap()
     }
 
+    /**
+     * Opens the metronome on the watch, then sends. A message only reaches the app while it is running, so the
+     * open comes first. The watch may ask its wearer to accept the app, so the send is retried for a while.
+     */
     private suspend fun sendOne(id: Long, message: Map<String, Any>): SendResult {
         val d = known[id] ?: return SendResult.Failed("That watch is not known.")
-        if (installed[id] == false) return SendResult.Failed("The metronome is not installed on the watch.")
-        val first = trySend(d, message)
-        if (first == IQMessageStatus.SUCCESS) return SendResult.Delivered
-        if (first == IQMessageStatus.FAILURE_DEVICE_NOT_CONNECTED || first == IQMessageStatus.FAILURE_INVALID_DEVICE) {
-            return SendResult.Failed(failureReason(first))
+        val opened = tryOpen(d)
+        if (opened != IQOpenApplicationStatus.APP_IS_ALREADY_RUNNING) delay(OPEN_WAIT_MS)
+        var last = IQMessageStatus.FAILURE_UNKNOWN
+        repeat(ATTEMPTS) { attempt ->
+            last = trySend(d, message)
+            if (last == IQMessageStatus.SUCCESS) return SendResult.Delivered
+            if (last == IQMessageStatus.FAILURE_DEVICE_NOT_CONNECTED || last == IQMessageStatus.FAILURE_INVALID_DEVICE) {
+                return SendResult.Failed(failureReason(last))
+            }
+            if (attempt < ATTEMPTS - 1) delay(RETRY_WAIT_MS)
         }
-        // The watch app is probably not running: ask the watch to open it, wait, try once more.
-        if (tryOpen(d) == IQOpenApplicationStatus.APP_IS_NOT_INSTALLED) {
-            return SendResult.Failed("The metronome is not installed on the watch.")
-        }
-        delay(OPEN_WAIT_MS)
-        val second = trySend(d, message)
-        return if (second == IQMessageStatus.SUCCESS) SendResult.Delivered else SendResult.Failed(failureReason(second))
+        return SendResult.Failed(openedReason(opened) ?: failureReason(last))
+    }
+
+    /** What the open answer adds to a failed send, or null when it says nothing useful. */
+    private fun openedReason(s: IQOpenApplicationStatus): String? = when (s) {
+        IQOpenApplicationStatus.APP_IS_NOT_INSTALLED -> "The metronome is not installed on the watch."
+        IQOpenApplicationStatus.PROMPT_SHOWN_ON_DEVICE -> "Accept opening the metronome on the watch, then send again."
+        else -> null
     }
 
     private suspend fun trySend(d: IQDevice, message: Map<String, Any>): IQMessageStatus =
@@ -183,6 +193,8 @@ class GarminWatchLink(
     }
 
     private companion object {
-        const val OPEN_WAIT_MS = 2000L
+        const val OPEN_WAIT_MS = 2500L
+        const val RETRY_WAIT_MS = 2500L
+        const val ATTEMPTS = 6
     }
 }

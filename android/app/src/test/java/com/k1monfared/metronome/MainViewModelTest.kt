@@ -302,11 +302,12 @@ class MainViewModelTest {
         assertEquals("Garmin Connect is not installed.", v.message.value)
     }
 
-    @Test fun appMissingIsExplained() {
+    @Test fun aWatchThatLooksWithoutTheAppIsStillTried() {
         link = FakeWatchLink(listOf(watch(1, "Fenix", installed = false)))
         val v = vm()
         v.sendCurrent()
-        assertEquals("The metronome is not installed on the watch.", v.message.value)
+        assertEquals(1, link.sent.size)
+        assertEquals("Sent to Fenix.", v.message.value)
     }
 
     @Test fun consumeMessageClears() {

@@ -176,3 +176,8 @@
         - No permission is requested. The battery screen is the settings list, not the direct exemption request, which Play policy restricts
     - Exact tempo #decision
         - Tapping the BPM number opens a box to type a tempo. Digits only, up to three, Set stays off until the value is 2 to 500, so nothing out of range reaches the preset. Change: BpmDialog in ui/Components.kt
+
+- Alarm vibration, swipe and send fixes (2026-12-13) #decision
+    - Vibration: the user found Alarm vibration was off in the phone settings. Vibration help now reads the phone's own strength for Alarm, Media and Touch (0 is off) and names any kind that is off, and which other method to choose. Nothing is changed on the phone.
+    - Swipe: the pager had a vertical scroll inside, and a real finger always wobbles vertically, so the scroll took the touch. Pager scrolling by finger is now off and a final-pass observer changes the tab on a sideways swipe of 72 dp or more that is at least twice as wide as tall. The tempo slider claims its own touches so dragging it never changes the tab. Checked on the emulator with wobbly slow swipes.
+    - Send to the watch: Garmin Connect answers "not installed" for an app copied to the watch by hand, and that blocked the send. The installed state is now only a hint. A send now opens the metronome on the watch first, waits, then tries the message up to 6 times, 2.5 s apart, because a message only reaches a running app and the watch may ask to accept opening it. Not tried on a real watch.

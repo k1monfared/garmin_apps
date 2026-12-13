@@ -21,8 +21,6 @@ fun noTargetReason(link: LinkStatus, devices: List<WatchDevice>, selected: Set<L
     val able = devices.filter { it.canReceive }
     return when {
         devices.isEmpty() -> "No watch is paired in Garmin Connect."
-        able.isEmpty() && devices.any { it.connected && it.appInstalled == false } ->
-            "The metronome is not installed on the watch."
         able.isEmpty() -> "No watch is connected."
         else -> "Choose at least one watch."
     }

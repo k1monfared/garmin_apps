@@ -40,7 +40,7 @@ class WatchLinkTest {
     @Test fun oneAbleWatchGetsEverythingWithoutASelection() {
         assertEquals(listOf(1L), targetsFor(listOf(w(1)), emptySet()).map { it.id })
         assertEquals(listOf(1L), targetsFor(listOf(w(1), w(2, connected = false)), setOf(2L)).map { it.id })
-        assertEquals(listOf(2L), targetsFor(listOf(w(1, installed = false), w(2)), emptySet()).map { it.id })
+        assertEquals(listOf(2L), targetsFor(listOf(w(1, connected = false), w(2)), emptySet()).map { it.id })
     }
 
     @Test fun severalWatchesFollowTheSelection() {
@@ -49,18 +49,18 @@ class WatchLinkTest {
         assertEquals(emptyList<Long>(), targetsFor(all, emptySet()).map { it.id })
     }
 
-    @Test fun selectionNeverIncludesAWatchThatCannotReceive() {
+    @Test fun selectionNeverIncludesADisconnectedWatch() {
         val all = listOf(w(1), w(2, connected = false), w(3, installed = false), w(4))
-        assertEquals(listOf(1L, 4L), targetsFor(all, setOf(1L, 2L, 3L, 4L)).map { it.id })
+        assertEquals(listOf(1L, 3L, 4L), targetsFor(all, setOf(1L, 2L, 3L, 4L)).map { it.id })
     }
 
     @Test fun noWatchesGivesNoTargets() {
         assertEquals(emptyList<WatchDevice>(), targetsFor(emptyList(), setOf(1L)))
     }
 
-    @Test fun unknownInstallStateStillCanReceive() {
+    @Test fun installStateIsOnlyAHint() {
         assertTrue(w(1, installed = null).canReceive)
-        assertTrue(!w(1, installed = false).canReceive)
+        assertTrue(w(1, installed = false).canReceive)
         assertTrue(!w(1, connected = false).canReceive)
     }
 
