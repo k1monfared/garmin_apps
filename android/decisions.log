@@ -53,3 +53,20 @@
         - Send, Start and Stop are refused before sending when the link is not Ready, with the reason in the message #decision
         - No automatic send on edit, the user presses Send to watch #decision #changeable
             - Why: the user said presets are sent on purpose, and a metronome that changes under your hands mid practice would be worse than one extra tap
+    - Screens
+        - Two tabs, Editor and Presets, a status line on top, no navigation library #decision
+            - Why: two screens do not need a navigation graph, "simple is always better"
+        - Editor order: tempo, beats and beat circles, sound, watch button step #decision
+            - Tempo is a big number, a slider (2 to 500) and four buttons (-10, -1, +1, +10), a slider alone is too coarse for exact BPM
+            - Beat circles are tappable, filled is the accent, half filled is normal, outline is silent, the same look as the watch
+            - Tone pickers only show when the feedback includes a beep, vibration strength only when it includes vibration, as on the watch
+        - Bottom bar of the editor: Send to watch (main action), Start, Stop, Save #decision
+        - Presets tab: each row has the name, a one line summary, Send and a More menu (Load into editor, Rename, Delete) #decision
+            - Why: sending a preset is the main use case, so Send is one tap away. Delete asks for confirmation, tapping a row loads it
+        - Text labels only, no icons, no emoji, material-icons-core is only a dependency of Compose #decision
+            - Why: the project rule for UI, and fewer things to translate or misread
+        - Dynamic color on Android 12 and later, the stock Material palette before that, light and dark follow the system #decision
+        - Edge to edge with explicit inset padding on the status line and the bottom bar #decision
+            - Why: targetSdk 36 forces edge to edge, found by looking at the first emulator screenshot where the bars overlapped the content
+        - The slider uses the older Slider overload, kept with a suppress, because the view model owns the value and the state based overload makes two owners #changeable
+        - Checked on an Android 15 emulator (1080 by 2400): light and dark, font scale 1.6, saving, listing, the status line and the send refusal when Garmin Connect is missing. Not checked: a real phone, a real Garmin Connect
