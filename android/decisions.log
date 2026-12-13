@@ -35,3 +35,21 @@
         - Names are trimmed and unique, saving with an existing name replaces it in place, rename refuses a taken name, a corrupt file or an invalid entry is skipped and never crashes the app #decision
         - The editor draft is not saved, a fresh launch starts at the default preset #decision #changeable
             - Why: the plan said so and it keeps one source of truth, saved presets
+    - Watch link (phone side)
+        - Connect IQ Mobile SDK in WIRELESS mode, autoUI off, one connected watch at a time (the first connected one) #decision
+            - Why: the user has one watch, a picker adds UI for a case nobody asked for. Change: GarminWatchLink.refresh() picks the device
+        - LinkStatus has five states: Unavailable(reason), NoWatch, Searching, AppMissing(name), Ready(name) #decision
+            - Why: the plan had four, AppMissing was added because the SDK can tell us the metronome is not installed, and "install it" is a different fix than "connect the watch"
+            - Unavailable carries a plain sentence (not installed, needs an update, not responding)
+        - Sending: one try, and if it fails for a reason other than "not connected", ask the watch to open the app (openApplication), wait 2 seconds, try once more #decision #changeable
+            - Why: this is how a phone starts the watch app, one retry is enough, more would hide real problems and make the button feel stuck. Change: OPEN_WAIT_MS and the retry in GarminWatchLink.send
+        - Messages from the watch are parsed defensively (parseState), anything unexpected is ignored, numbers may arrive as Int or Long #decision
+        - A debug flag BuildConfig.TETHERED switches the SDK to TETHERED mode (ADB port forward) to talk to the Connect IQ simulator, off in every build type for now #decision
+        - The app id lives in one constant (WATCH_APP_ID) and a test checks it against metronome/manifest.xml #decision
+    - View model
+        - One MainViewModel owns the editor draft, the saved list, the link status, the watch state and a one line message for a snackbar #decision
+            - Why: simple, testable without Android, no navigation state needed
+        - The editor always holds a valid preset: edits clamp, out of list option values are ignored #decision
+        - Send, Start and Stop are refused before sending when the link is not Ready, with the reason in the message #decision
+        - No automatic send on edit, the user presses Send to watch #decision #changeable
+            - Why: the user said presets are sent on purpose, and a metronome that changes under your hands mid practice would be worse than one extra tap
