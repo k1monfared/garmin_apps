@@ -1,0 +1,19 @@
+- Android companion: decisions log #decisions
+    - How to read this
+        - One entry per decision, newest at the bottom of each section, with the reason and how to change it
+        - Anything marked #changeable is cheap to reverse
+    - Build setup
+        - Gradle 9.9.4 wrapper, AGP 9.5.3 with its built in Kotlin, Kotlin 2.5.0, Compose BOM 2026.12.00, all the newest stable at 2026-12-13 #decision
+            - Why: a new project has no reason to start on old versions
+            - Change: edit android/gradle/libs.versions.toml, one place
+        - compileSdk 37.1, targetSdk 36, minSdk 26 #decision
+            - Why: the newest Compose libraries refuse to compile against anything below 37.1, Gradle downloaded that platform on its own. targetSdk stays 36 so runtime behavior changes are opted into later. minSdk 26 (Android 8) covers nearly every phone that runs Garmin Connect
+            - Change: android/app/build.gradle.kts
+        - A JDK 21 is installed under ~/.local/share/jdk and pointed to by ~/.gradle/gradle.properties (org.gradle.java.home) #decision
+            - Why: the machine only had a Java runtime with no javac, Gradle cannot compile without one. A user folder install needs no root and touches nothing else
+            - Change: delete ~/.local/share/jdk and the line in ~/.gradle/gradle.properties, or install openjdk-21-jdk-headless with apt
+        - Material icons core only, no extended icon set #decision
+            - Why: the extended set adds many MB to the APK for a handful of icons
+        - Plain Android theme parent with Compose Material 3 drawing everything, dynamic color on Android 12 and later #decision
+        - Garmin Connect IQ Mobile SDK 2.4.0 from Maven Central (com.garmin.connectiq:ciq-companion-app-sdk), the newest published
+        - local.properties (sdk path) and build folders are gitignored
