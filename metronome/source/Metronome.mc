@@ -77,6 +77,8 @@ class Metronome {
             start();
         }
         WatchUi.requestUpdate();
+        // Tell the phone. Not done in start and stop, the app calls stop while it shuts down.
+        Phone.sendState(self);
     }
 
     function start() {
@@ -177,6 +179,28 @@ class Metronome {
         save();
     }
 
+    // Take a preset sent from the phone. Anything invalid changes nothing and returns false.
+    // A running beat keeps going on the new tempo, the next tick starts the new bar.
+    function applyPreset(d) as Boolean {
+        if (!Preset.isValid(d, config)) { return false; }
+        bpm = d["bpm"];
+        numerator = d["beats"];
+        pattern = (d["pattern"] as Array).slice(null, null);
+        feedback = d["feedback"];
+        primaryTone = d["primaryTone"];
+        secondaryTone = d["secondaryTone"];
+        vibration = d["vibration"];
+        step = d["step"];
+        beat = -1;
+        // The button focus could now point past the last dot.
+        if (nav.mode == NAV_INSIDE) { nav.mode = NAV_MOVE; }
+        nav.cursor = 0;
+        save();
+        if (running) { resync(); }
+        WatchUi.requestUpdate();
+        return true;
+    }
+
     function onTick() as Void {
         _lastTick = System.getTimer();
         beat =(beat + 1) % numerator;
@@ -275,3 +299,57 @@ function testBeepDefaultsAreBeepAndInterval(logger as Logger) as Boolean {
         && Bar.toneAt(0) == Attention.TONE_LOUD_BEEP && Bar.toneAt(3) == Attention.TONE_INTERVAL_ALERT;
 }
 
+
+(:test)
+function testApplyChangesSettings(logger as Logger) as Boolean {
+    var m = new Metronome();
+    var ok = m.applyPreset(goodPreset());
+    var all = m.bpm == 120 && m.numerator == 3 && arraysEqual(m.pattern, [2, 0, 1])
+        && m.feedback == 1 && m.primaryTone == 2 && m.secondaryTone == 1
+        && m.vibration == 50 && m.step == 5;
+    Application.Storage.clearValues();
+    return ok && all;
+}
+
+(:test)
+function testApplyInvalidKeepsSettings(logger as Logger) as Boolean {
+    var m = new Metronome();
+    var bpm = m.bpm;
+    var d = goodPreset();
+    d["bpm"] = 501;
+    var ok = m.applyPreset(d);
+    var same = m.bpm == bpm && m.numerator == 4;
+    Application.Storage.clearValues();
+    return !ok && same;
+}
+
+(:test)
+function testApplyWhileRunningWithFewerBeatsDoesNotCrash(logger as Logger) as Boolean {
+    var m = new Metronome();
+    var rec = new TickRecorder();
+    m.sink = rec.method(:play);
+    m.numerator = 8;
+    m.pattern = [2, 1, 1, 1, 1, 1, 1, 1];
+    m.running = true;
+    m.beat = 7;
+    var ok = m.applyPreset(goodPreset());
+    // stop() also cancels the timer that applyPreset restarted
+    m.stop();
+    m.beat = 0;
+    m.onTick();
+    m.onTick();
+    var beatOk = m.beat >= 0 && m.beat <= 2;
+    Application.Storage.clearValues();
+    return ok && beatOk && rec.states.size() == 2;
+}
+
+(:test)
+function testApplyDoesNotShareTheMessageArray(logger as Logger) as Boolean {
+    var m = new Metronome();
+    var d = goodPreset();
+    m.applyPreset(d);
+    m.cycleDot(0);
+    var untouched = d["pattern"][0] == 2;
+    Application.Storage.clearValues();
+    return untouched;
+}

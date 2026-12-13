@@ -50,6 +50,10 @@ One build covers both kinds of watch. It checks at runtime whether the watch has
 
 UP and DOWN move a focus box between the items on screen: beats, tempo, settings icon, the dots, and a Start label at the bottom. START enters the focused item, and then UP and DOWN change it. Inside the dots, each dot is focusable and START cycles it. BACK steps out one level. While the metronome runs, UP and DOWN only change the tempo (UP faster) and START stops it.
 
+## Phone companion
+
+An optional Android app, [`../android/`](../android/README.md), sends presets to the watch and starts or stops it from the phone. The watch checks every preset it receives and ignores anything invalid. Without the phone app nothing changes: the watch app is complete on its own.
+
 ## Settings
 
 | Setting | Choices |
@@ -72,7 +76,7 @@ Tap an item to step through its values.
 
 ## Tested on
 
-Tested on a real fenix 8 Solar 51mm (280 by 280 touch screen), with the earlier touch only build. All 134 models build and pass the 67 unit tests in the Garmin simulator. The button controls have not been seen on a real watch, and the button screens have not been checked by eye. Sound and vibration timing has been checked by ear on one watch only. The original Instinct and Instinct Solar are not in the Connect IQ SDK, so they are not supported.
+Tested on a real fenix 8 Solar 51mm (280 by 280 touch screen), with an earlier build that had touch controls only. The files now offered add receiving presets from the phone. All 134 models build and pass the 88 unit tests in the Garmin simulator. The button controls have not been seen on a real watch, and the button screens have not been checked by eye. Sound and vibration timing has been checked by ear on one watch only. The original Instinct and Instinct Solar are not in the Connect IQ SDK, so they are not supported.
 
 ## Build from source
 

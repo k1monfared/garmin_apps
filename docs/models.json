@@ -9,7 +9,7 @@
       "id": "fenix943mm",
       "label": "fēnix 9 43mm",
       "file": "metronome-fenix943mm.prg",
-      "kb": 124,
+      "kb": 129,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -18,7 +18,7 @@
       "id": "fenix947mm",
       "label": "fēnix 9 47mm / 51mm",
       "file": "metronome-fenix947mm.prg",
-      "kb": 127,
+      "kb": 131,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -32,7 +32,7 @@
       "id": "fenix9pro43mm",
       "label": "fēnix 9 Pro 43mm",
       "file": "metronome-fenix9pro43mm.prg",
-      "kb": 125,
+      "kb": 129,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -41,7 +41,7 @@
       "id": "fenix9pro47mm",
       "label": "fēnix 9 Pro 47mm",
       "file": "metronome-fenix9pro47mm.prg",
-      "kb": 127,
+      "kb": 131,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -50,7 +50,7 @@
       "id": "fenix9pro51mm",
       "label": "fēnix 9 Pro 51mm",
       "file": "metronome-fenix9pro51mm.prg",
-      "kb": 127,
+      "kb": 131,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -59,7 +59,7 @@
       "id": "fenix9prosolar47mm",
       "label": "fēnix 9 Pro Solar 47mm",
       "file": "metronome-fenix9prosolar47mm.prg",
-      "kb": 119,
+      "kb": 123,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -68,7 +68,7 @@
       "id": "fenix9prosolar51mm",
       "label": "fēnix 9 Pro Solar 51mm",
       "file": "metronome-fenix9prosolar51mm.prg",
-      "kb": 119,
+      "kb": 123,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -82,7 +82,7 @@
       "id": "fenix843mm",
       "label": "fēnix 8 43mm",
       "file": "metronome-fenix843mm.prg",
-      "kb": 120,
+      "kb": 129,
       "host": "repo",
       "version": "touch",
       "tested": "simulator"
@@ -91,7 +91,7 @@
       "id": "fenix847mm",
       "label": "fēnix 8 47mm / 51mm / tactix 8 47mm / 51mm / quatix 8 47mm / 51mm",
       "file": "metronome-fenix847mm.prg",
-      "kb": 122,
+      "kb": 131,
       "host": "repo",
       "version": "touch",
       "tested": "simulator"
@@ -100,7 +100,7 @@
       "id": "fenix8solar47mm",
       "label": "fēnix 8 Solar 47mm",
       "file": "metronome-fenix8solar47mm.prg",
-      "kb": 114,
+      "kb": 123,
       "host": "repo",
       "version": "touch",
       "tested": "simulator"
@@ -109,7 +109,7 @@
       "id": "fenix8solar51mm",
       "label": "fēnix 8 Solar 51mm / tactix 8 Solar 51mm",
       "file": "metronome-fenix8solar51mm.prg",
-      "kb": 114,
+      "kb": 123,
       "host": "repo",
       "version": "touch",
       "tested": "real watch"
@@ -123,7 +123,7 @@
       "id": "fenix8pro47mm",
       "label": "fēnix 8 Pro 47mm / 51mm / MicroLED / quatix 8 Pro 47mm / 51mm",
       "file": "metronome-fenix8pro47mm.prg",
-      "kb": 122,
+      "kb": 131,
       "host": "repo",
       "version": "touch",
       "tested": "simulator"
@@ -137,7 +137,7 @@
       "id": "fenix7",
       "label": "fēnix 7 / quatix 7",
       "file": "metronome-fenix7.prg",
-      "kb": 119,
+      "kb": 123,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -146,7 +146,7 @@
       "id": "fenix7s",
       "label": "fēnix 7S",
       "file": "metronome-fenix7s.prg",
-      "kb": 119,
+      "kb": 123,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -155,7 +155,7 @@
       "id": "fenix7x",
       "label": "fēnix 7X / tactix 7 / quatix 7X Solar / Enduro 2",
       "file": "metronome-fenix7x.prg",
-      "kb": 119,
+      "kb": 123,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -169,7 +169,7 @@
       "id": "fenix7pro",
       "label": "fēnix 7 Pro",
       "file": "metronome-fenix7pro.prg",
-      "kb": 119,
+      "kb": 123,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -178,7 +178,7 @@
       "id": "fenix7pronowifi",
       "label": "fēnix 7 Pro - Solar Edition (no Wi-Fi)",
       "file": "metronome-fenix7pronowifi.prg",
-      "kb": 119,
+      "kb": 123,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -187,7 +187,7 @@
       "id": "fenix7spro",
       "label": "fēnix 7S Pro",
       "file": "metronome-fenix7spro.prg",
-      "kb": 119,
+      "kb": 123,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -196,7 +196,7 @@
       "id": "fenix7xpro",
       "label": "fēnix 7X Pro",
       "file": "metronome-fenix7xpro.prg",
-      "kb": 119,
+      "kb": 123,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -205,7 +205,7 @@
       "id": "fenix7xpronowifi",
       "label": "fēnix 7X Pro - Solar Edition (no Wi-Fi)",
       "file": "metronome-fenix7xpronowifi.prg",
-      "kb": 119,
+      "kb": 123,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -219,7 +219,7 @@
       "id": "fenixe",
       "label": "fēnix E",
       "file": "metronome-fenixe.prg",
-      "kb": 124,
+      "kb": 129,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -233,7 +233,7 @@
       "id": "fenix6",
       "label": "fēnix 6 / 6 Solar / 6 Dual Power",
       "file": "metronome-fenix6.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -242,7 +242,7 @@
       "id": "fenix6s",
       "label": "fēnix 6S / 6S Solar / 6S Dual Power",
       "file": "metronome-fenix6s.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -251,7 +251,7 @@
       "id": "fenix6pro",
       "label": "fēnix 6 Pro / 6 Sapphire / 6 Pro Solar / 6 Pro Dual Power / quatix 6",
       "file": "metronome-fenix6pro.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -260,7 +260,7 @@
       "id": "fenix6spro",
       "label": "fēnix 6S Pro / 6S Sapphire / 6S Pro Solar / 6S Pro Dual Power",
       "file": "metronome-fenix6spro.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -269,7 +269,7 @@
       "id": "fenix6xpro",
       "label": "fēnix 6X Pro / 6X Sapphire / 6X Pro Solar / tactix Delta Sapphire / Delta Solar / Delta Solar - Ballistics Edition / quatix 6X / 6X Solar / 6X Dual Power",
       "file": "metronome-fenix6xpro.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -283,7 +283,7 @@
       "id": "fenix5plus",
       "label": "fēnix 5 Plus",
       "file": "metronome-fenix5plus.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -292,7 +292,7 @@
       "id": "fenix5splus",
       "label": "fēnix 5S Plus",
       "file": "metronome-fenix5splus.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -301,7 +301,7 @@
       "id": "fenix5xplus",
       "label": "fēnix 5X Plus",
       "file": "metronome-fenix5xplus.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -315,7 +315,7 @@
       "id": "fenix5",
       "label": "fēnix 5 / quatix 5",
       "file": "metronome-fenix5.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -324,7 +324,7 @@
       "id": "fenix5s",
       "label": "fēnix 5S",
       "file": "metronome-fenix5s.prg",
-      "kb": 121,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -333,7 +333,7 @@
       "id": "fenix5x",
       "label": "fēnix 5X / tactix Charlie",
       "file": "metronome-fenix5x.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -347,7 +347,7 @@
       "id": "fenixchronos",
       "label": "fēnix Chronos",
       "file": "metronome-fenixchronos.prg",
-      "kb": 121,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -366,7 +366,7 @@
       "id": "epix2",
       "label": "epix (Gen 2) / quatix 7 Sapphire",
       "file": "metronome-epix2.prg",
-      "kb": 124,
+      "kb": 129,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -380,7 +380,7 @@
       "id": "epix2pro42mm",
       "label": "epix Pro (Gen 2) 42mm",
       "file": "metronome-epix2pro42mm.prg",
-      "kb": 125,
+      "kb": 129,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -389,7 +389,7 @@
       "id": "epix2pro47mm",
       "label": "epix Pro (Gen 2) 47mm / quatix 7 Pro",
       "file": "metronome-epix2pro47mm.prg",
-      "kb": 125,
+      "kb": 129,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -398,7 +398,7 @@
       "id": "epix2pro51mm",
       "label": "epix Pro (Gen 2) 51mm / D2 Mach 1 Pro / tactix 7 – AMOLED Edition",
       "file": "metronome-epix2pro51mm.prg",
-      "kb": 125,
+      "kb": 129,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -417,7 +417,7 @@
       "id": "fr970",
       "label": "Forerunner 970",
       "file": "metronome-fr970.prg",
-      "kb": 127,
+      "kb": 131,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -431,7 +431,7 @@
       "id": "fr965",
       "label": "Forerunner 965",
       "file": "metronome-fr965.prg",
-      "kb": 127,
+      "kb": 131,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -445,7 +445,7 @@
       "id": "fr955",
       "label": "Forerunner 955 / Solar",
       "file": "metronome-fr955.prg",
-      "kb": 119,
+      "kb": 123,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -459,7 +459,7 @@
       "id": "fr945",
       "label": "Forerunner 945",
       "file": "metronome-fr945.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -468,7 +468,7 @@
       "id": "fr945lte",
       "label": "Forerunner 945 LTE",
       "file": "metronome-fr945lte.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -482,7 +482,7 @@
       "id": "fr935",
       "label": "Forerunner 935",
       "file": "metronome-fr935.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -496,7 +496,7 @@
       "id": "fr745",
       "label": "Forerunner 745",
       "file": "metronome-fr745.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -510,7 +510,7 @@
       "id": "fr645",
       "label": "Forerunner 645",
       "file": "metronome-fr645.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -519,7 +519,7 @@
       "id": "fr645m",
       "label": "Forerunner 645 Music",
       "file": "metronome-fr645m.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -533,7 +533,7 @@
       "id": "fr57042mm",
       "label": "Forerunner 570 42mm",
       "file": "metronome-fr57042mm.prg",
-      "kb": 124,
+      "kb": 128,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -542,7 +542,7 @@
       "id": "fr57047mm",
       "label": "Forerunner 570 47mm",
       "file": "metronome-fr57047mm.prg",
-      "kb": 127,
+      "kb": 131,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -556,7 +556,7 @@
       "id": "fr265",
       "label": "Forerunner 265",
       "file": "metronome-fr265.prg",
-      "kb": 124,
+      "kb": 129,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -565,7 +565,7 @@
       "id": "fr265s",
       "label": "Forerunner 265s",
       "file": "metronome-fr265s.prg",
-      "kb": 124,
+      "kb": 129,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -579,7 +579,7 @@
       "id": "fr255",
       "label": "Forerunner 255",
       "file": "metronome-fr255.prg",
-      "kb": 119,
+      "kb": 123,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -588,7 +588,7 @@
       "id": "fr255m",
       "label": "Forerunner 255 Music",
       "file": "metronome-fr255m.prg",
-      "kb": 119,
+      "kb": 123,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -597,7 +597,7 @@
       "id": "fr255s",
       "label": "Forerunner 255s",
       "file": "metronome-fr255s.prg",
-      "kb": 119,
+      "kb": 123,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -606,7 +606,7 @@
       "id": "fr255sm",
       "label": "Forerunner 255s Music",
       "file": "metronome-fr255sm.prg",
-      "kb": 119,
+      "kb": 123,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -620,7 +620,7 @@
       "id": "fr245",
       "label": "Forerunner 245",
       "file": "metronome-fr245.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -629,7 +629,7 @@
       "id": "fr245m",
       "label": "Forerunner 245 Music",
       "file": "metronome-fr245m.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -643,7 +643,7 @@
       "id": "fr170",
       "label": "Forerunner 170",
       "file": "metronome-fr170.prg",
-      "kb": 124,
+      "kb": 128,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -652,7 +652,7 @@
       "id": "fr170m",
       "label": "Forerunner 170 Music",
       "file": "metronome-fr170m.prg",
-      "kb": 124,
+      "kb": 128,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -666,7 +666,7 @@
       "id": "fr165",
       "label": "Forerunner 165",
       "file": "metronome-fr165.prg",
-      "kb": 125,
+      "kb": 130,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -675,7 +675,7 @@
       "id": "fr165m",
       "label": "Forerunner 165 Music",
       "file": "metronome-fr165m.prg",
-      "kb": 125,
+      "kb": 130,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -689,7 +689,7 @@
       "id": "fr70",
       "label": "Forerunner 70",
       "file": "metronome-fr70.prg",
-      "kb": 125,
+      "kb": 130,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -703,7 +703,7 @@
       "id": "fr55",
       "label": "Forerunner 55",
       "file": "metronome-fr55.prg",
-      "kb": 121,
+      "kb": 125,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -722,7 +722,7 @@
       "id": "instinct3solar45mm",
       "label": "Instinct 3 Solar / Solar Tactical 45mm / 50mm",
       "file": "metronome-instinct3solar45mm.prg",
-      "kb": 118,
+      "kb": 122,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -731,7 +731,7 @@
       "id": "instinct3amoled45mm",
       "label": "Instinct 3 AMOLED 45mm",
       "file": "metronome-instinct3amoled45mm.prg",
-      "kb": 128,
+      "kb": 132,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -740,7 +740,7 @@
       "id": "instinct3amoled50mm",
       "label": "Instinct 3 AMOLED 50mm",
       "file": "metronome-instinct3amoled50mm.prg",
-      "kb": 128,
+      "kb": 132,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -754,7 +754,7 @@
       "id": "instinct2",
       "label": "Instinct 2 / Solar / Dual Power / dēzl Edition",
       "file": "metronome-instinct2.prg",
-      "kb": 121,
+      "kb": 125,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -763,7 +763,7 @@
       "id": "instinct2s",
       "label": "Instinct 2S / Solar / Dual Power",
       "file": "metronome-instinct2s.prg",
-      "kb": 121,
+      "kb": 125,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -772,7 +772,7 @@
       "id": "instinct2x",
       "label": "Instinct 2X Solar",
       "file": "metronome-instinct2x.prg",
-      "kb": 121,
+      "kb": 125,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -786,7 +786,7 @@
       "id": "instinctcrossover",
       "label": "Instinct Crossover",
       "file": "metronome-instinctcrossover.prg",
-      "kb": 120,
+      "kb": 125,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -795,7 +795,7 @@
       "id": "instinctcrossoveramoled",
       "label": "Instinct Crossover AMOLED",
       "file": "metronome-instinctcrossoveramoled.prg",
-      "kb": 121,
+      "kb": 125,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -809,7 +809,7 @@
       "id": "instincte40mm",
       "label": "Instinct E 40mm",
       "file": "metronome-instincte40mm.prg",
-      "kb": 118,
+      "kb": 122,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -818,7 +818,7 @@
       "id": "instincte45mm",
       "label": "Instinct E 45mm",
       "file": "metronome-instincte45mm.prg",
-      "kb": 118,
+      "kb": 122,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -837,7 +837,7 @@
       "id": "venux1",
       "label": "Venu X1",
       "file": "metronome-venux1.prg",
-      "kb": 127,
+      "kb": 131,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -851,7 +851,7 @@
       "id": "venu441mm",
       "label": "Venu 4 41mm",
       "file": "metronome-venu441mm.prg",
-      "kb": 124,
+      "kb": 128,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -860,7 +860,7 @@
       "id": "venu445mm",
       "label": "Venu 4 45mm / D2 Air X15",
       "file": "metronome-venu445mm.prg",
-      "kb": 127,
+      "kb": 131,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -874,7 +874,7 @@
       "id": "venu3",
       "label": "Venu 3",
       "file": "metronome-venu3.prg",
-      "kb": 128,
+      "kb": 132,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -883,7 +883,7 @@
       "id": "venu3s",
       "label": "Venu 3S",
       "file": "metronome-venu3s.prg",
-      "kb": 128,
+      "kb": 132,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -897,7 +897,7 @@
       "id": "venu2",
       "label": "Venu 2",
       "file": "metronome-venu2.prg",
-      "kb": 128,
+      "kb": 132,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -906,7 +906,7 @@
       "id": "venu2s",
       "label": "Venu 2S",
       "file": "metronome-venu2s.prg",
-      "kb": 125,
+      "kb": 129,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -915,7 +915,7 @@
       "id": "venu2plus",
       "label": "Venu 2 Plus",
       "file": "metronome-venu2plus.prg",
-      "kb": 128,
+      "kb": 132,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -929,7 +929,7 @@
       "id": "venu",
       "label": "Venu",
       "file": "metronome-venu.prg",
-      "kb": 127,
+      "kb": 131,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -938,7 +938,7 @@
       "id": "venud",
       "label": "Venu Mercedes-Benz Collection",
       "file": "metronome-venud.prg",
-      "kb": 127,
+      "kb": 131,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -952,7 +952,7 @@
       "id": "venusq2",
       "label": "Venu Sq 2",
       "file": "metronome-venusq2.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -961,7 +961,7 @@
       "id": "venusq2m",
       "label": "Venu Sq 2 Music",
       "file": "metronome-venusq2m.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -975,7 +975,7 @@
       "id": "venusq",
       "label": "Venu Sq",
       "file": "metronome-venusq.prg",
-      "kb": 123,
+      "kb": 127,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -984,7 +984,7 @@
       "id": "venusqm",
       "label": "Venu Sq. Music Edition",
       "file": "metronome-venusqm.prg",
-      "kb": 123,
+      "kb": 127,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1003,7 +1003,7 @@
       "id": "vivoactive6",
       "label": "vívoactive 6",
       "file": "metronome-vivoactive6.prg",
-      "kb": 124,
+      "kb": 128,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1017,7 +1017,7 @@
       "id": "vivoactive5",
       "label": "vívoactive 5",
       "file": "metronome-vivoactive5.prg",
-      "kb": 126,
+      "kb": 131,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1031,7 +1031,7 @@
       "id": "vivoactive4",
       "label": "vívoactive 4",
       "file": "metronome-vivoactive4.prg",
-      "kb": 121,
+      "kb": 126,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1040,7 +1040,7 @@
       "id": "vivoactive4s",
       "label": "vívoactive 4S",
       "file": "metronome-vivoactive4s.prg",
-      "kb": 121,
+      "kb": 125,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1054,7 +1054,7 @@
       "id": "vivoactive3",
       "label": "vívoactive 3",
       "file": "metronome-vivoactive3.prg",
-      "kb": 121,
+      "kb": 126,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1063,7 +1063,7 @@
       "id": "vivoactive3d",
       "label": "vívoactive 3 Mercedes-Benz Collection",
       "file": "metronome-vivoactive3d.prg",
-      "kb": 121,
+      "kb": 126,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1072,7 +1072,7 @@
       "id": "vivoactive3m",
       "label": "vívoactive 3 Music",
       "file": "metronome-vivoactive3m.prg",
-      "kb": 121,
+      "kb": 126,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1081,7 +1081,7 @@
       "id": "vivoactive3mlte",
       "label": "vívoactive 3 Music LTE",
       "file": "metronome-vivoactive3mlte.prg",
-      "kb": 121,
+      "kb": 126,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1100,7 +1100,7 @@
       "id": "marq3",
       "label": "MARQ (Gen 3) Athlete / Adventurer / Aviator / Commander / Golfer / Diver",
       "file": "metronome-marq3.prg",
-      "kb": 127,
+      "kb": 131,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1114,7 +1114,7 @@
       "id": "marq2",
       "label": "MARQ (Gen 2) Athlete / Adventurer / Captain / Golfer / Carbon Edition / Commander - Carbon Edition",
       "file": "metronome-marq2.prg",
-      "kb": 124,
+      "kb": 129,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1123,7 +1123,7 @@
       "id": "marq2aviator",
       "label": "MARQ (Gen 2) Aviator",
       "file": "metronome-marq2aviator.prg",
-      "kb": 125,
+      "kb": 129,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1137,7 +1137,7 @@
       "id": "marqadventurer",
       "label": "MARQ Adventurer",
       "file": "metronome-marqadventurer.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -1146,7 +1146,7 @@
       "id": "marqathlete",
       "label": "MARQ Athlete",
       "file": "metronome-marqathlete.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -1155,7 +1155,7 @@
       "id": "marqaviator",
       "label": "MARQ Aviator",
       "file": "metronome-marqaviator.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -1164,7 +1164,7 @@
       "id": "marqcaptain",
       "label": "MARQ Captain / MARQ Captain: American Magic Edition",
       "file": "metronome-marqcaptain.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -1173,7 +1173,7 @@
       "id": "marqcommander",
       "label": "MARQ Commander",
       "file": "metronome-marqcommander.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -1182,7 +1182,7 @@
       "id": "marqdriver",
       "label": "MARQ Driver",
       "file": "metronome-marqdriver.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -1191,7 +1191,7 @@
       "id": "marqexpedition",
       "label": "MARQ Expedition",
       "file": "metronome-marqexpedition.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -1200,7 +1200,7 @@
       "id": "marqgolfer",
       "label": "MARQ Golfer",
       "file": "metronome-marqgolfer.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -1219,7 +1219,7 @@
       "id": "enduro4",
       "label": "Enduro 4",
       "file": "metronome-enduro4.prg",
-      "kb": 119,
+      "kb": 123,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1233,7 +1233,7 @@
       "id": "enduro3",
       "label": "Enduro 3",
       "file": "metronome-enduro3.prg",
-      "kb": 119,
+      "kb": 123,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1247,7 +1247,7 @@
       "id": "enduro",
       "label": "Enduro",
       "file": "metronome-enduro.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -1266,7 +1266,7 @@
       "id": "descentmk343mm",
       "label": "Descent Mk3 43mm / Mk3i 43mm",
       "file": "metronome-descentmk343mm.prg",
-      "kb": 125,
+      "kb": 129,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1275,7 +1275,7 @@
       "id": "descentmk351mm",
       "label": "Descent Mk3i 51mm",
       "file": "metronome-descentmk351mm.prg",
-      "kb": 125,
+      "kb": 129,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1289,7 +1289,7 @@
       "id": "descentg2",
       "label": "Descent G2",
       "file": "metronome-descentg2.prg",
-      "kb": 128,
+      "kb": 132,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1303,7 +1303,7 @@
       "id": "descentmk2",
       "label": "Descent Mk2 / Mk2i",
       "file": "metronome-descentmk2.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -1312,7 +1312,7 @@
       "id": "descentmk2s",
       "label": "Descent Mk2 S",
       "file": "metronome-descentmk2s.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -1326,7 +1326,7 @@
       "id": "descentmk1",
       "label": "Descent Mk1",
       "file": "metronome-descentmk1.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -1340,7 +1340,7 @@
       "id": "descentg1",
       "label": "Descent G1 / G1 Solar",
       "file": "metronome-descentg1.prg",
-      "kb": 121,
+      "kb": 125,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -1359,7 +1359,7 @@
       "id": "approachs7243mm",
       "label": "Approach S72 43mm",
       "file": "metronome-approachs7243mm.prg",
-      "kb": 125,
+      "kb": 129,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1368,7 +1368,7 @@
       "id": "approachs7247mm",
       "label": "Approach S72 47mm",
       "file": "metronome-approachs7247mm.prg",
-      "kb": 127,
+      "kb": 132,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1382,7 +1382,7 @@
       "id": "approachs7042mm",
       "label": "Approach S70 42mm",
       "file": "metronome-approachs7042mm.prg",
-      "kb": 125,
+      "kb": 129,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1391,7 +1391,7 @@
       "id": "approachs7047mm",
       "label": "Approach S70 47mm",
       "file": "metronome-approachs7047mm.prg",
-      "kb": 128,
+      "kb": 132,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1405,7 +1405,7 @@
       "id": "approachs62",
       "label": "Approach S62",
       "file": "metronome-approachs62.prg",
-      "kb": 121,
+      "kb": 126,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1419,7 +1419,7 @@
       "id": "approachs50",
       "label": "Approach S50",
       "file": "metronome-approachs50.prg",
-      "kb": 126,
+      "kb": 131,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1438,7 +1438,7 @@
       "id": "d2air",
       "label": "D2 Air",
       "file": "metronome-d2air.prg",
-      "kb": 127,
+      "kb": 131,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1447,7 +1447,7 @@
       "id": "d2airx10",
       "label": "D2 Air X10",
       "file": "metronome-d2airx10.prg",
-      "kb": 128,
+      "kb": 132,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1461,7 +1461,7 @@
       "id": "d2mach1",
       "label": "D2 Mach 1",
       "file": "metronome-d2mach1.prg",
-      "kb": 124,
+      "kb": 129,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1475,7 +1475,7 @@
       "id": "d2mach2",
       "label": "D2 Mach 2",
       "file": "metronome-d2mach2.prg",
-      "kb": 127,
+      "kb": 131,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1484,7 +1484,7 @@
       "id": "d2mach2pro",
       "label": "D2 Mach 2 Pro",
       "file": "metronome-d2mach2pro.prg",
-      "kb": 127,
+      "kb": 131,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1498,7 +1498,7 @@
       "id": "d2delta",
       "label": "D2 Delta",
       "file": "metronome-d2delta.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -1507,7 +1507,7 @@
       "id": "d2deltapx",
       "label": "D2 Delta PX",
       "file": "metronome-d2deltapx.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -1516,7 +1516,7 @@
       "id": "d2deltas",
       "label": "D2 Delta S",
       "file": "metronome-d2deltas.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -1530,7 +1530,7 @@
       "id": "d2charlie",
       "label": "D2 Charlie",
       "file": "metronome-d2charlie.prg",
-      "kb": 122,
+      "kb": 126,
       "host": "release",
       "version": "buttons",
       "tested": "simulator"
@@ -1549,7 +1549,7 @@
       "id": "legacyherocaptainmarvel",
       "label": "Captain Marvel",
       "file": "metronome-legacyherocaptainmarvel.prg",
-      "kb": 121,
+      "kb": 126,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1563,7 +1563,7 @@
       "id": "legacyherofirstavenger",
       "label": "First Avenger",
       "file": "metronome-legacyherofirstavenger.prg",
-      "kb": 121,
+      "kb": 126,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1577,7 +1577,7 @@
       "id": "legacysagadarthvader",
       "label": "Darth Vader",
       "file": "metronome-legacysagadarthvader.prg",
-      "kb": 121,
+      "kb": 126,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
@@ -1591,7 +1591,7 @@
       "id": "legacysagarey",
       "label": "Rey",
       "file": "metronome-legacysagarey.prg",
-      "kb": 121,
+      "kb": 125,
       "host": "release",
       "version": "touch",
       "tested": "simulator"
