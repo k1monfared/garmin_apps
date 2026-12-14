@@ -259,3 +259,10 @@
 
 - Silent beats do not light (2026-12-13) #decision
     - An empty circle keeps only the ring while it is the current beat. It is no longer filled with the last beat's color.
+
+- Option groups and motion (2026-12-14) #decision
+    - Options that belong to a toggle (tone pickers, vibration strength) sit in a lightly tinted block with a thin rule on its left edge, directly under the toggle. Land on the beat is a section, so it only moves, with no tint.
+    - Appearing is a fade plus expand of 200 ms, leaving is a fade plus shrink of 150 ms, set in OptionMotion. Only AnimatedVisibility is used, so hidden content leaves the composition and screen readers skip it.
+    - Rule for new options: they appear below what controls them, never above, so nothing under the thumb shifts.
+    - Known small cost: a hidden group still counts as a child of its column, so the column's spacing (8 dp in a section, 20 dp on the screen) remains below the last visible item. It is not noticeable in use.
+    - Not covered by automated tests: the motion itself. Only the timings are tested. Check by hand with the phone setting Remove animations on and off, and at the largest font size.
