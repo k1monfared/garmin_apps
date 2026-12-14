@@ -27,6 +27,7 @@ class MainActivity : ComponentActivity() {
                 link,
                 (application as MetronomeApplication).player,
                 PrefsSelectionStore(applicationContext),
+                (application as MetronomeApplication).flashStore,
             ) as T
         }
     }

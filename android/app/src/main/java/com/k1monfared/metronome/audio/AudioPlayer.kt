@@ -17,6 +17,10 @@ import androidx.core.content.ContextCompat
 import com.k1monfared.metronome.Limits
 import com.k1monfared.metronome.Player
 import com.k1monfared.metronome.Preset
+import com.k1monfared.metronome.BeatEvent
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -31,6 +35,9 @@ class AudioPlayer(context: Context) : Player {
     override val playing: StateFlow<Boolean> = _playing
     private val _beat = MutableStateFlow(-1)
     override val beat: StateFlow<Int> = _beat
+
+    private val _events = MutableSharedFlow<BeatEvent>(extraBufferCapacity = 16, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    override val beatEvents: SharedFlow<BeatEvent> = _events
 
     @Volatile private var preset: Preset = Preset.default()
     @Volatile private var running = false
@@ -112,6 +119,7 @@ class AudioPlayer(context: Context) : Player {
                     _beat.value = beat
                     if (state != Limits.BEAT_OFF) {
                         val accent = state == Limits.BEAT_PRIMARY
+                        _events.tryEmit(BeatEvent(beat, accent))
                         val sound = p.phone
                         if (sound.beeps) {
                             val tone = if (accent) sound.primaryTone else sound.secondaryTone

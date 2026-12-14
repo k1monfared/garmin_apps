@@ -10,6 +10,9 @@ class FakePlayer : Player {
     private val _beat = MutableStateFlow(-1)
     override val beat: StateFlow<Int> = _beat
 
+    val events = kotlinx.coroutines.flow.MutableSharedFlow<BeatEvent>(extraBufferCapacity = 16)
+    override val beatEvents: kotlinx.coroutines.flow.SharedFlow<BeatEvent> = events
+
     val started = mutableListOf<Preset>()
     val updates = mutableListOf<Preset>()
     var stops = 0

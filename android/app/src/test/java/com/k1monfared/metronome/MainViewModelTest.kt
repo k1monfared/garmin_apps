@@ -18,7 +18,7 @@ class MainViewModelTest {
     private val player = FakePlayer()
     private val selection = MemorySelectionStore()
     private val scope = TestScope(UnconfinedTestDispatcher())
-    private fun vm() = MainViewModel(store, link, player, selection, scope)
+    private fun vm() = MainViewModel(store, link, player, selection, scope = scope)
     private fun twoWatches() { link = FakeWatchLink(listOf(watch(1, "Fenix"), watch(2, "Venu"))) }
     private fun codes() = link.sent.map { it.first["m"] }
 

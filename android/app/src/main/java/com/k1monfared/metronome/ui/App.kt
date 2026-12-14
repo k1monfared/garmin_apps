@@ -36,6 +36,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import com.k1monfared.metronome.FlashSettings
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.k1monfared.metronome.MainViewModel
 
@@ -46,6 +51,7 @@ private sealed interface Dialog {
     data class Delete(val name: String) : Dialog
 }
 
+private const val SCREEN_FLASH_ALPHA = 0.6f
 private const val EDITOR = 0
 private const val WATCH = 1
 private const val PRESETS = 2
@@ -62,6 +68,15 @@ fun App(vm: MainViewModel) {
     val phonePlaying by vm.phonePlaying.collectAsStateWithLifecycle()
     val beat by vm.beat.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
+    val flashSettings by vm.flashSettings.collectAsStateWithLifecycle()
+    val flash = remember { BeatFlash() }
+    LaunchedEffect(Unit) {
+        vm.beatEvents.collect { e ->
+            val s = vm.flashSettings.value
+            // One job for each beat, so a new pulse starts at once even when the last one is still fading.
+            if (s.lightUpDots || s.flashScreen) launch { flash.fire(Color(s.colorFor(e.accent))) }
+        }
+    }
 
     val pager = rememberPagerState(initialPage = EDITOR) { 3 }
     val scope = rememberCoroutineScope()
@@ -77,6 +92,7 @@ fun App(vm: MainViewModel) {
         }
     }
 
+    Box(Modifier.fillMaxSize()) {
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbar, Modifier.navigationBarsPadding()) },
@@ -112,7 +128,10 @@ fun App(vm: MainViewModel) {
             modifier = Modifier.padding(inner).swipeToChangeTab(pages = 3, current = { pager.currentPage }, go = ::go),
         ) { page ->
           when (page) {
-            EDITOR -> EditorScreen(vm, current, if (phonePlaying) beat else -1, body)
+            EDITOR -> EditorScreen(
+                vm, current, if (phonePlaying) beat else -1,
+                if (flashSettings.lightUpDots) flash else null, flashSettings, body,
+            )
             WATCH -> WatchScreen(vm, current, link, devices, states, selected, body)
             else -> PresetsScreen(
                 presets = presets,
@@ -124,6 +143,12 @@ fun App(vm: MainViewModel) {
             )
           }
         }
+    }
+
+    // Drawn over everything and never touched: it has no pointer handling, so taps go through.
+    if (flashSettings.flashScreen) {
+        Box(Modifier.fillMaxSize().drawBehind { drawRect(flash.color, alpha = flash.pulse.value * SCREEN_FLASH_ALPHA) })
+    }
     }
 
     when (val d = dialog) {

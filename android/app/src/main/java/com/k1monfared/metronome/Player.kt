@@ -1,5 +1,6 @@
 package com.k1monfared.metronome
 
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /** The metronome on the phone itself. The real one makes sound, tests use a fake. */
@@ -8,6 +9,9 @@ interface Player {
 
     /** Index of the beat that played last, or -1 when stopped. */
     val beat: StateFlow<Int>
+
+    /** One event for each beat that is played, for lights. Silent beats give none. */
+    val beatEvents: SharedFlow<BeatEvent>
 
     fun start(preset: Preset)
 

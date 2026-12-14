@@ -15,19 +15,20 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.k1monfared.metronome.FlashSettings
 import com.k1monfared.metronome.MainViewModel
 import com.k1monfared.metronome.Preset
 import com.k1monfared.metronome.Side
 
 /** The metronome itself: tempo, beats and how the phone sounds. Nothing here needs a watch. */
 @Composable
-fun EditorScreen(vm: MainViewModel, p: Preset, activeBeat: Int, modifier: Modifier = Modifier) {
+fun EditorScreen(vm: MainViewModel, p: Preset, activeBeat: Int, flash: BeatFlash?, flashSettings: FlashSettings, modifier: Modifier = Modifier) {
     Column(
         modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         TempoSection(vm, p.bpm)
-        BeatsSection(vm, p, activeBeat)
+        BeatsSection(vm, p, activeBeat, flash)
         Section("Sound on this phone") {
             SoundSettings(vm, Side.PHONE, p.phone)
             if (p.phone.vibrates) {
@@ -39,5 +40,6 @@ fun EditorScreen(vm: MainViewModel, p: Preset, activeBeat: Int, modifier: Modifi
                 if (help) VibrationHelpDialog(vm) { help = false }
             }
         }
+        FlashSection(vm, flashSettings)
     }
 }

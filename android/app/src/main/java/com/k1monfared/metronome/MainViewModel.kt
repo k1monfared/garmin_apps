@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -25,6 +26,7 @@ class MainViewModel(
     private val watchLink: WatchLink,
     private val player: Player,
     private val selectionStore: SelectionStore = MemorySelectionStore(),
+    private val flash: FlashStore = FlashStore(),
     scope: CoroutineScope? = null,
 ) : ViewModel() {
     private val scope: CoroutineScope = scope ?: viewModelScope
@@ -41,6 +43,10 @@ class MainViewModel(
 
     val phonePlaying: StateFlow<Boolean> get() = player.playing
     val beat: StateFlow<Int> get() = player.beat
+
+    val flashSettings: StateFlow<FlashSettings> get() = flash.settings
+    val beatEvents: SharedFlow<BeatEvent> get() = player.beatEvents
+    fun setFlash(change: (FlashSettings) -> FlashSettings) = flash.update(change)
 
     private val chosen = MutableStateFlow(selectionStore.load())
 

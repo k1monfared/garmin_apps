@@ -171,7 +171,7 @@ fun TempoSection(vm: MainViewModel, bpm: Int) {
 
 /** Beats per bar and the dots that set each beat. [activeBeat] is ringed while playing. */
 @Composable
-fun BeatsSection(vm: MainViewModel, p: Preset, activeBeat: Int) {
+fun BeatsSection(vm: MainViewModel, p: Preset, activeBeat: Int, flash: BeatFlash? = null) {
     Section("Beats per bar") {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             OutlinedButton(onClick = { vm.setBeats(p.beats - 1) }, enabled = p.beats > Limits.BEATS_MIN) { Text("-") }
@@ -184,7 +184,7 @@ fun BeatsSection(vm: MainViewModel, p: Preset, activeBeat: Int) {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     repeat(n) {
                         val i = next++
-                        BeatDot(i, p.pattern[i], i == activeBeat) { vm.cycleBeat(i) }
+                        BeatDot(i, p.pattern[i], i == activeBeat, flash) { vm.cycleBeat(i) }
                     }
                 }
             }
@@ -201,7 +201,7 @@ fun BeatsSection(vm: MainViewModel, p: Preset, activeBeat: Int) {
  * A ring around it marks the beat that just played.
  */
 @Composable
-fun BeatDot(index: Int, state: Int, active: Boolean, onClick: () -> Unit) {
+fun BeatDot(index: Int, state: Int, active: Boolean, flash: BeatFlash? = null, onClick: () -> Unit) {
     val color = MaterialTheme.colorScheme.primary
     Box(
         Modifier
@@ -224,6 +224,8 @@ fun BeatDot(index: Int, state: Int, active: Boolean, onClick: () -> Unit) {
             }
             drawCircle(color, r - 1.5.dp.toPx(), center, style = Stroke(width = 3.dp.toPx()))
             if (active) drawCircle(color, r + 3.dp.toPx(), center, style = Stroke(width = 3.dp.toPx()))
+            // The beat's own color, bright at the beat and fading out.
+            if (active && flash != null) drawCircle(flash.color, r + 3.dp.toPx(), center, alpha = flash.pulse.value)
         }
     }
 }
