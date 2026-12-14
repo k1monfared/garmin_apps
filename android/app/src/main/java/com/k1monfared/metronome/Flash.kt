@@ -28,6 +28,9 @@ val FLASH_PALETTE: List<Int> = listOf(
     0xFFFFFFFF.toInt(), // white
 )
 
+/** How long the screen flash can last. The default is the second one. */
+val SCREEN_MS_OPTIONS: List<Int> = listOf(200, 400, 700, 1000)
+
 /** How the phone lights up on the beat. Everything is off until the user turns it on. */
 data class FlashSettings(
     val lightUpDots: Boolean = false,
@@ -35,7 +38,12 @@ data class FlashSettings(
     val accentColor: Int = FLASH_PALETTE[0],
     val normalColor: Int = FLASH_PALETTE[5],
     val torch: TorchMode = TorchMode.OFF,
+    /** How long the screen flash takes to fade out, in milliseconds. One of [SCREEN_MS_OPTIONS]. */
+    val screenMs: Int = SCREEN_MS_OPTIONS[1],
 ) {
+    /** Whether any of the three lights is on. */
+    val anyLight: Boolean get() = lightUpDots || flashScreen || torch != TorchMode.OFF
+
     fun colorFor(accent: Boolean) = if (accent) accentColor else normalColor
 
     /** Whether the camera light blinks for this kind of beat. */
@@ -60,6 +68,7 @@ class FlashStore(private val prefs: SharedPreferences? = null) {
             ?.putInt("accentColor", next.accentColor)
             ?.putInt("normalColor", next.normalColor)
             ?.putInt("torch", next.torch.ordinal)
+            ?.putInt("screenMs", next.screenMs)
             ?.apply()
     }
 
@@ -72,6 +81,7 @@ class FlashStore(private val prefs: SharedPreferences? = null) {
             accentColor = p.getInt("accentColor", d.accentColor),
             normalColor = p.getInt("normalColor", d.normalColor),
             torch = TorchMode.entries.getOrElse(p.getInt("torch", 0)) { TorchMode.OFF },
+            screenMs = p.getInt("screenMs", d.screenMs).takeIf { it in SCREEN_MS_OPTIONS } ?: d.screenMs,
         )
     }
 }

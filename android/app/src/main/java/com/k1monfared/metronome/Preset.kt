@@ -34,17 +34,24 @@ data class Sound(
     val secondaryTone: Int,
     val vibration: Int,
 ) {
-    val beeps: Boolean get() = feedback != 1
-    val vibrates: Boolean get() = feedback != 0
+    /** Feedback is 0 sound, 1 vibration, 2 both. The phone may also be 3, silent, for lights only. */
+    val beeps: Boolean get() = feedback == 0 || feedback == 2
+    val vibrates: Boolean get() = feedback == 1 || feedback == 2
+
+    /** The same sound with sound and vibration switched, as one feedback number. */
+    fun with(sound: Boolean, vibration: Boolean): Sound =
+        copy(feedback = if (sound && vibration) 2 else if (sound) 0 else if (vibration) 1 else SILENT)
 
     /** [toneCount] is how many tones the device offers, see [Limits.PHONE_TONES] and [Limits.WATCH_TONES]. */
     fun isValid(toneCount: Int): Boolean =
-        feedback in Limits.FEEDBACKS.indices &&
+        feedback in 0..SILENT &&
             primaryTone in 0 until toneCount &&
             secondaryTone in 0 until toneCount &&
             vibration in Limits.VIBRATIONS
 
     companion object {
+        const val SILENT = 3
+
         /** The watch default, the same as the watch app's own. */
         fun watchDefault() = Sound(feedback = 2, primaryTone = 0, secondaryTone = 3, vibration = 100)
 
@@ -86,6 +93,7 @@ fun Preset.isValid(): Boolean =
         pattern.all { it in 0..2 } &&
         phone.isValid(Limits.PHONE_TONES.size) &&
         watch.isValid(Limits.WATCH_TONES.size) &&
+        watch.feedback in Limits.FEEDBACKS.indices &&
         step in Limits.STEPS
 
 /** Keeps the beats that still exist, new beats are secondary, the count is clamped to the limits. */

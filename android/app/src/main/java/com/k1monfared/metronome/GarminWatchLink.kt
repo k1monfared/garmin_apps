@@ -51,6 +51,10 @@ class GarminWatchLink(
     private val listening = mutableSetOf<Long>()
     private var sdkReady = false
 
+    /** The last state report of each watch with a running number, so a report that repeats an old one still counts. */
+    private val arrivals = java.util.concurrent.ConcurrentHashMap<Long, Pair<Int, WatchState>>()
+    private val arrivalCount = java.util.concurrent.atomic.AtomicInteger()
+
     override fun start(context: Context) {
         try {
             ciq.initialize(appContext, false, object : ConnectIQ.ConnectIQListener {
@@ -94,7 +98,10 @@ class GarminWatchLink(
                 if (listening.add(id)) {
                     ciq.registerForDeviceEvents(d) { _, _ -> refresh() }
                     ciq.registerForAppEvents(d, app) { from, _, message, _ ->
-                        parseState(message)?.let { st -> _watchStates.value = _watchStates.value + (from.deviceIdentifier to st) }
+                        parseState(message)?.let { st ->
+                            arrivals[from.deviceIdentifier] = arrivalCount.incrementAndGet() to st
+                            _watchStates.value = _watchStates.value + (from.deviceIdentifier to st)
+                        }
                     }
                 }
                 if (isConnected(d)) askIfInstalled(d)
@@ -137,23 +144,44 @@ class GarminWatchLink(
     }
 
     /**
-     * Opens the metronome on the watch, then sends. A message only reaches the app while it is running, so the
-     * open comes first. The watch may ask its wearer to accept the app, so the send is retried for a while.
+     * Opens the metronome on the watch, then sends and waits for the watch to report back that it acted on the
+     * message. A message only reaches the app while it is running, and Garmin Connect says "sent" even when the
+     * watch app was not ready, so a send without a report is tried again.
      */
     private suspend fun sendOne(id: Long, message: Map<String, Any>): SendResult {
         val d = known[id] ?: return SendResult.Failed("That watch is not known.")
         val opened = tryOpen(d)
         if (opened != IQOpenApplicationStatus.APP_IS_ALREADY_RUNNING) delay(OPEN_WAIT_MS)
         var last = IQMessageStatus.FAILURE_UNKNOWN
+        var handedOver = false
         repeat(ATTEMPTS) { attempt ->
+            val before = arrivalCount.get()
             last = trySend(d, message)
-            if (last == IQMessageStatus.SUCCESS) return SendResult.Delivered
-            if (last == IQMessageStatus.FAILURE_DEVICE_NOT_CONNECTED || last == IQMessageStatus.FAILURE_INVALID_DEVICE) {
+            if (last == IQMessageStatus.SUCCESS) {
+                handedOver = true
+                if (awaitReport(id, message, before)) return SendResult.Delivered
+            } else if (last == IQMessageStatus.FAILURE_DEVICE_NOT_CONNECTED || last == IQMessageStatus.FAILURE_INVALID_DEVICE) {
                 return SendResult.Failed(failureReason(last))
+            } else if (attempt < ATTEMPTS - 1) {
+                delay(RETRY_WAIT_MS)
             }
-            if (attempt < ATTEMPTS - 1) delay(RETRY_WAIT_MS)
+        }
+        if (handedOver) {
+            return SendResult.Failed("The watch took the message but did not confirm it. Make sure the metronome is open on the watch and send again.")
         }
         return SendResult.Failed(openedReason(opened) ?: failureReason(last))
+    }
+
+    /** Waits a moment for a new state report from the watch that shows it acted on [message]. */
+    private suspend fun awaitReport(id: Long, message: Map<String, Any>, before: Int): Boolean {
+        var waited = 0L
+        while (waited < CONFIRM_MS) {
+            val a = arrivals[id]
+            if (a != null && a.first > before && confirms(message, a.second)) return true
+            delay(POLL_MS)
+            waited += POLL_MS
+        }
+        return false
     }
 
     /** What the open answer adds to a failed send, or null when it says nothing useful. */
@@ -195,6 +223,8 @@ class GarminWatchLink(
     private companion object {
         const val OPEN_WAIT_MS = 2500L
         const val RETRY_WAIT_MS = 2500L
-        const val ATTEMPTS = 6
+        const val ATTEMPTS = 5
+        const val CONFIRM_MS = 2000L
+        const val POLL_MS = 100L
     }
 }

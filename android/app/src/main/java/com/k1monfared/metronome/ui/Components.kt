@@ -50,6 +50,7 @@ import androidx.compose.ui.semantics.contentDescription as cd
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.k1monfared.metronome.FlashSettings
 import com.k1monfared.metronome.Limits
 import com.k1monfared.metronome.MainViewModel
 import com.k1monfared.metronome.Side
@@ -94,10 +95,10 @@ fun Dropdown(label: String, options: List<String>, selected: Int, onClosed: () -
     }
 }
 
-/** Sound, tones and vibration for one device. Tone pickers show only with a beep, strength only with vibration. */
+/** On and off buttons, tones and vibration strength for one device. Tone pickers show only with sound, strength only with vibration. */
 @Composable
-fun SoundSettings(vm: MainViewModel, side: Side, sound: Sound) {
-    Choice(Limits.FEEDBACKS, sound.feedback) { vm.setFeedback(side, it) }
+fun SoundSettings(vm: MainViewModel, side: Side, sound: Sound, lights: FlashSettings? = null) {
+    FeedbackToggles(vm, side, sound, lights)
     if (sound.beeps) {
         val names = if (side == Side.PHONE) Limits.PHONE_TONES else Limits.WATCH_TONES
         Dropdown("Accent sound", names, sound.primaryTone, onClosed = { vm.previewCurrent(side, true) }) { vm.setPrimaryTone(side, it) }
@@ -224,8 +225,8 @@ fun BeatDot(index: Int, state: Int, active: Boolean, flash: BeatFlash? = null, o
             }
             drawCircle(color, r - 1.5.dp.toPx(), center, style = Stroke(width = 3.dp.toPx()))
             if (active) drawCircle(color, r + 3.dp.toPx(), center, style = Stroke(width = 3.dp.toPx()))
-            // The beat's own color, bright at the beat and fading out.
-            if (active && flash != null) drawCircle(flash.color, r + 3.dp.toPx(), center, alpha = flash.pulse.value)
+            // The beat's own color, kept on until the next beat takes over.
+            if (active && flash != null) drawCircle(flash.color, r + 3.dp.toPx(), center)
         }
     }
 }

@@ -41,7 +41,7 @@ class MainViewModelTest {
     @Test fun badOptionValuesAreIgnored() {
         val v = vm()
         for (side in Side.values()) {
-            v.setFeedback(side, 7); v.setVibration(side, 60); v.setPrimaryTone(side, 99); v.setSecondaryTone(side, -1)
+            v.setVibration(side, 60); v.setPrimaryTone(side, 99); v.setSecondaryTone(side, -1)
         }
         v.setPrimaryTone(Side.WATCH, 4)
         v.setStep(3)
@@ -50,7 +50,7 @@ class MainViewModelTest {
 
     @Test fun phoneAndWatchSoundsAreEditedSeparately() {
         val v = vm()
-        v.setFeedback(Side.WATCH, 1); v.setVibration(Side.WATCH, 50)
+        v.toggleSound(Side.WATCH); v.setVibration(Side.WATCH, 50)
         v.setPrimaryTone(Side.PHONE, 2); v.setSecondaryTone(Side.PHONE, 1)
         assertEquals(listOf(2 to true, 1 to false), player.previews)
         val c = v.current.value
@@ -326,5 +326,44 @@ class MainViewModelTest {
         v.setBpm(120)
         assertEquals(120, v.current.value.bpm)
         assertEquals(120, player.live.value.bpm)
+    }
+
+    @Test fun feedbackButtonsSwitchEachWayAlone() {
+        val v = vm()
+        v.toggleSound(Side.PHONE)
+        assertEquals(false, v.current.value.phone.beeps)
+        assertEquals(false, v.current.value.phone.vibrates)
+        v.toggleVibration(Side.PHONE)
+        assertEquals(true, v.current.value.phone.vibrates)
+        v.toggleCircles(); v.toggleScreen(); v.toggleTorch()
+        val f = v.flashSettings.value
+        assertEquals(true, f.lightUpDots && f.flashScreen && f.torch != TorchMode.OFF)
+    }
+
+    @Test fun theWatchKeepsAtLeastOneWayToTick() {
+        val v = vm()
+        v.toggleSound(Side.WATCH)
+        v.toggleVibration(Side.WATCH)
+        assertEquals(true, v.current.value.watch.vibrates)
+        assertEquals(false, v.current.value.watch.beeps)
+        assertEquals(true, v.current.value.isValid())
+    }
+
+    @Test fun importingAddsPresetsAndNeverOverwrites() {
+        val v = vm()
+        v.saveCurrent("Mine")
+        val file = Backup.presetsText(listOf(v.current.value.copy(name = "Mine", bpm = 77), v.current.value.copy(name = "New")))
+        v.importPresets(file)
+        assertEquals(listOf("Mine", "Mine 2", "New"), v.presets.value.map { it.name })
+        assertEquals(100, v.presets.value.first { it.name == "Mine" }.bpm)
+        v.importPresets(file)
+        assertEquals(listOf("Mine", "Mine 2", "New"), v.presets.value.map { it.name })
+    }
+
+    @Test fun importingTheWrongFileChangesNothing() {
+        val v = vm()
+        v.importPresets("hello")
+        assertEquals(emptyList<Preset>(), v.presets.value)
+        assertEquals("That file is not a presets file from this app.", v.message.value)
     }
 }

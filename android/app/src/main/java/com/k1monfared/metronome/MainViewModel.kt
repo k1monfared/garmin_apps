@@ -68,7 +68,10 @@ class MainViewModel(
     init {
         // The tempo can be changed from the notification, with or without the screen open. Take it over.
         this.scope.launch {
-            player.live.collect { p -> if (p.bpm != _current.value.bpm) _current.value = _current.value.withBpm(p.bpm) }
+            player.live.collect { p ->
+                val c = _current.value
+                if (p.bpm != c.bpm || p.phone != c.phone) _current.value = c.withBpm(p.bpm).copy(phone = p.phone)
+            }
         }
     }
 
@@ -88,7 +91,16 @@ class MainViewModel(
     fun cycleBeat(i: Int) = edit { it.withBeatCycled(i) }
     fun setStep(v: Int) = edit { if (v in Limits.STEPS) it.copy(step = v) else it }
 
-    fun setFeedback(side: Side, v: Int) = editSound(side) { if (v in Limits.FEEDBACKS.indices) it.copy(feedback = v) else it }
+    /** Sound on or off. The watch always keeps at least one of sound and vibration, the phone may have neither. */
+    fun toggleSound(side: Side) = editSound(side) { toggled(side, it, sound = !it.beeps, vibration = it.vibrates) }
+    fun toggleVibration(side: Side) = editSound(side) { toggled(side, it, sound = it.beeps, vibration = !it.vibrates) }
+
+    private fun toggled(side: Side, s: Sound, sound: Boolean, vibration: Boolean) =
+        if (side == Side.WATCH && !sound && !vibration) s else s.with(sound, vibration)
+
+    fun toggleCircles() = setFlash { it.copy(lightUpDots = !it.lightUpDots) }
+    fun toggleScreen() = setFlash { it.copy(flashScreen = !it.flashScreen) }
+    fun toggleTorch() = setFlash { it.copy(torch = if (it.torch == TorchMode.OFF) TorchMode.ACCENT else TorchMode.OFF) }
     /** Plays a phone sound once, unless the metronome is running: then it is heard on the next beat anyway. */
     private fun preview(tone: Int, accent: Boolean) {
         if (!player.playing.value) player.previewTone(tone, accent)
@@ -153,6 +165,27 @@ class MainViewModel(
     fun rename(old: String, new: String) {
         if (store.rename(old, new)) refresh() else say("That name is empty or already used.")
     }
+
+    // Export and import
+
+    /** The saved presets as the text of an export file. */
+    fun presetsText(): String = Backup.presetsText(_presets.value)
+
+    /** Adds the presets of an exported file. Saved ones are never overwritten, see [Backup.plan]. */
+    fun importPresets(text: String) {
+        val incoming = Backup.readPresets(text)
+        if (incoming == null) {
+            say("That file is not a presets file from this app.")
+            return
+        }
+        val plan = Backup.plan(_presets.value, incoming)
+        val saved = plan.toSave.count { store.save(it) }
+        refresh()
+        say(importSentence(saved, plan.alreadyThere, incoming.isEmpty()))
+    }
+
+    /** Tells the user something in the snackbar, for results the screen produces itself. */
+    fun tell(text: String) = say(text)
 
     // Choosing watches
 
@@ -240,4 +273,11 @@ class MainViewModel(
     private fun say(text: String) {
         _message.value = text
     }
+}
+
+/** One sentence for the result of a presets import. */
+fun importSentence(saved: Int, alreadyThere: Int, fileWasEmpty: Boolean): String {
+    if (fileWasEmpty) return "That file has no valid presets."
+    val added = if (saved == 1) "Imported 1 preset." else "Imported $saved presets."
+    return if (alreadyThere > 0) "$added $alreadyThere already saved." else added
 }

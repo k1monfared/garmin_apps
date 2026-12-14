@@ -40,13 +40,28 @@ class PresetTest {
         assertFalse(base.copy(step = 3).isValid())
         for (bad in listOf(
             { s: Sound -> s.copy(vibration = 60) },
-            { s: Sound -> s.copy(feedback = 3) },
+            { s: Sound -> s.copy(feedback = 4) },
             { s: Sound -> s.copy(primaryTone = 10) },
             { s: Sound -> s.copy(secondaryTone = -1) },
         )) {
             assertFalse(base.copy(watch = bad(base.watch)).isValid())
             assertFalse(base.copy(phone = bad(base.phone)).isValid())
         }
+    }
+
+    @Test fun onlyThePhoneMayBeSilent() {
+        assertTrue(base.copy(phone = base.phone.with(sound = false, vibration = false)).isValid())
+        assertFalse(base.copy(watch = base.watch.with(sound = false, vibration = false)).isValid())
+    }
+
+    @Test fun soundAndVibrationSwitchSeparately() {
+        val s = Sound(0, 0, 3, 100)
+        assertEquals(2, s.with(sound = true, vibration = true).feedback)
+        assertEquals(1, s.with(sound = false, vibration = true).feedback)
+        assertEquals(0, s.with(sound = true, vibration = false).feedback)
+        val silent = s.with(sound = false, vibration = false)
+        assertFalse(silent.beeps)
+        assertFalse(silent.vibrates)
     }
 
     @Test fun phoneOffersMoreTonesThanTheWatch() {

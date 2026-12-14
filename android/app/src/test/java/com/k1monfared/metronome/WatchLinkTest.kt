@@ -77,4 +77,15 @@ class WatchLinkTest {
         val manifest = java.io.File("../../metronome/manifest.xml").readText()
         assertTrue(manifest.contains("id=\"$WATCH_APP_ID\""))
     }
+
+    @Test fun aReportConfirmsWhatWasSent() {
+        val preset = Preset.default().copy(bpm = 120, beats = 3, pattern = listOf(2, 1, 1)).toWire()
+        assertTrue(confirms(preset, WatchState(false, 120, 3)))
+        assertTrue(!confirms(preset, WatchState(false, 100, 3)))
+        assertTrue(!confirms(preset, WatchState(false, 120, 4)))
+        assertTrue(confirms(startMessage(), WatchState(true, 1, 1)))
+        assertTrue(!confirms(startMessage(), WatchState(false, 1, 1)))
+        assertTrue(confirms(stopMessage(), WatchState(false, 1, 1)))
+        assertTrue(!confirms(stopMessage(), WatchState(true, 1, 1)))
+    }
 }

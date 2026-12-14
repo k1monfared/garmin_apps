@@ -25,3 +25,15 @@ fun noTargetReason(link: LinkStatus, devices: List<WatchDevice>, selected: Set<L
         else -> "Choose at least one watch."
     }
 }
+
+/**
+ * Whether a state report from the watch shows that it acted on [message]: a preset gives the same tempo and
+ * beats, start gives running, stop gives not running. The watch reports its state after every message it
+ * understands, so this is how the phone knows a message really arrived and was not just handed to Garmin Connect.
+ */
+fun confirms(message: Map<String, Any>, state: WatchState): Boolean = when (message["m"]) {
+    Msg.PRESET -> state.bpm == message["bpm"] && state.beats == message["beats"]
+    Msg.START -> state.running
+    Msg.STOP -> !state.running
+    else -> true
+}

@@ -1,0 +1,59 @@
+package com.k1monfared.metronome.ui
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.FilledIconToggleButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import com.k1monfared.metronome.FlashSettings
+import com.k1monfared.metronome.MainViewModel
+import com.k1monfared.metronome.R
+import com.k1monfared.metronome.Side
+import com.k1monfared.metronome.Sound
+import com.k1monfared.metronome.TorchMode
+
+/** One round on or off button with its icon and a short label under it. The icon shows a slash when it is off. */
+@Composable
+fun FeedbackToggle(label: String, on: Boolean, @DrawableRes onIcon: Int, @DrawableRes offIcon: Int, onClick: () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        FilledIconToggleButton(
+            checked = on,
+            onCheckedChange = { onClick() },
+            modifier = Modifier.semantics {
+                contentDescription = label
+                stateDescription = if (on) "On" else "Off"
+            },
+        ) {
+            Icon(painterResource(if (on) onIcon else offIcon), contentDescription = null)
+        }
+        Text(label, style = MaterialTheme.typography.labelSmall)
+    }
+}
+
+/**
+ * Sound and vibration for a device, and when [lights] is given also the three ways the phone lights up:
+ * the beat circles, the screen and the camera light. Each one is its own button.
+ */
+@Composable
+fun FeedbackToggles(vm: MainViewModel, side: Side, sound: Sound, lights: FlashSettings? = null) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        FeedbackToggle("Sound", sound.beeps, R.drawable.ic_sound, R.drawable.ic_sound_off) { vm.toggleSound(side) }
+        FeedbackToggle("Vibrate", sound.vibrates, R.drawable.ic_vibrate, R.drawable.ic_vibrate_off) { vm.toggleVibration(side) }
+        if (lights != null) {
+            FeedbackToggle("Circles", lights.lightUpDots, R.drawable.ic_circles, R.drawable.ic_circles_off) { vm.toggleCircles() }
+            FeedbackToggle("Screen", lights.flashScreen, R.drawable.ic_screen, R.drawable.ic_screen_off) { vm.toggleScreen() }
+            FeedbackToggle("Light", lights.torch != TorchMode.OFF, R.drawable.ic_light, R.drawable.ic_light_off) { vm.toggleTorch() }
+        }
+    }
+}

@@ -29,25 +29,34 @@ import com.k1monfared.metronome.Preset
 @Composable
 fun PresetsScreen(
     presets: List<Preset>,
+    backup: BackupActions,
     onLoad: (String) -> Unit,
     onSend: (String) -> Unit,
     onRename: (String) -> Unit,
     onDelete: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (presets.isEmpty()) {
-        Box(modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
-            Text(
-                "No saved presets yet. Set up a tempo on the Editor tab and press Save.",
-                style = MaterialTheme.typography.bodyLarge,
-            )
+    Column(modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            TextButton(onClick = backup.importPresets) { Text("Import") }
+            TextButton(onClick = backup.exportPresets, enabled = presets.isNotEmpty()) { Text("Export") }
+            TextButton(onClick = backup.sharePresets, enabled = presets.isNotEmpty()) { Text("Share") }
         }
-        return
-    }
-    LazyColumn(modifier.fillMaxSize()) {
-        items(presets, key = { it.name }) { p ->
-            PresetRow(p, onLoad, onSend, onRename, onDelete)
-            HorizontalDivider()
+        HorizontalDivider()
+        if (presets.isEmpty()) {
+            Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+                Text(
+                    "No saved presets yet. Set up a tempo on the Metronome tab and press Save, or import a presets file.",
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+        } else {
+            LazyColumn(Modifier.fillMaxSize()) {
+                items(presets, key = { it.name }) { p ->
+                    PresetRow(p, onLoad, onSend, onRename, onDelete)
+                    HorizontalDivider()
+                }
+            }
         }
     }
 }

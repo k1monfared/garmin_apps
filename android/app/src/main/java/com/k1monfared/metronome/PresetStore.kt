@@ -61,8 +61,7 @@ class FilePresetStore(private val file: File) : ListPresetStore() {
             emptyList()
         } else {
             val arr = JSONObject(file.readText()).getJSONArray("presets")
-            (0 until arr.length()).mapNotNull { i -> runCatching { parse(arr.getJSONObject(i)) }.getOrNull() }
-                .filter { it.name.isNotBlank() && it.isValid() }
+            PresetJson.parseAll(arr)
         }
     } catch (e: Exception) {
         emptyList()
@@ -70,7 +69,7 @@ class FilePresetStore(private val file: File) : ListPresetStore() {
 
     override fun write(list: List<Preset>) {
         val arr = JSONArray()
-        list.forEach { arr.put(encode(it)) }
+        list.forEach { arr.put(PresetJson.encode(it)) }
         val text = JSONObject().put("version", 2).put("presets", arr).toString()
         val tmp = File(file.parentFile, file.name + ".tmp")
         tmp.writeText(text)
@@ -79,14 +78,17 @@ class FilePresetStore(private val file: File) : ListPresetStore() {
             tmp.delete()
         }
     }
+}
 
+/** One preset as JSON and back, shared by the saved list and by export files. */
+object PresetJson {
     private fun encodeSound(s: Sound) = JSONObject()
         .put("feedback", s.feedback)
         .put("primaryTone", s.primaryTone)
         .put("secondaryTone", s.secondaryTone)
         .put("vibration", s.vibration)
 
-    private fun encode(p: Preset) = JSONObject()
+    fun encode(p: Preset) = JSONObject()
         .put("name", p.name)
         .put("bpm", p.bpm)
         .put("beats", p.beats)
@@ -103,7 +105,7 @@ class FilePresetStore(private val file: File) : ListPresetStore() {
     )
 
     /** Files written before the phone made sound have one sound at the top level, it goes to both sides. */
-    private fun parse(o: JSONObject): Preset {
+    fun parse(o: JSONObject): Preset {
         val arr = o.getJSONArray("pattern")
         val phone = if (o.has("phone")) parseSound(o.getJSONObject("phone")) else parseSound(o)
         val watch = if (o.has("watch")) parseSound(o.getJSONObject("watch")) else parseSound(o)
@@ -117,4 +119,9 @@ class FilePresetStore(private val file: File) : ListPresetStore() {
             step = o.getInt("step"),
         )
     }
+
+    /** Every valid preset in the array. Entries that are damaged, blank named or out of range are skipped. */
+    fun parseAll(arr: JSONArray): List<Preset> =
+        (0 until arr.length()).mapNotNull { i -> runCatching { parse(arr.getJSONObject(i)) }.getOrNull() }
+            .filter { it.name.isNotBlank() && it.isValid() }
 }

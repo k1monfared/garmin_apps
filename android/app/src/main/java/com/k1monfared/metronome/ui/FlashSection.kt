@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -28,54 +27,46 @@ import androidx.compose.ui.unit.dp
 import com.k1monfared.metronome.FLASH_PALETTE
 import com.k1monfared.metronome.FlashSettings
 import com.k1monfared.metronome.MainViewModel
+import com.k1monfared.metronome.SCREEN_MS_OPTIONS
 import com.k1monfared.metronome.TorchMode
 
 /** The color names for the palette, in the same order, for screen readers. */
 val FLASH_NAMES = listOf("Orange", "Red", "Pink", "Purple", "Indigo", "Blue", "Cyan", "Green", "Yellow", "White")
 
-/** A short pulse that starts at the beat and fades. Read [pulse] while drawing, so it never recomposes. */
+/** [pulse] is a short flash that starts at the beat and fades, for the screen. [color] is the last beat's color, the circles keep it until the next beat. Read both while drawing. */
 @Stable
 class BeatFlash {
     val pulse = Animatable(0f)
     var color by mutableStateOf(Color.Transparent)
 
-    suspend fun fire(c: Color) {
+    /** Starts a flash of [c] that fades out over [ms] milliseconds. */
+    suspend fun fire(c: Color, ms: Int) {
         color = c
         pulse.snapTo(1f)
-        pulse.animateTo(0f, tween(FADE_MS))
-    }
-
-    private companion object {
-        const val FADE_MS = 220
+        pulse.animateTo(0f, tween(ms))
     }
 }
 
-/** How the phone lights up while it plays: the circles, the whole screen, the camera light. */
+/** The colors of the beat lights and how often the camera light blinks. The on and off buttons are on the Metronome tab. */
 @Composable
 fun FlashSection(vm: MainViewModel, s: FlashSettings) {
-    Section("Light up on the beat") {
-        SwitchRow("Light up the beat circles", s.lightUpDots) { v -> vm.setFlash { it.copy(lightUpDots = v) } }
-        SwitchRow("Flash the screen", s.flashScreen) { v -> vm.setFlash { it.copy(flashScreen = v) } }
-        if (s.lightUpDots || s.flashScreen) {
-            Text("Accent beat color", style = MaterialTheme.typography.labelLarge)
-            Swatches(s.accentColor) { c -> vm.setFlash { it.copy(accentColor = c) } }
-            Text("Normal beat color", style = MaterialTheme.typography.labelLarge)
-            Swatches(s.normalColor) { c -> vm.setFlash { it.copy(normalColor = c) } }
+    Section("Lights") {
+        Text("Accent beat color", style = MaterialTheme.typography.labelLarge)
+        Swatches(s.accentColor) { c -> vm.setFlash { it.copy(accentColor = c) } }
+        Text("Normal beat color", style = MaterialTheme.typography.labelLarge)
+        Swatches(s.normalColor) { c -> vm.setFlash { it.copy(normalColor = c) } }
+        Text("Screen flash lasts", style = MaterialTheme.typography.labelLarge)
+        Choice(SCREEN_MS_OPTIONS.map { "${it} ms" }, SCREEN_MS_OPTIONS.indexOf(s.screenMs)) { i ->
+            vm.setFlash { it.copy(screenMs = SCREEN_MS_OPTIONS[i]) }
         }
-        Text("Camera light", style = MaterialTheme.typography.labelLarge)
-        Choice(TorchMode.entries.map { it.label }, s.torch.ordinal) { i -> vm.setFlash { it.copy(torch = TorchMode.entries[i]) } }
+        Text("Camera light blinks on", style = MaterialTheme.typography.labelLarge)
+        Choice(TorchMode.entries.filter { it != TorchMode.OFF }.map { it.label }, maxOf(s.torch.ordinal - 1, 0)) { i ->
+            vm.setFlash { it.copy(torch = TorchMode.entries[i + 1]) }
+        }
         Text(
-            "These work while the phone metronome plays. The camera light also works with the screen off, and blinks briefly so it stays cool. Flashing lights can trigger seizures in some people, and fast tempos flash fast.",
+            "Turn the circles, screen and camera light on with the buttons on the Metronome tab. They work while the phone metronome plays. The camera light also works with the screen off, and blinks briefly so it stays cool. Flashing lights can trigger seizures in some people, and fast tempos flash fast.",
             style = MaterialTheme.typography.bodySmall,
         )
-    }
-}
-
-@Composable
-private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = MaterialTheme.typography.bodyLarge)
-        Switch(checked = checked, onCheckedChange = onChange)
     }
 }
 

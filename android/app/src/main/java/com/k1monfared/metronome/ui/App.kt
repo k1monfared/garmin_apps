@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
@@ -55,6 +56,8 @@ private const val SCREEN_FLASH_ALPHA = 0.6f
 private const val EDITOR = 0
 private const val WATCH = 1
 private const val PRESETS = 2
+private const val SETTINGS = 3
+private const val PAGES = 4
 
 @Composable
 fun App(vm: MainViewModel) {
@@ -70,15 +73,16 @@ fun App(vm: MainViewModel) {
     val message by vm.message.collectAsStateWithLifecycle()
     val flashSettings by vm.flashSettings.collectAsStateWithLifecycle()
     val flash = remember { BeatFlash() }
+    val backup = rememberBackup(vm)
     LaunchedEffect(Unit) {
         vm.beatEvents.collect { e ->
             val s = vm.flashSettings.value
             // One job for each beat, so a new pulse starts at once even when the last one is still fading.
-            if (s.lightUpDots || s.flashScreen) launch { flash.fire(Color(s.colorFor(e.accent))) }
+            if (s.lightUpDots || s.flashScreen) launch { flash.fire(Color(s.colorFor(e.accent)), s.screenMs) }
         }
     }
 
-    val pager = rememberPagerState(initialPage = EDITOR) { 3 }
+    val pager = rememberPagerState(initialPage = EDITOR) { PAGES }
     val scope = rememberCoroutineScope()
     val tab = pager.currentPage
     fun go(page: Int) { scope.launch { pager.animateScrollToPage(page) } }
@@ -99,14 +103,15 @@ fun App(vm: MainViewModel) {
         topBar = {
             Column(Modifier.statusBarsPadding()) {
                 PrimaryTabRow(selectedTabIndex = tab) {
-                    Tab(selected = tab == EDITOR, onClick = { go(EDITOR) }, text = { Text("Metronome") })
-                    Tab(selected = tab == WATCH, onClick = { go(WATCH) }, text = { Text("Watch") })
-                    Tab(selected = tab == PRESETS, onClick = { go(PRESETS) }, text = { Text("Presets") })
+                    Tab(selected = tab == EDITOR, onClick = { go(EDITOR) }, text = { Text("Metronome", maxLines = 1, style = MaterialTheme.typography.labelMedium, softWrap = false) })
+                    Tab(selected = tab == WATCH, onClick = { go(WATCH) }, text = { Text("Watch", maxLines = 1, style = MaterialTheme.typography.labelMedium, softWrap = false) })
+                    Tab(selected = tab == PRESETS, onClick = { go(PRESETS) }, text = { Text("Presets", maxLines = 1, style = MaterialTheme.typography.labelMedium, softWrap = false) })
+                    Tab(selected = tab == SETTINGS, onClick = { go(SETTINGS) }, text = { Text("Settings", maxLines = 1, style = MaterialTheme.typography.labelMedium, softWrap = false) })
                 }
             }
         },
         bottomBar = {
-            if (tab != PRESETS) {
+            if (tab != PRESETS && tab != SETTINGS) {
                 StartBar(
                     running = running,
                     onStart = { vm.toggleStart() },
@@ -125,7 +130,7 @@ fun App(vm: MainViewModel) {
         HorizontalPager(
             state = pager,
             userScrollEnabled = false,
-            modifier = Modifier.padding(inner).swipeToChangeTab(pages = 3, current = { pager.currentPage }, go = ::go),
+            modifier = Modifier.padding(inner).swipeToChangeTab(pages = PAGES, current = { pager.currentPage }, go = ::go),
         ) { page ->
           when (page) {
             EDITOR -> EditorScreen(
@@ -133,8 +138,10 @@ fun App(vm: MainViewModel) {
                 if (flashSettings.lightUpDots) flash else null, flashSettings, body,
             )
             WATCH -> WatchScreen(vm, current, link, devices, states, selected, body)
+            SETTINGS -> SettingsScreen(vm, flashSettings, backup, body)
             else -> PresetsScreen(
                 presets = presets,
+                backup = backup,
                 onLoad = { vm.load(it); scope.launch { pager.animateScrollToPage(EDITOR) } },
                 onSend = { vm.sendPreset(it) },
                 onRename = { dialog = Dialog.Rename(it) },
