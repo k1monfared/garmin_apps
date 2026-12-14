@@ -19,7 +19,7 @@ class MetronomeView extends WatchUi.View {
         // Transparent text background so neighbouring texts never cut each other off.
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
 
-        var touch = System.getDeviceSettings().isTouchScreen;
+        var touch = m.usesTouch();
 
         // Menu icon, three short lines level with the UP button. Tap it, or hold UP, for Settings.
         // Without a touch screen it is one of the items the focus can rest on.

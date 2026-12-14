@@ -10,6 +10,11 @@ class MetronomeDelegate extends WatchUi.BehaviorDelegate {
     private var _suppressMs;
     private var _flickSpeed;
     private var _lastCoastT = 0;
+    // Holding UP or DOWN while the tempo is being adjusted, without a touch screen: after a moment the tempo
+    // keeps changing by ten until the button is let go.
+    private var _holdTimer;
+    private var _holdKey = null;
+    private var _holdDone = false;
     // True while the tempo changed during a drag or coast and is not saved yet.
     private var _dirty = false;
 
@@ -21,6 +26,7 @@ class MetronomeDelegate extends WatchUi.BehaviorDelegate {
         _suppressMs = d["tapSuppressMs"];
         _flickSpeed = d["flickSpeed"];
         _coastTimer = new Timer.Timer();
+        _holdTimer = new Timer.Timer();
     }
 
     // Returning true from a behavior stops the raw input callback from running, so
@@ -29,11 +35,57 @@ class MetronomeDelegate extends WatchUi.BehaviorDelegate {
     function onPreviousPage() as Boolean { return false; }
     function onNextPage() as Boolean { return false; }
 
+    // True when UP and DOWN change the tempo and the buttons are what is used: the tempo is being adjusted, or the beat runs.
+    private function tempoByButtons() as Boolean {
+        var m = getApp().metronome;
+        return !m.usesTouch() && (m.running || (m.nav.mode == NAV_ADJUST && m.nav.focus == NAV_TEMPO));
+    }
+
+    // While the tempo is changed by the buttons, UP and DOWN are handled on the press and reported as handled,
+    // so the watch has less reason to run its own long press action. A short press steps once, a hold goes on.
+    function onKeyPressed(evt as KeyEvent) as Boolean {
+        var key = evt.getKey();
+        if ((key == WatchUi.KEY_UP || key == WatchUi.KEY_DOWN) && tempoByButtons()) {
+            var n = getApp().metronome.nav;
+            if (key == WatchUi.KEY_UP) { n.up(); } else { n.down(); }
+            _holdKey = key;
+            _holdDone = false;
+            _holdTimer.stop();
+            _holdTimer.start(method(:onHoldStart), 450, false);
+            return true;
+        }
+        return false;
+    }
+
+    function onKeyReleased(evt as KeyEvent) as Boolean {
+        var key = evt.getKey();
+        if (_holdKey == null || (key != WatchUi.KEY_UP && key != WatchUi.KEY_DOWN)) { return false; }
+        _holdTimer.stop();
+        _holdKey = null;
+        if (_holdDone) { getApp().metronome.persist(); }
+        _holdDone = false;
+        return true;
+    }
+
+    function onHoldStart() as Void {
+        _holdDone = true;
+        onHoldTick();
+        _holdTimer.stop();
+        _holdTimer.start(method(:onHoldTick), 250, true);
+    }
+
+    function onHoldTick() as Void {
+        if (_holdKey == null) { return; }
+        getApp().metronome.changeBpm(_holdKey == WatchUi.KEY_UP ? 10 : -10, false);
+    }
+
     // START/STOP toggles, UP is faster and DOWN is slower by the step setting.
     function onKey(evt as KeyEvent) as Boolean {
         var m = getApp().metronome;
         var key = evt.getKey();
-        if (!System.getDeviceSettings().isTouchScreen) {
+        // The press already did the work, see onKeyPressed.
+        if ((key == WatchUi.KEY_UP || key == WatchUi.KEY_DOWN) && tempoByButtons()) { return true; }
+        if (!m.usesTouch()) {
             // Without a touch screen every item takes the focus, see Nav.
             if (key == WatchUi.KEY_ENTER) {
                 if (m.nav.select() == :settings) { onMenu(); }
@@ -62,12 +114,13 @@ class MetronomeDelegate extends WatchUi.BehaviorDelegate {
 
     // Without a touch screen BACK steps out of the item being adjusted, else exits the app.
     function onBack() as Boolean {
-        return !System.getDeviceSettings().isTouchScreen && getApp().metronome.nav.back();
+        return !getApp().metronome.usesTouch() && getApp().metronome.nav.back();
     }
 
     // A tap changes the number or dot under the finger, anywhere else starts or stops.
     // Taps right after a drag are ignored and must not cancel the coast it started.
     function onTap(evt as ClickEvent) as Boolean {
+        if (getApp().metronome.water) { return true; }
         if (_dial.tapSuppressed(System.getTimer(), _suppressMs)) { return true; }
         stopCoast();
         var m = getApp().metronome;
@@ -90,6 +143,7 @@ class MetronomeDelegate extends WatchUi.BehaviorDelegate {
 
     // Vertical drag is the tempo dial: down raises, up lowers, a flick coasts.
     function onDrag(evt as DragEvent) as Boolean {
+        if (getApp().metronome.water) { return true; }
         var y = evt.getCoordinates()[1];
         var now = System.getTimer();
         var type = evt.getType();
@@ -112,6 +166,7 @@ class MetronomeDelegate extends WatchUi.BehaviorDelegate {
     // A flick too quick to produce drag events arrives only as a swipe, so it starts
     // a coast at a fixed speed. A swipe after a real drag was already handled.
     function onSwipe(evt as SwipeEvent) as Boolean {
+        if (getApp().metronome.water) { return true; }
         if (_dial.tapSuppressed(System.getTimer(), _suppressMs)) { return true; }
         var dir = evt.getDirection();
         if (dir == WatchUi.SWIPE_UP) {
@@ -168,6 +223,8 @@ class MetronomeDelegate extends WatchUi.BehaviorDelegate {
 
     // Long press UP or menu button: settings.
     function onMenu() as Boolean {
+        // A long press of UP while the tempo is adjusted changes it, it does not open Settings.
+        if (tempoByButtons()) { return true; }
         stopCoast();
         var menu = new WatchUi.Menu2({:title => WatchUi.loadResource(Rez.Strings.Settings)});
         var m = getApp().metronome;
@@ -176,6 +233,7 @@ class MetronomeDelegate extends WatchUi.BehaviorDelegate {
         menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuSecondary), toneLabel(m.secondaryTone), :secondaryTone, {}));
         menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuVibration), m.vibration.toString() + "%", :vibration, {}));
         menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuStep), m.step.toString(), :step, {}));
+        menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuWater), waterLabel(m.water), :water, {}));
         WatchUi.pushView(menu, new MetronomeMenuDelegate(), WatchUi.SLIDE_UP);
         return true;
     }
@@ -186,8 +244,12 @@ function toneLabel(index) {
     return WatchUi.loadResource(ids[index]);
 }
 
+function waterLabel(on) {
+    return WatchUi.loadResource(on ? Rez.Strings.On : Rez.Strings.Off);
+}
+
 function feedbackLabel(mode) {
-    var ids = [Rez.Strings.FeedbackBeep, Rez.Strings.FeedbackVibrate, Rez.Strings.FeedbackBoth];
+    var ids = [Rez.Strings.FeedbackBeep, Rez.Strings.FeedbackVibrate, Rez.Strings.FeedbackBoth, Rez.Strings.FeedbackNone];
     return WatchUi.loadResource(ids[mode]);
 }
 
@@ -211,6 +273,9 @@ class MetronomeMenuDelegate extends WatchUi.Menu2InputDelegate {
         } else if (id == :vibration) {
             m.cycleVibration();
             item.setSubLabel(m.vibration.toString() + "%");
+        } else if (id == :water) {
+            m.toggleWater();
+            item.setSubLabel(waterLabel(m.water));
         } else if (id == :step) {
             m.cycleStep();
             item.setSubLabel(m.step.toString());

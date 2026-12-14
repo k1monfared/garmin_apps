@@ -21,6 +21,8 @@ class MetronomeApp extends Application.AppBase {
 
     function onStop(state as Dictionary?) as Void {
         metronome.stop();
+        // Tell the phone the beat ended, so it does not keep showing the watch as playing.
+        Phone.sendState(metronome);
     }
 
     function getInitialView() as [Views] or [Views, InputDelegates] {

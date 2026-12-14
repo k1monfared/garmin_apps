@@ -10,6 +10,7 @@ import Toybox.WatchUi;
 const FEEDBACK_BEEP = 0;
 const FEEDBACK_VIBRATE = 1;
 const FEEDBACK_BOTH = 2;
+const FEEDBACK_NONE = 3;
 
 class Metronome {
     var config;
@@ -21,6 +22,8 @@ class Metronome {
     var vibration;
     var primaryTone;
     var secondaryTone;
+    // Under water the touch screen reads droplets as taps, so it is ignored and the buttons do everything.
+    var water = false;
     var running = false;
     var beat = -1;
     // Button only watches: which item has the focus and what the buttons do to it.
@@ -36,6 +39,7 @@ class Metronome {
         numerator = load("numerator", section("numerator")["default"]);
         step = load("step", section("step")["default"]);
         feedback = load("feedback", section("feedback")["default"]);
+        water = load("water", false) == true;
         vibration = load("vibration", section("vibration")["default"]);
         primaryTone = Bar.safeToneIndex(load("tonePrimary", null), section("primaryTone")["default"]);
         secondaryTone = Bar.safeToneIndex(load("toneSecondary", null), section("secondaryTone")["default"]);
@@ -60,6 +64,7 @@ class Metronome {
         Application.Storage.setValue("numerator", numerator);
         Application.Storage.setValue("step", step);
         Application.Storage.setValue("feedback", feedback);
+        Application.Storage.setValue("water", water);
         Application.Storage.setValue("vibration", vibration);
         Application.Storage.setValue("tonePrimary", primaryTone);
         Application.Storage.setValue("toneSecondary", secondaryTone);
@@ -174,8 +179,20 @@ class Metronome {
         save();
     }
 
+    // True when taps and drags are used: a touch screen that is not in water mode.
+    function usesTouch() as Boolean {
+        return System.getDeviceSettings().isTouchScreen && !water;
+    }
+
+    function toggleWater() as Void {
+        water = !water;
+        nav.mode = NAV_MOVE;
+        nav.focus = NAV_START;
+        save();
+    }
+
     function cycleFeedback() {
-        feedback = (feedback + 1) % 3;
+        feedback = (feedback + 1) % 4;
         save();
     }
 
@@ -215,11 +232,11 @@ class Metronome {
         }
         var s = Bar.soundFor(state);
         if (s == null) { return; }
-        if (feedback != FEEDBACK_VIBRATE && Attention has :playTone) {
+        if ((feedback == FEEDBACK_BEEP || feedback == FEEDBACK_BOTH) && Attention has :playTone) {
             // A tone built into the watch, one for the primary beat and one for the secondary beat.
             Attention.playTone(Bar.toneAt(state == 2 ? primaryTone : secondaryTone));
         }
-        if (feedback != FEEDBACK_BEEP && Attention has :vibrate) {
+        if ((feedback == FEEDBACK_VIBRATE || feedback == FEEDBACK_BOTH) && Attention has :vibrate) {
             var ms = s[:ms];
             var max = intervalMs() / 2;
             if (ms > max) { ms = max; }
@@ -352,4 +369,32 @@ function testApplyDoesNotShareTheMessageArray(logger as Logger) as Boolean {
     var untouched = d["pattern"][0] == 2;
     Application.Storage.clearValues();
     return untouched;
+}
+
+(:test)
+function testFeedbackCyclesThroughSilent(logger as Logger) as Boolean {
+    var m = new Metronome();
+    m.feedback = 0;
+    m.cycleFeedback();
+    var a = m.feedback;
+    m.cycleFeedback();
+    var b = m.feedback;
+    m.cycleFeedback();
+    var c = m.feedback;
+    m.cycleFeedback();
+    var d = m.feedback;
+    Application.Storage.clearValues();
+    return a == 1 && b == 2 && c == 3 && d == 0;
+}
+
+(:test)
+function testWaterModeTurnsTouchOff(logger as Logger) as Boolean {
+    var m = new Metronome();
+    m.water = false;
+    m.toggleWater();
+    var on = m.water && !m.usesTouch();
+    m.toggleWater();
+    var off = !m.water;
+    Application.Storage.clearValues();
+    return on && off;
 }

@@ -27,7 +27,7 @@ module Preset {
         return inRange(d["bpm"], bpm["min"], bpm["max"])
             && inRange(d["beats"], beats["min"], beats["max"])
             && Bar.isValid(d["pattern"], d["beats"])
-            && inRange(d["feedback"], 0, 2)
+            && inRange(d["feedback"], 0, 3)
             && inRange(d["primaryTone"], 0, Bar.toneCount() - 1)
             && inRange(d["secondaryTone"], 0, Bar.toneCount() - 1)
             && inList(d["vibration"], (config["vibration"] as Dictionary)["options"])
@@ -79,7 +79,7 @@ function testPresetRejectsPatternLengthMismatch(logger as Logger) as Boolean {
 (:test)
 function testPresetRejectsOutOfRange(logger as Logger) as Boolean {
     var keys = ["bpm", "bpm", "beats", "beats", "step", "vibration", "feedback", "primaryTone", "secondaryTone"];
-    var bad = [1, 501, 0, 17, 3, 60, 3, 4, 4];
+    var bad = [1, 501, 0, 17, 3, 60, 4, 4, 4];
     for (var i = 0; i < keys.size(); i++) {
         var d = goodPreset();
         d[keys[i]] = bad[i];
@@ -116,4 +116,13 @@ function testPresetRejectsMissingField(logger as Logger) as Boolean {
 function testPresetRejectsNotADictionary(logger as Logger) as Boolean {
     return !Preset.isValid(null, testConfig()) && !Preset.isValid("preset", testConfig())
         && !Preset.isValid([1, 2], testConfig()) && !Preset.isValid(5, testConfig());
+}
+
+(:test)
+function testPresetAcceptsSilentFeedback(logger as Logger) as Boolean {
+    var d = goodPreset();
+    d["feedback"] = 3;
+    var e = goodPreset();
+    e["feedback"] = 4;
+    return Preset.isValid(d, testConfig()) && !Preset.isValid(e, testConfig());
 }
