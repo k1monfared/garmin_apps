@@ -217,3 +217,8 @@
     - On the Watch tab the two buttons for sound and vibration sit together in the middle. With the five buttons on the Metronome tab they still spread across the width.
     - Not checked on a device: the single preset share sheet, the new layout. The emulator was given to another session.
 
+- Checking that the watch app can receive (2026-12-13) #decision
+    - Read the watch app. It asks for the Communications permission in its manifest, registers for phone messages when it starts, checks every field against config.json (which matches what the phone sends: tempo 2 to 500, beats 1 to 16, step 1 2 5 10 20, vibration 25 to 100, four tones), applies the preset, saves it and answers with its state. The downloadable builds contain this code. The watch tests for handling a preset message pass.
+    - What was not possible: sending a real message to a real watch. If nothing changes on the watch, the likeliest causes are an older build installed on the watch, or Garmin Connect not routing messages to an app that was copied by hand.
+    - A failed send now ends with the raw answers from Garmin Connect, for example (open: APP_IS_NOT_INSTALLED, send: FAILURE_UNKNOWN), so the cause can be read from the screen.
+

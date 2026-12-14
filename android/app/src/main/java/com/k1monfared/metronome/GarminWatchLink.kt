@@ -166,10 +166,12 @@ class GarminWatchLink(
                 delay(RETRY_WAIT_MS)
             }
         }
+        // The raw answers from Garmin Connect, so a failure can be reported precisely.
+        val details = " (open: ${opened.name}, send: ${last.name})"
         if (handedOver) {
-            return SendResult.Failed("The watch took the message but did not confirm it. Make sure the metronome is open on the watch and send again.")
+            return SendResult.Failed("Garmin Connect delivered the message but the watch app never answered. Make sure the metronome is open on the watch and send again.$details")
         }
-        return SendResult.Failed(openedReason(opened) ?: failureReason(last))
+        return SendResult.Failed((openedReason(opened) ?: failureReason(last)) + details)
     }
 
     /** Waits a moment for a new state report from the watch that shows it acted on [message]. */
