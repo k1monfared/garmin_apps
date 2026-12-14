@@ -82,6 +82,14 @@ fun App(vm: MainViewModel) {
         }
     }
 
+    // Picking a screen flash length in Settings shows it once in the accent color.
+    LaunchedEffect(Unit) {
+        vm.screenPreviews.collect {
+            val s = vm.flashSettings.value
+            launch { flash.fire(Color(s.accentColor), s.screenMs) }
+        }
+    }
+
     val pager = rememberPagerState(initialPage = EDITOR) { PAGES }
     val scope = rememberCoroutineScope()
     val tab = pager.currentPage
@@ -153,9 +161,8 @@ fun App(vm: MainViewModel) {
     }
 
     // Drawn over everything and never touched: it has no pointer handling, so taps go through.
-    if (flashSettings.flashScreen) {
-        Box(Modifier.fillMaxSize().drawBehind { drawRect(flash.color, alpha = flash.pulse.value * SCREEN_FLASH_ALPHA) })
-    }
+    // Nothing shows while the pulse is at zero, so it is always there for the length preview.
+    Box(Modifier.fillMaxSize().drawBehind { drawRect(flash.color, alpha = flash.pulse.value * SCREEN_FLASH_ALPHA) })
     }
 
     when (val d = dialog) {

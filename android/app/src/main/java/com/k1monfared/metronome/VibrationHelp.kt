@@ -47,11 +47,11 @@ fun adviceFor(c: VibrationCheck): List<String> {
 }
 
 /** How the buzz is labelled to Android. Some phones only let certain labels through. */
-enum class VibrationMethod(val label: String, val usage: Int?) {
-    ALARM("Alarm", AudioAttributes.USAGE_ALARM),
-    MEDIA("Media", AudioAttributes.USAGE_MEDIA),
-    TOUCH("Touch", AudioAttributes.USAGE_ASSISTANCE_SONIFICATION),
-    PLAIN("Plain", null),
+enum class VibrationMethod(val label: String, val usage: Int?, val about: String) {
+    ALARM("Alarm", AudioAttributes.USAGE_ALARM, "Labelled as an alarm. The one that works on most phones, even when touch feedback is off."),
+    MEDIA("Media", AudioAttributes.USAGE_MEDIA, "Labelled as media. Follows the phone's media vibration strength."),
+    TOUCH("Touch", AudioAttributes.USAGE_ASSISTANCE_SONIFICATION, "Labelled as touch feedback. Needs touch vibration on in the phone's sound settings."),
+    PLAIN("Plain", null, "No label at all. Some phones only vibrate this way."),
 }
 
 /** The app's own settings, kept in its private preferences only. Nothing here touches the phone's settings. */
@@ -61,6 +61,15 @@ class AppSettings(context: Context) {
     var vibrationMethod: VibrationMethod
         get() = VibrationMethod.entries.getOrElse(prefs.getInt(KEY, 0)) { VibrationMethod.ALARM }
         set(v) { prefs.edit().putInt(KEY, v.ordinal).apply() }
+
+    /** Calls [onChange] whenever the method changes, also from an imported settings file. Call the result to stop. */
+    fun observe(onChange: (VibrationMethod) -> Unit): () -> Unit {
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == KEY) onChange(vibrationMethod)
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        return { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
 
     private companion object {
         const val KEY = "vibrationMethod"

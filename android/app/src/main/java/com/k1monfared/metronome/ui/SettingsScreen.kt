@@ -10,17 +10,21 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.k1monfared.metronome.AppSettings
 import com.k1monfared.metronome.BuildConfig
 import com.k1monfared.metronome.FlashSettings
 import com.k1monfared.metronome.MainViewModel
 import com.k1monfared.metronome.R
+import com.k1monfared.metronome.VibrationMethod
 
 /** The app's name and version, vibration tests and help, the colors and mode of the lights, and settings files. */
 @Composable
@@ -34,6 +38,17 @@ fun SettingsScreen(vm: MainViewModel, flash: FlashSettings, backup: BackupAction
             Text("Version ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyMedium)
         }
         Section("Vibration") {
+            val context = LocalContext.current
+            val app = remember { AppSettings(context) }
+            var method by remember { mutableStateOf(app.vibrationMethod) }
+            DisposableEffect(app) { onDispose(app.observe { method = it }) }
+            Text("How the phone is asked to vibrate", style = MaterialTheme.typography.labelLarge)
+            Choice(VibrationMethod.entries.map { it.label }, method.ordinal) { app.vibrationMethod = VibrationMethod.entries[it] }
+            Text(method.about, style = MaterialTheme.typography.bodySmall)
+            Text(
+                "Phones differ in which of these they let through. Press Test vibration after each choice and keep the one you feel.",
+                style = MaterialTheme.typography.bodySmall,
+            )
             var help by remember { mutableStateOf(false) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { vm.testVibration() }) { Text("Test vibration") }

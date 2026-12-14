@@ -3,6 +3,7 @@ package com.k1monfared.metronome
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -47,6 +48,18 @@ class MainViewModel(
     val flashSettings: StateFlow<FlashSettings> get() = flash.settings
     val beatEvents: SharedFlow<BeatEvent> get() = player.beatEvents
     fun setFlash(change: (FlashSettings) -> FlashSettings) = flash.update(change)
+
+    private val _screenPreviews = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** One event each time the user picks a screen flash length, so the screen can show it once. */
+    val screenPreviews: SharedFlow<Unit> get() = _screenPreviews
+
+    /** Chooses how long the screen flash lasts and shows it once, whether or not the screen flash is on. */
+    fun setScreenMs(ms: Int) {
+        if (ms !in SCREEN_MS_OPTIONS) return
+        flash.update { it.copy(screenMs = ms) }
+        _screenPreviews.tryEmit(Unit)
+    }
 
     private val chosen = MutableStateFlow(selectionStore.load())
 

@@ -2,6 +2,7 @@ package com.k1monfared.metronome
 
 import com.k1monfared.metronome.FakeWatchLink.Companion.watch
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Assert.assertEquals
@@ -365,5 +366,16 @@ class MainViewModelTest {
         v.importPresets("hello")
         assertEquals(emptyList<Preset>(), v.presets.value)
         assertEquals("That file is not a presets file from this app.", v.message.value)
+    }
+
+    @Test fun pickingAScreenLengthSavesItAndShowsItOnce() {
+        val v = vm()
+        var shown = 0
+        val job = scope.launch { v.screenPreviews.collect { shown++ } }
+        v.setScreenMs(700)
+        v.setScreenMs(123)
+        assertEquals(700, v.flashSettings.value.screenMs)
+        assertEquals(1, shown)
+        job.cancel()
     }
 }

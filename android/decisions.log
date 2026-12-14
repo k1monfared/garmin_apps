@@ -205,3 +205,8 @@
     - Backup: presets export to a JSON file chosen with the system file picker, or share through the share sheet, and import from any file. Settings export and import work the same way. Each file names its kind, so a settings file is not read as presets. Import never overwrites: a copy of a saved preset is skipped, one with the same name and other content is saved as "Name 2". Files over 2 MB are refused. Settings files hold the lights settings and the vibration method.
     - Checked on the emulator: the new buttons, the Settings tab, the notification with icons and Stop turning into Play, and the Presets buttons. Not checked: the file picker and a real share target (the emulator has none), a real watch, the camera light.
 
+- Screen flash preview and vibration modes in Settings (2026-12-13) #decision
+    - Picking a screen flash length in Settings flashes the screen once in the accent color for that length, even when the screen flash button is off, so the length can be judged. The flash layer is always present and draws nothing at rest.
+    - The vibration method (Alarm, Media, Touch, Plain) is chosen directly in the Settings tab, with one sentence for each, because phones differ in which label they let through. The same choice stays in Vibration help. An imported settings file updates the choice on screen.
+    - Checked on the emulator: the length preview turns the screen orange right after tapping 1000 ms, and the method choice renders. Not checked: whether each method vibrates on a real phone.
+

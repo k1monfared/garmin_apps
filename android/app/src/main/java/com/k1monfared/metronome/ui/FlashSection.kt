@@ -57,7 +57,7 @@ fun FlashSection(vm: MainViewModel, s: FlashSettings) {
         Swatches(s.normalColor) { c -> vm.setFlash { it.copy(normalColor = c) } }
         Text("Screen flash lasts", style = MaterialTheme.typography.labelLarge)
         Choice(SCREEN_MS_OPTIONS.map { "${it} ms" }, SCREEN_MS_OPTIONS.indexOf(s.screenMs)) { i ->
-            vm.setFlash { it.copy(screenMs = SCREEN_MS_OPTIONS[i]) }
+            vm.setScreenMs(SCREEN_MS_OPTIONS[i])
         }
         Text("Camera light blinks on", style = MaterialTheme.typography.labelLarge)
         Choice(TorchMode.entries.filter { it != TorchMode.OFF }.map { it.label }, maxOf(s.torch.ordinal - 1, 0)) { i ->
