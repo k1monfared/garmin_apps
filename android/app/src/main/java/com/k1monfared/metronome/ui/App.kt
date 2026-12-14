@@ -44,10 +44,10 @@ import androidx.compose.ui.graphics.Color
 import com.k1monfared.metronome.FlashSettings
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.k1monfared.metronome.MainViewModel
+import com.k1monfared.metronome.StartTarget
 
 private sealed interface Dialog {
     data object Save : Dialog
-    data object Start : Dialog
     data class Rename(val name: String) : Dialog
     data class Delete(val name: String) : Dialog
 }
@@ -69,6 +69,7 @@ fun App(vm: MainViewModel) {
     val selected by vm.selected.collectAsStateWithLifecycle()
     val running by vm.running.collectAsStateWithLifecycle()
     val phonePlaying by vm.phonePlaying.collectAsStateWithLifecycle()
+    val watchPlaying by vm.watchPlaying.collectAsStateWithLifecycle()
     val beat by vm.beat.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
     val flashSettings by vm.flashSettings.collectAsStateWithLifecycle()
@@ -78,7 +79,9 @@ fun App(vm: MainViewModel) {
         vm.beatEvents.collect { e ->
             val s = vm.flashSettings.value
             // One job for each beat, so a new pulse starts at once even when the last one is still fading.
-            if (s.lightUpDots || s.flashScreen) launch { flash.fire(Color(s.colorFor(e.accent)), s.screenMs) }
+            // The circles only need the color. The screen overlay pulses only when the screen flash is on.
+            if (s.flashScreen) launch { flash.fire(Color(s.colorFor(e.accent)), s.screenMs) }
+            else if (s.lightUpDots) { flash.color = Color(s.colorFor(e.accent)) }
         }
     }
 
@@ -121,9 +124,10 @@ fun App(vm: MainViewModel) {
         bottomBar = {
             if (tab != PRESETS && tab != SETTINGS) {
                 StartBar(
-                    running = running,
-                    onStart = { vm.toggleStart() },
-                    onMore = { dialog = Dialog.Start },
+                    phoneOn = phonePlaying,
+                    watchOn = watchPlaying,
+                    onStart = { vm.startWith(it) },
+                    onStop = { t -> when (t) { StartTarget.PHONE -> vm.stopPhone(); StartTarget.WATCH -> vm.stopWatches(); StartTarget.BOTH -> vm.stopAll() } },
                     onSend = { vm.sendCurrent() },
                     onSave = { dialog = Dialog.Save },
                     modifier = Modifier.navigationBarsPadding(),
@@ -131,14 +135,15 @@ fun App(vm: MainViewModel) {
             }
         },
     ) { inner ->
-        val body = Modifier
+        // Each page fills the space and starts at the top, so content appearing or going never moves the rest.
+        val body = Modifier.fillMaxSize()
         // A pager, so a swipe changes the tab and vertical scrolling inside a tab still works.
         // Scrolling by finger is off. The swipe is read by swipeToChangeTab, which watches the touches after
         // everything inside has had its say, so nothing inside can swallow it.
         HorizontalPager(
             state = pager,
             userScrollEnabled = false,
-            modifier = Modifier.padding(inner).swipeToChangeTab(pages = PAGES, current = { pager.currentPage }, go = ::go),
+            modifier = Modifier.padding(inner).fillMaxSize().swipeToChangeTab(pages = PAGES, current = { pager.currentPage }, go = ::go),
         ) { page ->
           when (page) {
             EDITOR -> EditorScreen(
@@ -168,15 +173,6 @@ fun App(vm: MainViewModel) {
 
     when (val d = dialog) {
         Dialog.Save -> NameDialog("Save preset", vm.suggestedName(), "Save", { dialog = null }) { vm.saveCurrent(it); dialog = null }
-        Dialog.Start -> StartDialog(
-            link = link,
-            devices = devices,
-            selected = selected,
-            onPick = { dialog = null; vm.startWith(it) },
-            onToggleWatch = { vm.toggleWatch(it) },
-            onAllWatches = { vm.selectAllWatches() },
-            onDismiss = { dialog = null },
-        )
         is Dialog.Rename -> NameDialog("Rename preset", d.name, "Rename", { dialog = null }) { vm.rename(d.name, it); dialog = null }
         is Dialog.Delete -> AlertDialog(
             onDismissRequest = { dialog = null },

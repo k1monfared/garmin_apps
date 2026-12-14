@@ -13,6 +13,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -50,6 +52,14 @@ fun WatchScreen(
                 }
             }
             Text("The watch uses the tempo and beats from the Metronome tab.", style = MaterialTheme.typography.bodySmall)
+            val follow by vm.followWatch.collectAsStateWithLifecycle()
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Watch follows the phone", style = MaterialTheme.typography.labelLarge)
+                    Text("Every change here is sent to the watch by itself, so the phone is the remote control. Turn it off to send by hand.", style = MaterialTheme.typography.bodySmall)
+                }
+                androidx.compose.material3.Switch(checked = follow, onCheckedChange = { vm.setFollowWatch(it) })
+            }
             devices.forEach { d -> WatchRow(d, states[d.id], selected = d.id in selected, choosable = several && d.canReceive) { vm.toggleWatch(d.id) } }
         }
 

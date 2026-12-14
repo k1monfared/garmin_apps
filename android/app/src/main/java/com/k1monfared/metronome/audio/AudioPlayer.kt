@@ -45,6 +45,7 @@ class AudioPlayer(context: Context) : Player {
 
     @Volatile private var preset: Preset = Preset.default()
     @Volatile private var running = false
+    private val pendingShiftFrames = java.util.concurrent.atomic.AtomicInteger(0)
     private var thread: Thread? = null
     private var wakeLock: PowerManager.WakeLock? = null
 
@@ -80,6 +81,10 @@ class AudioPlayer(context: Context) : Player {
         val next = _live.value.let { it.withBpm(it.bpm + delta) }
         _live.value = next
         if (running) preset = next
+    }
+
+    override fun shiftBeat(ms: Int) {
+        if (running) pendingShiftFrames.addAndGet(ms * SAMPLE_RATE / 1000)
     }
 
     @Synchronized
@@ -125,6 +130,8 @@ class AudioPlayer(context: Context) : Player {
             track.play()
             while (running) {
                 val p = preset
+                val shift = pendingShiftFrames.getAndSet(0)
+                if (shift != 0) clock.shift(shift.toDouble())
                 val hits = mutableListOf<ClickRenderer.Hit>()
                 clock.advance(CHUNK_FRAMES, p.bpm, p.beats) { offset, beat ->
                     val state = p.pattern.getOrElse(beat) { Limits.BEAT_SECONDARY }

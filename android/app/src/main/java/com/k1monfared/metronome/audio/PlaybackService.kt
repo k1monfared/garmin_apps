@@ -31,7 +31,7 @@ import kotlinx.coroutines.launch
 /**
  * Keeps the app alive and shows the metronome in the notification while it plays, the sound comes from
  * [AudioPlayer]. The notification shows the tempo and beats, has icon buttons for play and stop, sound, vibration and lights,
- * and when expanded shows the beat dots with a ring that follows the beat. After Stop it stays as an ordinary
+ * and when expanded shows the beat dots with a ring that follows the beat as well as the system allows. After Stop it stays as an ordinary
  * notification that can be swiped away, so Start is still there.
  */
 class PlaybackService : Service() {
@@ -78,8 +78,6 @@ class PlaybackService : Service() {
         when (intent?.action) {
             ACTION_STOP -> player.stop()
             ACTION_START -> player.start(player.live.value)
-            ACTION_SLOWER -> player.nudgeTempo(-TEMPO_STEP)
-            ACTION_FASTER -> player.nudgeTempo(TEMPO_STEP)
             ACTION_SOUND -> player.update(player.live.value.let { it.copy(phone = it.phone.with(!it.phone.beeps, it.phone.vibrates)) })
             ACTION_VIBRATE -> player.update(player.live.value.let { it.copy(phone = it.phone.with(it.phone.beeps, !it.phone.vibrates)) })
             ACTION_LIGHTS -> flashStore.update {
@@ -88,10 +86,15 @@ class PlaybackService : Service() {
             }
             ACTION_DISMISS -> {
                 scope.cancel()
+                getSystemService(NotificationManager::class.java).cancel(ID)
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
                 return START_NOT_STICKY
             }
+        }
+        // Show the change at once instead of waiting for the flows to catch up.
+        if (intent?.action in setOf(ACTION_SOUND, ACTION_VIBRATE, ACTION_LIGHTS, ACTION_STOP, ACTION_START)) {
+            show(Shown(player.playing.value, if (player.playing.value) player.beat.value else -1, player.live.value, flashStore.settings.value))
         }
         // A service started for the foreground must call startForeground soon, so do it now.
         if (!foreground && player.playing.value) show(Shown(true, player.beat.value, player.live.value, flashStore.settings.value))
@@ -139,12 +142,27 @@ class PlaybackService : Service() {
         toggle(v, R.id.vibrate, p.phone.vibrates, R.drawable.ic_vibrate, R.drawable.ic_vibrate_off, ACTION_VIBRATE, 6)
         toggle(v, R.id.light, now.lights.anyLight, R.drawable.ic_light, R.drawable.ic_light_off, ACTION_LIGHTS, 7)
         v.setInt(R.id.play, "setColorFilter", ON)
+        // An ongoing notification cannot be swiped away, so a stopped one has a close button.
+        v.setViewVisibility(R.id.close, if (now.playing) android.view.View.GONE else android.view.View.VISIBLE)
+        v.setImageViewResource(R.id.close, R.drawable.ic_close)
+        v.setInt(R.id.close, "setColorFilter", OFF)
+        v.setOnClickPendingIntent(R.id.close, action(ACTION_DISMISS, 8))
     }
 
     private fun toggle(v: RemoteViews, id: Int, on: Boolean, onIcon: Int, offIcon: Int, act: String, code: Int) {
         v.setImageViewResource(id, if (on) onIcon else offIcon)
         v.setInt(id, "setColorFilter", if (on) ON else OFF)
         v.setOnClickPendingIntent(id, action(act, code))
+    }
+
+    private var dotsKey: Pair<Int, List<Int>>? = null
+    private val dotsCache = HashMap<Int, android.graphics.Bitmap>()
+
+    /** The dots picture with the ring on [active], each drawn once for the current beats and pattern. */
+    private fun dots(p: Preset, active: Int): android.graphics.Bitmap {
+        val key = p.beats to p.pattern.toList()
+        if (key != dotsKey) { dotsCache.clear(); dotsKey = key }
+        return dotsCache.getOrPut(active) { DotsBitmap.render(p, active) }
     }
 
     private fun build(now: Shown): Notification {
@@ -157,9 +175,7 @@ class PlaybackService : Service() {
         }
         val big = RemoteViews(packageName, R.layout.notification_big).also {
             fill(it, now, title, status)
-            it.setImageViewBitmap(R.id.dots, DotsBitmap.render(p, now.beat))
-            it.setOnClickPendingIntent(R.id.slower, action(ACTION_SLOWER, 2))
-            it.setOnClickPendingIntent(R.id.faster, action(ACTION_FASTER, 3))
+            it.setImageViewBitmap(R.id.dots, dots(p, now.beat))
         }
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
@@ -170,7 +186,9 @@ class PlaybackService : Service() {
             .setCustomBigContentView(big)
             .setContentIntent(open)
             .setDeleteIntent(action(ACTION_DISMISS, 4))
-            .setOngoing(now.playing)
+            // Ongoing and local only, so Garmin Connect and other watch apps do not copy it to the watch.
+            .setOngoing(true)
+            .setLocalOnly(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
             .build()
@@ -184,15 +202,12 @@ class PlaybackService : Service() {
     private companion object {
         const val CHANNEL = "playing"
         const val ID = 1
-        const val MIN_GAP_MS = 300L
+        const val MIN_GAP_MS = 120L
         const val SETTLE_MS = 900L
         const val ON = 0xFF139E80.toInt()
         const val OFF = 0xFF8A8A8A.toInt()
-        const val TEMPO_STEP = 5
         const val ACTION_STOP = "com.k1monfared.metronome.STOP"
         const val ACTION_START = "com.k1monfared.metronome.START"
-        const val ACTION_SLOWER = "com.k1monfared.metronome.SLOWER"
-        const val ACTION_FASTER = "com.k1monfared.metronome.FASTER"
         const val ACTION_SOUND = "com.k1monfared.metronome.SOUND"
         const val ACTION_VIBRATE = "com.k1monfared.metronome.VIBRATE"
         const val ACTION_LIGHTS = "com.k1monfared.metronome.LIGHTS"

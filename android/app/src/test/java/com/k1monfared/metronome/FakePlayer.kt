@@ -27,5 +27,7 @@ class FakePlayer : Player {
 
     override fun start(preset: Preset) { started.add(preset); _playing.value = true }
     override fun update(preset: Preset) { _live.value = preset; if (_playing.value) updates.add(preset) }
+    val shifts = mutableListOf<Int>()
+    override fun shiftBeat(ms: Int) { shifts.add(ms) }
     override fun stop() { stops++; _playing.value = false }
 }

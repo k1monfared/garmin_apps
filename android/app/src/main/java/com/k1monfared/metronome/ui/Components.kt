@@ -226,7 +226,8 @@ fun BeatDot(index: Int, state: Int, active: Boolean, flash: BeatFlash? = null, o
             drawCircle(color, r - 1.5.dp.toPx(), center, style = Stroke(width = 3.dp.toPx()))
             if (active) drawCircle(color, r + 3.dp.toPx(), center, style = Stroke(width = 3.dp.toPx()))
             // The beat's own color, kept on until the next beat takes over.
-            if (active && flash != null) drawCircle(flash.color, r + 3.dp.toPx(), center)
+            // A silent beat gets only the ring, it never lights up.
+            if (active && flash != null && state != 0) drawCircle(flash.color, r + 3.dp.toPx(), center)
         }
     }
 }
@@ -245,6 +246,16 @@ fun WatchIcon(modifier: Modifier = Modifier, color: Color = MaterialTheme.colorS
         // Hands.
         drawLine(color, Offset(12f * u, 12f * u), Offset(12f * u, 8.5f * u), line, cap = androidx.compose.ui.graphics.StrokeCap.Round)
         drawLine(color, Offset(12f * u, 12f * u), Offset(14.5f * u, 13.5f * u), line, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+    }
+}
+
+/** A phone, drawn in code like [WatchIcon]: a rounded body with a small speaker slot. */
+@Composable
+fun PhoneIcon(modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurface, size: Dp = 24.dp) {
+    Canvas(modifier.size(size)) {
+        val u = this.size.minDimension / 24f
+        drawRoundRect(color, Offset(6f * u, 2f * u), Size(12f * u, 20f * u), CornerRadius(3f * u), style = Stroke(2f * u))
+        drawLine(color, Offset(10.5f * u, 19f * u), Offset(13.5f * u, 19f * u), 2f * u, cap = androidx.compose.ui.graphics.StrokeCap.Round)
     }
 }
 

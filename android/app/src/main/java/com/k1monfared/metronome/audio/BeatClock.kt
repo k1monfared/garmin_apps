@@ -14,6 +14,11 @@ class BeatClock(private val sampleRate: Int) {
     /** Next beat to play, wrapped into the bar so a shorter bar never reads past its end. */
     fun nextIndex(beats: Int): Int = index % beats
 
+    /** Moves the next beat and every one after it later by [frames], or earlier when negative. */
+    fun shift(frames: Double) {
+        untilNext = maxOf(0.0, untilNext + frames)
+    }
+
     fun reset() {
         untilNext = 0.0
         index = 0

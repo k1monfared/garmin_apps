@@ -49,9 +49,9 @@ class PresetTest {
         }
     }
 
-    @Test fun onlyThePhoneMayBeSilent() {
+    @Test fun eitherDeviceMayBeSilent() {
         assertTrue(base.copy(phone = base.phone.with(sound = false, vibration = false)).isValid())
-        assertFalse(base.copy(watch = base.watch.with(sound = false, vibration = false)).isValid())
+        assertTrue(base.copy(watch = base.watch.with(sound = false, vibration = false)).isValid())
     }
 
     @Test fun soundAndVibrationSwitchSeparately() {

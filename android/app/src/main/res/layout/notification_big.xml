@@ -41,31 +41,6 @@
             android:padding="8dp"
             android:scaleType="fitCenter" />
         <TextView
-            android:id="@+id/slower"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:layout_marginStart="2dp"
-            android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:gravity="center"
-            android:minWidth="40dp"
-            android:paddingStart="6dp"
-            android:paddingEnd="6dp"
-            android:text="-5"
-            android:textAppearance="@style/TextAppearance.Compat.Notification.Title" />
-        <TextView
-            android:id="@+id/faster"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:layout_marginStart="2dp"
-            android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:gravity="center"
-            android:minWidth="40dp"
-            android:paddingStart="6dp"
-            android:paddingEnd="6dp"
-            android:text="+5"
-            android:textAppearance="@style/TextAppearance.Compat.Notification.Title" />
-
-        <TextView
             android:layout_width="0dp"
             android:layout_height="1dp"
             android:layout_weight="1" />
@@ -96,5 +71,16 @@
             android:contentDescription="Lights"
             android:padding="8dp"
             android:scaleType="fitCenter" />
+
+        <ImageButton
+            android:id="@+id/close"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="2dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Remove this notification"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>

@@ -9,6 +9,11 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -22,6 +27,7 @@ enum class StartTarget { PHONE, WATCH, BOTH }
  * All the state of the app. The editor draft [current] is always a valid preset, because every edit goes
  * through the clamping helpers. Results of actions end up in [message] for a snackbar.
  */
+@OptIn(FlowPreview::class)
 class MainViewModel(
     private val store: PresetStore,
     private val watchLink: WatchLink,
@@ -32,7 +38,8 @@ class MainViewModel(
 ) : ViewModel() {
     private val scope: CoroutineScope = scope ?: viewModelScope
 
-    private val _current = MutableStateFlow(Preset.default())
+    // What is playing wins, else what was being edited last time, saved or not.
+    private val _current = MutableStateFlow(if (player.playing.value) player.live.value else store.loadDraft() ?: Preset.default())
     val current: StateFlow<Preset> = _current
 
     private val _presets = MutableStateFlow(store.loadAll())
@@ -70,20 +77,58 @@ class MainViewModel(
     /** Watches this app started and has not stopped. */
     private val startedWatches = MutableStateFlow<Set<Long>>(emptySet())
 
-    /** True when anything this app controls is playing: the phone, or a selected watch. */
-    val running: StateFlow<Boolean> = combine(player.playing, startedWatches, watchLink.watchStates, selected) { p, s, st, sel ->
-        p || s.isNotEmpty() || sel.any { st[it]?.running == true }
+    /** True when a watch this app started, or a selected watch, is playing. */
+    val watchPlaying: StateFlow<Boolean> = combine(startedWatches, watchLink.watchStates, selected) { s, st, sel ->
+        s.isNotEmpty() || sel.any { st[it]?.running == true }
     }.stateIn(this.scope, SharingStarted.Eagerly, false)
+
+    /** True when anything this app controls is playing: the phone, or a selected watch. */
+    val running: StateFlow<Boolean> = combine(player.playing, watchPlaying) { p, w -> p || w }
+        .stateIn(this.scope, SharingStarted.Eagerly, false)
+
+    private val _follow = MutableStateFlow(selectionStore.loadFollow())
+
+    /** True when every change on the phone is sent to the watches by itself, so the phone is the remote control. */
+    val followWatch: StateFlow<Boolean> = _follow
+
+    fun setFollowWatch(on: Boolean) {
+        _follow.value = on
+        selectionStore.saveFollow(on)
+    }
+
+    /** Moves the phone's beats later by [ms], or earlier when negative, to land on the beat of another song. */
+    fun shiftBeat(ms: Int) = player.shiftBeat(ms)
 
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message
 
     init {
+        // The player starts from what is shown, or the draft would be overwritten by the player's default.
+        player.update(_current.value)
         // The tempo can be changed from the notification, with or without the screen open. Take it over.
+        // A watch that reports it stopped, for example when it was stopped on the watch itself, is no longer ours.
+        this.scope.launch {
+            watchLink.watchStates.collect { st ->
+                val stopped = startedWatches.value.filter { st[it]?.running == false }
+                if (stopped.isNotEmpty()) startedWatches.value = startedWatches.value - stopped.toSet()
+            }
+        }
+        // With follow on, a changed preset goes to the watches once the changes pause. It says nothing unless a send fails.
+        this.scope.launch {
+            combine(_current, _follow) { c, f -> c to f }
+                .filter { it.second }
+                .map { it.first }
+                .distinctUntilChanged()
+                .debounce(FOLLOW_DELAY_MS)
+                .collect { followSend(it) }
+        }
         this.scope.launch {
             player.live.collect { p ->
                 val c = _current.value
-                if (p.bpm != c.bpm || p.phone != c.phone) _current.value = c.withBpm(p.bpm).copy(phone = p.phone)
+                if (p.bpm != c.bpm || p.phone != c.phone) {
+                    _current.value = c.withBpm(p.bpm).copy(phone = p.phone)
+                    store.saveDraft(_current.value)
+                }
             }
         }
     }
@@ -92,6 +137,7 @@ class MainViewModel(
 
     private fun edit(change: (Preset) -> Preset) {
         _current.value = change(_current.value)
+        store.saveDraft(_current.value)
         player.update(_current.value)
     }
 
@@ -104,12 +150,12 @@ class MainViewModel(
     fun cycleBeat(i: Int) = edit { it.withBeatCycled(i) }
     fun setStep(v: Int) = edit { if (v in Limits.STEPS) it.copy(step = v) else it }
 
-    /** Sound on or off. The watch always keeps at least one of sound and vibration, the phone may have neither. */
+    /** Sound on or off. Either device may have neither sound nor vibration, then only the lights show the beat. */
     fun toggleSound(side: Side) = editSound(side) { toggled(side, it, sound = !it.beeps, vibration = it.vibrates) }
     fun toggleVibration(side: Side) = editSound(side) { toggled(side, it, sound = it.beeps, vibration = !it.vibrates) }
 
-    private fun toggled(side: Side, s: Sound, sound: Boolean, vibration: Boolean) =
-        if (side == Side.WATCH && !sound && !vibration) s else s.with(sound, vibration)
+    private fun toggled(@Suppress("UNUSED_PARAMETER") side: Side, s: Sound, sound: Boolean, vibration: Boolean) =
+        s.with(sound, vibration)
 
     fun toggleCircles() = setFlash { it.copy(lightUpDots = !it.lightUpDots) }
     fun toggleScreen() = setFlash { it.copy(flashScreen = !it.flashScreen) }
@@ -168,6 +214,7 @@ class MainViewModel(
     fun load(name: String) {
         val p = _presets.value.firstOrNull { it.name == name } ?: return
         _current.value = p
+        store.saveDraft(p)
         player.update(p)
     }
 
@@ -227,10 +274,10 @@ class MainViewModel(
             StartTarget.PHONE -> player.start(p)
             StartTarget.WATCH -> scope.launch { startOnWatches(p) }
             StartTarget.BOTH -> scope.launch {
-                // The watches first. The phone starts when their answer is in, which is as close to together as
-                // Bluetooth allows, the two are not beat synchronised.
-                startOnWatches(p)
-                player.start(p)
+                // Starts whichever is not playing yet. The watches first. The phone starts when their answer is in,
+                // which is as close to together as Bluetooth allows, the two are not beat synchronised.
+                if (!watchPlaying.value) startOnWatches(p)
+                if (!player.playing.value) player.start(p)
             }
         }
     }
@@ -248,6 +295,13 @@ class MainViewModel(
 
     fun stopAll() {
         player.stop()
+        stopWatches()
+    }
+
+    fun stopPhone() = player.stop()
+
+    /** Stops the watches this app started and the selected watches that report playing. */
+    fun stopWatches() {
         val running = selected.value.filter { watchStates.value[it]?.running == true }.toSet()
         val ids = (startedWatches.value + running).filter { id -> devices.value.any { it.id == id && it.canReceive } }.toSet()
         startedWatches.value = emptySet()
@@ -262,6 +316,15 @@ class MainViewModel(
     fun sendPreset(name: String) {
         val p = _presets.value.firstOrNull { it.name == name } ?: return
         sendPresetData(p)
+    }
+
+    private suspend fun followSend(p: Preset) {
+        if (!p.isValid()) return
+        val reason = noTargetReason(link.value, devices.value, selected.value)
+        if (reason != null) return
+        val targets = targetsFor(devices.value, selected.value)
+        val results = watchLink.send(p.toWire(), targets.map { it.id }.toSet())
+        if (results.values.any { it is SendResult.Failed }) say(describeSend("Sent to", results, devices.value))
     }
 
     private fun sendPresetData(p: Preset) {
@@ -291,6 +354,8 @@ class MainViewModel(
         _message.value = text
     }
 }
+
+private const val FOLLOW_DELAY_MS = 400L
 
 /** One sentence for the result of a presets import. */
 fun importSentence(saved: Int, alreadyThere: Int, fileWasEmpty: Boolean): String {

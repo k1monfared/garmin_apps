@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.dp
 import com.k1monfared.metronome.AppSettings
 import com.k1monfared.metronome.BuildConfig
 import com.k1monfared.metronome.FlashSettings
+import com.k1monfared.metronome.KeepOn
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.k1monfared.metronome.MainViewModel
 import com.k1monfared.metronome.R
 import com.k1monfared.metronome.VibrationMethod
@@ -55,6 +57,15 @@ fun SettingsScreen(vm: MainViewModel, flash: FlashSettings, backup: BackupAction
                 OutlinedButton(onClick = { help = true }) { Text("Vibration help") }
             }
             if (help) VibrationHelpDialog(vm) { help = false }
+        }
+        Section("Screen") {
+            val app = LocalContext.current.applicationContext as com.k1monfared.metronome.MetronomeApplication
+            val screen by app.screenStore.settings.collectAsStateWithLifecycle()
+            Text("Keep the screen on", style = MaterialTheme.typography.labelLarge)
+            Choice(KeepOn.entries.map { it.label }, screen.keepOn.ordinal) { i -> app.screenStore.update { it.copy(keepOn = KeepOn.entries[i]) } }
+            Text("Never leaves it to the phone's own screen timeout.", style = MaterialTheme.typography.bodySmall)
+            Text("While it is kept on", style = MaterialTheme.typography.labelLarge)
+            Choice(listOf("Normal brightness", "Dimmed"), if (screen.dim) 1 else 0) { i -> app.screenStore.update { it.copy(dim = i == 1) } }
         }
         FlashSection(vm, flash)
         Section("Backup") {

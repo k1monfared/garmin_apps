@@ -222,3 +222,40 @@
     - What was not possible: sending a real message to a real watch. If nothing changes on the watch, the likeliest causes are an older build installed on the watch, or Garmin Connect not routing messages to an app that was copied by hand.
     - A failed send now ends with the raw answers from Garmin Connect, for example (open: APP_IS_NOT_INSTALLED, send: FAILURE_UNKNOWN), so the cause can be read from the screen.
 
+- Silent watch, watch stop reported, notification kept off the watch (2026-12-13) #decision
+    - The watch can have no sound and no vibration, only the circles moving. Feedback gains a fourth value, Silent, on the watch (its Feedback menu cycles Beep, Vibrate, Both, Silent) and on the phone side the watch buttons may both be off. Every watch build has to be rebuilt and installed for this, an older build refuses a preset with feedback 3.
+    - Stopping on the watch: the watch already reported its state when stopped with its button. It did not when the app was closed, so closing now reports not running before the app exits. The phone keeps a list of watches it started and never cleared it, so it kept showing playing. It now drops a watch from the list when that watch reports it stopped.
+    - Notification on the watch: Garmin Connect copies phone notifications to the watch, and the stopped notification was an ordinary one, so it was copied each time. It is now always ongoing and local only, the two things apps use to say do not copy this. With an ongoing notification a swipe does not remove it, so the stopped state has a close button. Whether Garmin Connect honors this is not confirmed, the sure way is switching this app off in Garmin Connect under the watch's notification apps.
+    - The watch unit tests could not be run this time, the simulator did not answer on this display. The code compiles for every model and the new tests are in the source.
+
+- Whole screen swipe, circles without screen flash, follow, start buttons, land on the beat (2026-12-13) #decision
+    - Swipe between tabs: the pager only was as tall as its content, so empty space under it did not take swipes. It now fills the screen.
+    - The beat overlay flashed the screen whenever the circles were on. Now the overlay pulses only when the screen flash is on, the circles only take the beat color.
+    - Watch follows the phone: a switch on the Watch tab, saved. While on, each change to the preset is sent to the selected watches 400 ms after the changes pause, and says nothing unless a send fails. Switching it on sends the current preset. Off is the old by hand behavior. Sending opens the metronome on the watch as any send does.
+    - Start: three buttons, Phone, Watch, Both, replacing the one Start with a hold menu. While anything plays there is one Stop. Which watches get it is chosen on the Watch tab. The old hold dialog is gone.
+    - Land on the beat: while the phone plays, four buttons (-20, -5, +5, +20 ms) move every following click by that much, by changing the frame count in the beat clock. Phone only, not sent to the watch. The step sizes are my pick, easy to change.
+
+- Notification circles and toggle widths (2026-12-13) #decision
+    - The ring that followed the beat in the notification looked random. Android drops and delays notification updates, so a ring redrawn on every beat skips beats at any real tempo. The notification now shows the pattern with no moving ring and changes only when the tempo, pattern, sound, lights or play state change. The exact ring stays in the app.
+    - The five feedback buttons sit in equal cells, so a longer label such as All beats no longer moves the others.
+
+
+- Notification tempo buttons removed (2026-12-13) #decision
+    - The -5 and +5 text buttons in the expanded notification looked out of place and are gone. Tempo is changed in the app.
+
+- Faster notification buttons (2026-12-13) #decision
+    - A tap on a notification button now redraws the notification at once. The wait after each redraw went from 300 to 80 ms, because the beat no longer redraws it. The dots picture is drawn again only when the beats or pattern change.
+
+- Start buttons, saved draft, screen on, notification ring, hold to step tempo (2026-12-13) #decision
+    - Start bar: three play buttons, Phone, Watch and Both, each with a small picture of where it plays. A button that is playing is its own stop button. Both shows stop only while both play, and pressing it when only one plays starts the other. Send and Save are small text buttons under them. The big shared Stop is gone.
+    - The pictures of the beats reset when the app was reopened while the phone kept playing: the screen started from a default preset while the player kept the real one. The screen now starts from what is playing, else from the last edited preset.
+    - The app opens with the last edited preset, saved or not, kept in draft.json next to the presets and written on every edit.
+    - Settings, Screen: keep the screen on Never, Only when playing, or Always, and Normal brightness or Dimmed while it is kept on. Never leaves it to the phone. Dimmed sets the window brightness very low, the phone's own brightness is not changed.
+    - Notification ring: back on the beat as asked. Android may still drop or delay updates at fast tempos, so it can skip beats. Each ring picture is drawn once and reused.
+    - Watch buttons, tempo being adjusted or running, without a touch screen or in water mode: holding UP or DOWN for 450 ms steps the tempo by 10 every 250 ms until let go, and a long UP does not open Settings. Long press of DOWN may still be taken by the watch itself on some models, an app cannot stop that.
+
+- Pages start at the top (2026-12-13) #decision
+    - Making the pager fill the screen for whole screen swipes centered each page's content. Each page now fills the space itself and starts at the top, so things appearing or disappearing do not move the rest.
+
+- Silent beats do not light (2026-12-13) #decision
+    - An empty circle keeps only the ring while it is the current beat. It is no longer filled with the last beat's color.

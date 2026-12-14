@@ -10,6 +10,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import android.view.WindowManager
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.k1monfared.metronome.ui.App
@@ -45,7 +51,24 @@ class MainActivity : ComponentActivity() {
             askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
         link.start(this)
+        val app = application as MetronomeApplication
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                combine(app.screenStore.settings, app.player.playing) { s, playing -> s to s.awake(playing) }
+                    .collect { (s, awake) ->
+                        if (awake) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                        window.attributes = window.attributes.also {
+                            it.screenBrightness = if (awake && s.dim) DIM_BRIGHTNESS else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                        }
+                    }
+            }
+        }
         setContent { MetronomeTheme { App(vm) } }
+    }
+
+    private companion object {
+        const val DIM_BRIGHTNESS = 0.02f
     }
 
     override fun onDestroy() {

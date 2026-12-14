@@ -26,6 +26,9 @@ interface Player {
 
     fun stop()
 
+    /** Moves the beats later by [ms], or earlier when negative, to land on the beat of another song. */
+    fun shiftBeat(ms: Int)
+
     /** Plays one click of a phone tone, as an accent or a normal beat, so a choice can be heard. */
     fun previewTone(tone: Int, accent: Boolean)
 

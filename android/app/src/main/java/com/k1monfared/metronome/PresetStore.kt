@@ -14,6 +14,10 @@ interface PresetStore {
 
     /** False for a blank new name, an unknown old name or a new name that is already taken. */
     fun rename(old: String, new: String): Boolean
+
+    /** The preset being edited when the app was last used, saved or not. */
+    fun loadDraft(): Preset? = null
+    fun saveDraft(preset: Preset) {}
 }
 
 /** The shared rules, so the file store and the test store cannot drift apart. */
@@ -50,6 +54,9 @@ abstract class ListPresetStore : PresetStore {
 
 class MemoryPresetStore : ListPresetStore() {
     private var items: List<Preset> = emptyList()
+    private var draft: Preset? = null
+    override fun loadDraft() = draft
+    override fun saveDraft(preset: Preset) { draft = preset }
     override fun read() = items
     override fun write(list: List<Preset>) { items = list }
 }
@@ -65,6 +72,18 @@ class FilePresetStore(private val file: File) : ListPresetStore() {
         }
     } catch (e: Exception) {
         emptyList()
+    }
+
+    private val draftFile = File(file.parentFile, "draft.json")
+
+    override fun loadDraft(): Preset? = try {
+        if (draftFile.exists()) PresetJson.parse(JSONObject(draftFile.readText())).takeIf { it.isValid() } else null
+    } catch (e: Exception) {
+        null
+    }
+
+    override fun saveDraft(preset: Preset) {
+        try { draftFile.writeText(PresetJson.encode(preset).toString()) } catch (e: Exception) { /* the draft is a convenience */ }
     }
 
     override fun write(list: List<Preset>) {

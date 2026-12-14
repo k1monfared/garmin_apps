@@ -341,13 +341,23 @@ class MainViewModelTest {
         assertEquals(true, f.lightUpDots && f.flashScreen && f.torch != TorchMode.OFF)
     }
 
-    @Test fun theWatchKeepsAtLeastOneWayToTick() {
+    @Test fun theWatchMayHaveNeitherSoundNorVibration() {
         val v = vm()
         v.toggleSound(Side.WATCH)
         v.toggleVibration(Side.WATCH)
-        assertEquals(true, v.current.value.watch.vibrates)
+        assertEquals(false, v.current.value.watch.vibrates)
         assertEquals(false, v.current.value.watch.beeps)
         assertEquals(true, v.current.value.isValid())
+    }
+
+    @Test fun aWatchStoppedOnTheWatchIsNoLongerRunning() {
+        val v = vm()
+        link.devicesFlow.value = listOf(FakeWatchLink.watch(1, "Test watch"))
+        v.startWith(StartTarget.WATCH)
+        link.statesFlow.value = mapOf(1L to WatchState(true, 100, 4))
+        assertEquals(true, v.running.value)
+        link.statesFlow.value = mapOf(1L to WatchState(false, 100, 4))
+        assertEquals(false, v.running.value)
     }
 
     @Test fun importingAddsPresetsAndNeverOverwrites() {
@@ -398,5 +408,35 @@ class MainViewModelTest {
         assertEquals("4b_100bpm_1111.json", Backup.presetFileName("4b_100bpm_1111"))
         assertEquals("My_song.json", Backup.presetFileName(" My song! "))
         assertEquals("preset.json", Backup.presetFileName("///"))
+    }
+
+    @Test fun followingSendsEachChangeToTheWatchOnce() = kotlinx.coroutines.test.runTest(scope.testScheduler) {
+        val v = vm()
+        link.devicesFlow.value = listOf(FakeWatchLink.watch(1, "Test watch"))
+        v.setFollowWatch(true)
+        scope.testScheduler.advanceTimeBy(1000)
+        val before = link.sent.size
+        v.setBpm(90); v.setBpm(91); v.setBpm(92)
+        scope.testScheduler.advanceTimeBy(1000)
+        assertEquals(before + 1, link.sent.size)
+        assertEquals(92, (link.sent.last().first["bpm"] as Number).toInt())
+        v.setFollowWatch(false)
+        v.setBpm(100)
+        scope.testScheduler.advanceTimeBy(1000)
+        assertEquals(before + 1, link.sent.size)
+    }
+
+    @Test fun shiftingTheBeatGoesToThePlayer() {
+        val v = vm()
+        v.shiftBeat(-20)
+        assertEquals(listOf(-20), player.shifts)
+    }
+
+    @Test fun theLastEditedPresetComesBackEvenUnsaved() {
+        val v = vm()
+        v.setBpm(77); v.setBeats(5); v.cycleBeat(1)
+        val again = MainViewModel(store, link, player, selection, scope = scope)
+        assertEquals(v.current.value, again.current.value)
+        assertEquals(77, again.current.value.bpm)
     }
 }

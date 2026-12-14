@@ -93,7 +93,6 @@ fun Preset.isValid(): Boolean =
         pattern.all { it in 0..2 } &&
         phone.isValid(Limits.PHONE_TONES.size) &&
         watch.isValid(Limits.WATCH_TONES.size) &&
-        watch.feedback in Limits.FEEDBACKS.indices &&
         step in Limits.STEPS
 
 /** Keeps the beats that still exist, new beats are secondary, the count is clamped to the limits. */

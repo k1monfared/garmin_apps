@@ -11,12 +11,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.res.painterResource
+import com.k1monfared.metronome.R
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -33,103 +41,75 @@ import com.k1monfared.metronome.WatchDevice
 import com.k1monfared.metronome.noTargetReason
 
 /**
- * The bottom bar. Start plays on the phone, hold it to choose phone, watch or both. The watch button
- * sends the preset to the watches. Save keeps the preset.
+ * The bottom bar: three round-cornered play buttons, each with a small picture of where it plays: this phone,
+ * the watch, or both. A button that is playing turns into its own stop button. Both stops everything when both
+ * are playing, and otherwise starts whichever is not. Send and Save sit under them, small.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun StartBar(
-    running: Boolean,
-    onStart: () -> Unit,
-    onMore: () -> Unit,
+    phoneOn: Boolean,
+    watchOn: Boolean,
+    onStart: (StartTarget) -> Unit,
+    onStop: (StartTarget) -> Unit,
     onSend: () -> Unit,
     onSave: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val haptic = LocalHapticFeedback.current
     Column(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            // A Surface with combinedClickable, because a Button cannot tell a long press from a tap.
-            Surface(
-                color = if (running) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                contentColor = if (running) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onPrimary,
-                shape = RoundedCornerShape(50),
-                modifier = Modifier
-                    .weight(2f)
-                    .heightIn(min = 56.dp)
-                    .semantics { contentDescription = if (running) "Stop. Hold for more options." else "Start. Hold to choose phone, watch or both." }
-                    .combinedClickable(
-                        onClick = onStart,
-                        onLongClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            if (!running) onMore()
-                        },
-                    ),
-            ) {
-                Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                    Text(if (running) "Stop" else "Start", style = MaterialTheme.typography.titleLarge, color = LocalContentColor.current)
-                }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            PlayButton(StartTarget.PHONE, phoneOn, "Phone", Modifier.weight(1f), onStart, onStop)
+            PlayButton(StartTarget.WATCH, watchOn, "Watch", Modifier.weight(1f), onStart, onStop)
+            PlayButton(StartTarget.BOTH, phoneOn && watchOn, "Phone and watch", Modifier.weight(1f), onStart, onStop)
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "Play here, on the watch, or both",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = onSend, Modifier.semantics { contentDescription = "Send to watch" }) {
+                WatchIcon(color = LocalContentColor.current, size = 18.dp)
+                Text("  Send")
             }
-            FilledTonalButton(onClick = onSend, Modifier.heightIn(min = 56.dp).semantics { contentDescription = "Send to watch" }) {
-                WatchIcon(color = LocalContentColor.current)
-            }
-            OutlinedButton(onClick = onSave, Modifier.heightIn(min = 56.dp).semantics { contentDescription = "Save preset" }) {
-                SaveIcon(color = LocalContentColor.current)
+            TextButton(onClick = onSave, Modifier.semantics { contentDescription = "Save preset" }) {
+                SaveIcon(color = LocalContentColor.current, size = 18.dp)
+                Text("  Save")
             }
         }
-        // Always shown, only the words change, so the buttons above never move.
-        Text(
-            if (running) "Playing. Tap Stop to stop everything." else "Hold Start to play on the phone, the watch or both.",
-            style = MaterialTheme.typography.bodySmall,
-        )
     }
 }
 
-/** The long press menu: where to play, and with several watches, which ones. */
+/** A play triangle, or a stop square while [on], beside the picture of the device. Tinted red while it plays. */
 @Composable
-fun StartDialog(
-    link: LinkStatus,
-    devices: List<WatchDevice>,
-    selected: Set<Long>,
-    onPick: (StartTarget) -> Unit,
-    onToggleWatch: (Long) -> Unit,
-    onAllWatches: () -> Unit,
-    onDismiss: () -> Unit,
+private fun PlayButton(
+    target: StartTarget,
+    on: Boolean,
+    place: String,
+    modifier: Modifier,
+    onStart: (StartTarget) -> Unit,
+    onStop: (StartTarget) -> Unit,
 ) {
-    val watchProblem = noTargetReason(link, devices, selected)
-    val several = devices.count { it.canReceive } > 1
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Start on") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { onPick(StartTarget.PHONE) }, Modifier.fillMaxWidth()) { Text("Phone only") }
-                FilledTonalButton(onClick = { onPick(StartTarget.WATCH) }, Modifier.fillMaxWidth(), enabled = watchProblem == null) {
-                    WatchIcon(color = LocalContentColor.current)
-                    Text("  Watch only")
-                }
-                FilledTonalButton(onClick = { onPick(StartTarget.BOTH) }, Modifier.fillMaxWidth(), enabled = watchProblem == null) {
-                    WatchIcon(color = LocalContentColor.current)
-                    Text("  Phone and watch together")
-                }
-                if (watchProblem != null) {
-                    Text(watchProblem, style = MaterialTheme.typography.bodySmall)
-                }
-                if (several) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("Watches", style = MaterialTheme.typography.labelLarge)
-                        TextButton(onClick = onAllWatches) { Text("All") }
-                    }
-                    devices.filter { it.canReceive }.forEach { d ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked = d.id in selected, onCheckedChange = { onToggleWatch(d.id) })
-                            Text(d.name, style = MaterialTheme.typography.bodyLarge)
-                        }
-                    }
+    val container = if (on) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer
+    val content = if (on) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer
+    Surface(
+        onClick = { if (on) onStop(target) else onStart(target) },
+        modifier = modifier.heightIn(min = 60.dp).semantics { contentDescription = (if (on) "Stop " else "Play ") + place },
+        shape = RoundedCornerShape(20.dp),
+        color = container,
+        contentColor = content,
+    ) {
+        Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+            Icon(painterResource(if (on) R.drawable.ic_stop else R.drawable.ic_play), contentDescription = null, Modifier.size(28.dp))
+            Spacer(Modifier.width(8.dp))
+            when (target) {
+                StartTarget.PHONE -> PhoneIcon(color = content, size = 22.dp)
+                StartTarget.WATCH -> WatchIcon(color = content, size = 22.dp)
+                StartTarget.BOTH -> {
+                    PhoneIcon(color = content, size = 18.dp)
+                    Spacer(Modifier.width(2.dp))
+                    WatchIcon(color = content, size = 18.dp)
                 }
             }
-        },
-        confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
-    )
+        }
+    }
 }

@@ -14,6 +14,9 @@ class MetronomeApplication : Application() {
     /** How the phone lights up on the beat, kept across runs. */
     val flashStore: FlashStore by lazy { FlashStore(getSharedPreferences("flash", MODE_PRIVATE)) }
 
+    /** Whether the screen stays on, kept across runs. */
+    val screenStore: ScreenStore by lazy { ScreenStore(getSharedPreferences("screen", MODE_PRIVATE)) }
+
     override fun onCreate() {
         super.onCreate()
         // The camera light follows the beat for as long as the app lives, also with the screen off.

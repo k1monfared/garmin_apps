@@ -2,6 +2,12 @@ package com.k1monfared.metronome.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -22,8 +28,26 @@ fun EditorScreen(vm: MainViewModel, p: Preset, activeBeat: Int, flash: BeatFlash
     ) {
         TempoSection(vm, p.bpm)
         BeatsSection(vm, p, activeBeat, flash)
+        if (activeBeat >= 0) LandOnBeat(vm)
         Section("Feedback on this phone") {
             SoundSettings(vm, Side.PHONE, p.phone, flashSettings)
+        }
+    }
+}
+
+/** Small shifts of the beat while it plays, to land it on the beat of another song. */
+@Composable
+private fun LandOnBeat(vm: MainViewModel) {
+    Section("Land on the beat") {
+        Text("Starting with another song playing? Tap until the clicks fall on its beat. Later holds the next click back, earlier brings it forward. This phone only.", style = MaterialTheme.typography.bodySmall)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            for (d in listOf(-20, -5, 5, 20)) {
+                OutlinedButton(
+                    onClick = { vm.shiftBeat(d) },
+                    Modifier.weight(1f),
+                    contentPadding = PaddingValues(0.dp),
+                ) { Text(if (d > 0) "+$d ms" else "$d ms", maxLines = 1) }
+            }
         }
     }
 }

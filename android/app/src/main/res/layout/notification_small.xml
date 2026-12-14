@@ -60,4 +60,15 @@
             android:contentDescription="Lights"
             android:padding="8dp"
             android:scaleType="fitCenter" />
+
+        <ImageButton
+            android:id="@+id/close"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="2dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Remove this notification"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
 </LinearLayout>
