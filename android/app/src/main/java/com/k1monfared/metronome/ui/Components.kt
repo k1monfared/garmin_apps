@@ -99,7 +99,7 @@ fun Dropdown(label: String, options: List<String>, selected: Int, onClosed: () -
 @Composable
 fun SoundSettings(vm: MainViewModel, side: Side, sound: Sound, lights: FlashSettings? = null) {
     FeedbackToggles(vm, side, sound, lights)
-    if (sound.beeps) {
+    OptionGroup(sound.beeps) {
         val names = if (side == Side.PHONE) Limits.PHONE_TONES else Limits.WATCH_TONES
         Dropdown("Accent sound", names, sound.primaryTone, onClosed = { vm.previewCurrent(side, true) }) { vm.setPrimaryTone(side, it) }
         Dropdown("Normal sound", names, sound.secondaryTone, onClosed = { vm.previewCurrent(side, false) }) { vm.setSecondaryTone(side, it) }
@@ -107,7 +107,7 @@ fun SoundSettings(vm: MainViewModel, side: Side, sound: Sound, lights: FlashSett
             Text("These are the watch's own sounds, they cannot be played on the phone.", style = MaterialTheme.typography.bodySmall)
         }
     }
-    if (sound.vibrates) {
+    OptionGroup(sound.vibrates) {
         Text("Vibration strength", style = MaterialTheme.typography.labelLarge)
         Choice(Limits.VIBRATIONS.map { "$it%" }, Limits.VIBRATIONS.indexOf(sound.vibration)) {
             vm.setVibration(side, Limits.VIBRATIONS[it])
