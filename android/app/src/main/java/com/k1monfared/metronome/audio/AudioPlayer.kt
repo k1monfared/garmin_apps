@@ -17,6 +17,7 @@ import androidx.core.content.ContextCompat
 import com.k1monfared.metronome.Limits
 import com.k1monfared.metronome.Player
 import com.k1monfared.metronome.Preset
+import com.k1monfared.metronome.withBpm
 import com.k1monfared.metronome.BeatEvent
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -39,6 +40,9 @@ class AudioPlayer(context: Context) : Player {
     private val _events = MutableSharedFlow<BeatEvent>(extraBufferCapacity = 16, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     override val beatEvents: SharedFlow<BeatEvent> = _events
 
+    private val _live = MutableStateFlow(Preset.default())
+    override val live: StateFlow<Preset> = _live
+
     @Volatile private var preset: Preset = Preset.default()
     @Volatile private var running = false
     private var thread: Thread? = null
@@ -57,6 +61,7 @@ class AudioPlayer(context: Context) : Player {
     override fun start(preset: Preset) {
         if (running) return
         this.preset = preset
+        _live.value = preset
         running = true
         _playing.value = true
         ContextCompat.startForegroundService(app, Intent(app, PlaybackService::class.java))
@@ -67,7 +72,14 @@ class AudioPlayer(context: Context) : Player {
     }
 
     override fun update(preset: Preset) {
+        _live.value = preset
         if (running) this.preset = preset
+    }
+
+    override fun nudgeTempo(delta: Int) {
+        val next = _live.value.let { it.withBpm(it.bpm + delta) }
+        _live.value = next
+        if (running) preset = next
     }
 
     @Synchronized
@@ -80,7 +92,7 @@ class AudioPlayer(context: Context) : Player {
         _beat.value = -1
         wakeLock?.let { if (it.isHeld) it.release() }
         wakeLock = null
-        app.stopService(Intent(app, PlaybackService::class.java))
+        // The service watches [playing] and turns its notification into a stopped one with a Start button.
     }
 
     private fun loop() {

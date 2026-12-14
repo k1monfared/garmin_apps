@@ -13,6 +13,10 @@ class FakePlayer : Player {
     val events = kotlinx.coroutines.flow.MutableSharedFlow<BeatEvent>(extraBufferCapacity = 16)
     override val beatEvents: kotlinx.coroutines.flow.SharedFlow<BeatEvent> = events
 
+    private val _live = MutableStateFlow(Preset.default())
+    override val live: StateFlow<Preset> = _live
+    override fun nudgeTempo(delta: Int) { _live.value = _live.value.let { it.withBpm(it.bpm + delta) } }
+
     val started = mutableListOf<Preset>()
     val updates = mutableListOf<Preset>()
     var stops = 0
@@ -22,6 +26,6 @@ class FakePlayer : Player {
     override fun testVibration(strength: Int): String { tests++; return "Vibrated." }
 
     override fun start(preset: Preset) { started.add(preset); _playing.value = true }
-    override fun update(preset: Preset) { if (_playing.value) updates.add(preset) }
+    override fun update(preset: Preset) { _live.value = preset; if (_playing.value) updates.add(preset) }
     override fun stop() { stops++; _playing.value = false }
 }

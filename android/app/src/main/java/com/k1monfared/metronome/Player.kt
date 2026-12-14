@@ -13,6 +13,12 @@ interface Player {
     /** One event for each beat that is played, for lights. Silent beats give none. */
     val beatEvents: SharedFlow<BeatEvent>
 
+    /** The preset the player holds: the last one started or edited, or the one changed from the notification. */
+    val live: StateFlow<Preset>
+
+    /** Changes the tempo by [delta] from outside the app, for the notification buttons. */
+    fun nudgeTempo(delta: Int)
+
     fun start(preset: Preset)
 
     /** Takes a changed tempo, pattern or sound while playing. Does nothing when stopped. */

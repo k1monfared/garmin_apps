@@ -65,6 +65,13 @@ class MainViewModel(
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message
 
+    init {
+        // The tempo can be changed from the notification, with or without the screen open. Take it over.
+        this.scope.launch {
+            player.live.collect { p -> if (p.bpm != _current.value.bpm) _current.value = _current.value.withBpm(p.bpm) }
+        }
+    }
+
     // Editing
 
     private fun edit(change: (Preset) -> Preset) {

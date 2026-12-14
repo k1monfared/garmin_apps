@@ -316,4 +316,15 @@ class MainViewModelTest {
         v.consumeMessage()
         assertNull(v.message.value)
     }
+
+    @Test fun tempoChangedFromTheNotificationShowsInTheApp() {
+        val v = vm()
+        player.nudgeTempo(5)
+        assertEquals(105, v.current.value.bpm)
+        player.nudgeTempo(-10)
+        assertEquals(95, v.current.value.bpm)
+        v.setBpm(120)
+        assertEquals(120, v.current.value.bpm)
+        assertEquals(120, player.live.value.bpm)
+    }
 }
