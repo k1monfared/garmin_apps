@@ -28,10 +28,10 @@ fun EditorScreen(vm: MainViewModel, p: Preset, activeBeat: Int, flash: BeatFlash
     ) {
         TempoSection(vm, p.bpm)
         BeatsSection(vm, p, activeBeat, flash)
-        if (activeBeat >= 0) LandOnBeat(vm)
         Section("Feedback on this phone") {
             SoundSettings(vm, Side.PHONE, p.phone, flashSettings)
         }
+        Reveal(activeBeat >= 0) { LandOnBeat(vm) }
     }
 }
 
