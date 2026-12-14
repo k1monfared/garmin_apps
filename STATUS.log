@@ -1,72 +1,10 @@
 - Project Status
-    - Last Updated: 2026-12-13
+    - Last Updated: 2026-12-14
     - Development Mode: Claude Code
-    - Stage: Minimum Viable Product (MVP), metronome app
-    - Next Milestone: Real watch checks of the touch and button builds and of the Android companion (send, start, stop, remote launch), publish the metronome-v1 release files
+    - Stage: Initial Setup, no app lives here right now
+    - Next Milestone: Pick the next Garmin app to build here
+    - The metronome moved to its own repo on 2026-12-14: https://github.com/k1monfared/metronome, page https://k1monfared.com/metronome/. It was removed from this repo, its history is still here
+    - docs/index.html is a small page that sends visitors of the old address to the new one
 
-- Development Stages
-    - [x] Initial Setup
-        - Created: YYYY-MM-DD
-        - Repository initialized
-        - Basic structure in place
-        - Template copied from claude_code_project_template
-    - [] Proof of Concept (POC)
-        - Target: YYYY-MM-DD
-        - Goal: Validate core concept and technology choices
-        - Success criteria:
-            - [] Key feature X works
-            - [] Technology stack validated
-            - [] Basic end-to-end flow demonstrated
-    - [] Minimum Viable Product (MVP)
-        - Goal: First usable version with core features
-        - Core features:
-            - [] Feature A
-            - [] Feature B
-            - [] Feature C
-        - Known issues:
-            - [List bugs that block demo/production]
-    - [] Beta Release
-        - Goal: Feature-complete but needs polish
-        - Missing features:
-            - [] Feature X
-            - [] Feature Y
-            - [] Feature Z
-        - Active users: N/A
-        - Stability: [Assessment]
-    - [] Production Ready
-        - Goal: Stable, documented, tested
-        - Deployment status: [Not deployed | Staging | Production]
-        - Documentation: [Complete | In Progress | Needed]
-        - Tests: [Coverage percentage or status]
-    - [] Maintenance Mode
-        - Core complete and stable
-        - Nice-to-haves queued:
-            - Enhancement A
-            - Enhancement B
-            - Enhancement C
-
-- Technical Details
-    - Tech Stack:
-        - [List technologies, languages, frameworks]
-    - Key Files:
-        - [Important files and their purposes]
-    - Architecture Notes:
-        - [Key design decisions]
-        - [Patterns used]
-        - [Dependencies]
-
-- Current Focus
-    - Active Tasks:
-        - [] Task 1
-        - [] Task 2
-    - Blockers:
-        - [Any blocking issues]
-    - Recent Progress:
-        - 2026-12-13: Metronome now supports 134 watches (touch and button), page has folded downloads by series, Android companion app built (editor, presets, send, start and stop), not yet run against a real watch
-        - YYYY-MM-DD: [What was accomplished]
-
-- Notes
-    - Use loglog format for all documentation
-    - Update "Last Updated" date when making changes
-    - Run /home/k1/public/update_project_status.sh after updates
-    - Convert to markdown: loglog STATUS.log > STATUS.md
+- Notes #notes
+    - Family plans (shared kit, keys, releases) live in https://github.com/k1monfared/k1pp
