@@ -19,6 +19,7 @@ import java.io.IOException
 class BackupActions(
     val exportPresets: () -> Unit,
     val sharePresets: () -> Unit,
+    val sharePreset: (String) -> Unit,
     val importPresets: () -> Unit,
     val exportSettings: () -> Unit,
     val importSettings: () -> Unit,
@@ -92,7 +93,13 @@ fun rememberBackup(vm: MainViewModel): BackupActions {
                 else exportPresets.launch(Backup.PRESETS_FILE)
             },
             sharePresets = {
-                if (vm.presets.value.isEmpty()) vm.tell("There are no saved presets to share.") else sharePresets(context, vm)
+                if (vm.presets.value.isEmpty()) vm.tell("There are no saved presets to share.")
+                else shareFile(context, vm, Backup.PRESETS_FILE, vm.presetsText(), "Share presets")
+            },
+            sharePreset = { name ->
+                val text = vm.presetText(name)
+                if (text == null) vm.tell("That preset is gone.")
+                else shareFile(context, vm, Backup.presetFileName(name), text, "Share $name")
             },
             importPresets = { importPresets.launch(arrayOf("*/*")) },
             exportSettings = { exportSettings.launch(Backup.SETTINGS_FILE) },
@@ -101,20 +108,20 @@ fun rememberBackup(vm: MainViewModel): BackupActions {
     }
 }
 
-/** Puts the presets in a file in the app's cache and offers it to other apps through the share sheet. */
-private fun sharePresets(context: Context, vm: MainViewModel) {
+/** Puts [text] in a file in the app's cache and offers it to other apps through the share sheet. */
+private fun shareFile(context: Context, vm: MainViewModel, fileName: String, text: String, title: String) {
     try {
         val dir = File(context.cacheDir, "exports").also { it.mkdirs() }
-        val file = File(dir, Backup.PRESETS_FILE)
-        file.writeText(vm.presetsText())
+        val file = File(dir, fileName)
+        file.writeText(text)
         val uri = FileProvider.getUriForFile(context, context.packageName + ".files", file)
         val send = Intent(Intent.ACTION_SEND)
             .setType("application/json")
             .putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         // The clip data is what the share sheet reads to hand the file to the app that is picked.
-        send.clipData = android.content.ClipData.newRawUri(Backup.PRESETS_FILE, uri)
-        val chooser = Intent.createChooser(send, "Share presets")
+        send.clipData = android.content.ClipData.newRawUri(fileName, uri)
+        val chooser = Intent.createChooser(send, title)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(chooser)
     } catch (e: Exception) {

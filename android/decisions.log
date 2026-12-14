@@ -210,3 +210,10 @@
     - The vibration method (Alarm, Media, Touch, Plain) is chosen directly in the Settings tab, with one sentence for each, because phones differ in which label they let through. The same choice stays in Vibration help. An imported settings file updates the choice on screen.
     - Checked on the emulator: the length preview turns the screen orange right after tapping 1000 ms, and the method choice renders. Not checked: whether each method vibrates on a real phone.
 
+- Share one preset, icons on presets, three light modes (2026-12-13) #decision
+    - A single preset is shared from its More menu. It goes out as a presets file holding only that preset, named after the preset, through the share sheet. The same file imports like any other presets file. Sharing a chosen group of presets is left for later.
+    - Send and More on each preset are icons now, a paper plane and three dots, with spoken names "Send to watch" and "More".
+    - The light button cycles three modes: off, every beat, accent beats only. Its label shows the mode (Light, All beats, Accent). The mode choice in Settings was removed so there is one place for it. The notification lights button still turns accent beats on.
+    - On the Watch tab the two buttons for sound and vibration sit together in the middle. With the five buttons on the Metronome tab they still spread across the width.
+    - Not checked on a device: the single preset share sheet, the new layout. The emulator was given to another session.
+

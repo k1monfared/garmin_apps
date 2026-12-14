@@ -378,4 +378,25 @@ class MainViewModelTest {
         assertEquals(1, shown)
         job.cancel()
     }
+
+    @Test fun theLightButtonCyclesOffEveryAccent() {
+        val v = vm()
+        val seen = mutableListOf(v.flashSettings.value.torch)
+        repeat(3) { v.toggleTorch(); seen += v.flashSettings.value.torch }
+        assertEquals(listOf(TorchMode.OFF, TorchMode.EVERY, TorchMode.ACCENT, TorchMode.OFF), seen)
+    }
+
+    @Test fun onePresetCanBeExportedAlone() {
+        val v = vm()
+        v.saveCurrent("Solo"); v.setBpm(60); v.saveCurrent("Other")
+        val text = v.presetText("Solo")!!
+        assertEquals(listOf("Solo"), Backup.readPresets(text)!!.map { it.name })
+        assertNull(v.presetText("Nope"))
+    }
+
+    @Test fun aPresetFileNameIsSafe() {
+        assertEquals("4b_100bpm_1111.json", Backup.presetFileName("4b_100bpm_1111"))
+        assertEquals("My_song.json", Backup.presetFileName(" My song! "))
+        assertEquals("preset.json", Backup.presetFileName("///"))
+    }
 }

@@ -16,6 +16,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.dp
 import com.k1monfared.metronome.FlashSettings
 import com.k1monfared.metronome.MainViewModel
 import com.k1monfared.metronome.R
@@ -47,13 +48,16 @@ fun FeedbackToggle(label: String, on: Boolean, @DrawableRes onIcon: Int, @Drawab
  */
 @Composable
 fun FeedbackToggles(vm: MainViewModel, side: Side, sound: Sound, lights: FlashSettings? = null) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+    // Five buttons spread across the width, two buttons sit together in the middle.
+    val spread = if (lights != null) Arrangement.SpaceBetween else Arrangement.spacedBy(32.dp, Alignment.CenterHorizontally)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = spread) {
         FeedbackToggle("Sound", sound.beeps, R.drawable.ic_sound, R.drawable.ic_sound_off) { vm.toggleSound(side) }
         FeedbackToggle("Vibrate", sound.vibrates, R.drawable.ic_vibrate, R.drawable.ic_vibrate_off) { vm.toggleVibration(side) }
         if (lights != null) {
             FeedbackToggle("Circles", lights.lightUpDots, R.drawable.ic_circles, R.drawable.ic_circles_off) { vm.toggleCircles() }
             FeedbackToggle("Screen", lights.flashScreen, R.drawable.ic_screen, R.drawable.ic_screen_off) { vm.toggleScreen() }
-            FeedbackToggle("Light", lights.torch != TorchMode.OFF, R.drawable.ic_light, R.drawable.ic_light_off) { vm.toggleTorch() }
+            val light = when (lights.torch) { TorchMode.OFF -> "Light"; TorchMode.EVERY -> "All beats"; TorchMode.ACCENT -> "Accent" }
+            FeedbackToggle(light, lights.torch != TorchMode.OFF, R.drawable.ic_light, R.drawable.ic_light_off) { vm.toggleTorch() }
         }
     }
 }

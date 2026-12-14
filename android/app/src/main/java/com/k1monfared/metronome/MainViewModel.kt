@@ -113,7 +113,8 @@ class MainViewModel(
 
     fun toggleCircles() = setFlash { it.copy(lightUpDots = !it.lightUpDots) }
     fun toggleScreen() = setFlash { it.copy(flashScreen = !it.flashScreen) }
-    fun toggleTorch() = setFlash { it.copy(torch = if (it.torch == TorchMode.OFF) TorchMode.ACCENT else TorchMode.OFF) }
+    /** The camera light button: off, then every beat, then accent beats only, then off again. */
+    fun toggleTorch() = setFlash { it.copy(torch = when (it.torch) { TorchMode.OFF -> TorchMode.EVERY; TorchMode.EVERY -> TorchMode.ACCENT; TorchMode.ACCENT -> TorchMode.OFF }) }
     /** Plays a phone sound once, unless the metronome is running: then it is heard on the next beat anyway. */
     private fun preview(tone: Int, accent: Boolean) {
         if (!player.playing.value) player.previewTone(tone, accent)
@@ -183,6 +184,9 @@ class MainViewModel(
 
     /** The saved presets as the text of an export file. */
     fun presetsText(): String = Backup.presetsText(_presets.value)
+
+    /** One saved preset as the text of an export file, or null when there is none by that name. */
+    fun presetText(name: String): String? = _presets.value.firstOrNull { it.name == name }?.let { Backup.presetsText(listOf(it)) }
 
     /** Adds the presets of an exported file. Saved ones are never overwritten, see [Backup.plan]. */
     fun importPresets(text: String) {

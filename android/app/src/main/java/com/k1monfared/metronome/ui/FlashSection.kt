@@ -59,12 +59,8 @@ fun FlashSection(vm: MainViewModel, s: FlashSettings) {
         Choice(SCREEN_MS_OPTIONS.map { "${it} ms" }, SCREEN_MS_OPTIONS.indexOf(s.screenMs)) { i ->
             vm.setScreenMs(SCREEN_MS_OPTIONS[i])
         }
-        Text("Camera light blinks on", style = MaterialTheme.typography.labelLarge)
-        Choice(TorchMode.entries.filter { it != TorchMode.OFF }.map { it.label }, maxOf(s.torch.ordinal - 1, 0)) { i ->
-            vm.setFlash { it.copy(torch = TorchMode.entries[i + 1]) }
-        }
         Text(
-            "Turn the circles, screen and camera light on with the buttons on the Metronome tab. They work while the phone metronome plays. The camera light also works with the screen off, and blinks briefly so it stays cool. Flashing lights can trigger seizures in some people, and fast tempos flash fast.",
+            "Turn the circles, screen and camera light on with the buttons on the Metronome tab. The light button goes through off, every beat and accent beats only. They work while the phone metronome plays. The camera light also works with the screen off, and blinks briefly so it stays cool. Flashing lights can trigger seizures in some people, and fast tempos flash fast.",
             style = MaterialTheme.typography.bodySmall,
         )
     }

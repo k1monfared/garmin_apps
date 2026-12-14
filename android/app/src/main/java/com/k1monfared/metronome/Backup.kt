@@ -16,6 +16,10 @@ data class ImportPlan(val toSave: List<Preset>, val alreadyThere: Int)
 object Backup {
     const val PRESETS_FILE = "metronome-presets.json"
     const val SETTINGS_FILE = "metronome-settings.json"
+    /** A file name for one preset: its name with anything but letters, digits, dot, dash and underscore made an underscore. */
+    fun presetFileName(name: String): String =
+        name.trim().replace(Regex("[^A-Za-z0-9._-]+"), "_").trim('_').ifEmpty { "preset" } + ".json"
+
     private const val APP = "metronome-presets"
     private const val VERSION = 1
 

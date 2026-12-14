@@ -152,6 +152,7 @@ fun App(vm: MainViewModel) {
                 backup = backup,
                 onLoad = { vm.load(it); scope.launch { pager.animateScrollToPage(EDITOR) } },
                 onSend = { vm.sendPreset(it) },
+                onShare = backup.sharePreset,
                 onRename = { dialog = Dialog.Rename(it) },
                 onDelete = { dialog = Dialog.Delete(it) },
                 modifier = body,
